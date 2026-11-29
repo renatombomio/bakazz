@@ -34,12 +34,12 @@ async function write(key: string, namespace: string, dimensions: Record<string, 
   if (!client || !cacheToken) return;
   const { error } = await client.rpc("anime_search_cache_put", {
     p_cache_key: key,
-    p_query_type: "discovery",
+    p_query_type: "search",
     p_filters: { namespace, ...dimensions },
     p_payload: { value },
     p_ttl_seconds: ttl,
   });
-  if (error) console.warn("[discovery-cache] write failed:", error.message);
+  if (error || data !== true) console.warn("[discovery-cache] write failed:", error?.message ?? "cache RPC rejected the payload");
 }
 
 async function claim(key: string, owner: string): Promise<boolean> {
@@ -65,6 +65,20 @@ export async function getPersistentCacheSnapshot<T>(
   if (!client || !cacheToken) return null;
   const key = await digest("discovery:" + JSON.stringify({ namespace, dimensions }));
   return await read(key) as T | null;
+}
+
+
+export async function refreshPersistentCacheSnapshot(
+  namespace: string,
+  dimensions: Record<string, unknown>,
+  ttlSeconds: number,
+): Promise<boolean> {
+  if (!client || !cacheToken) return false;
+  const key = await digest("discovery:" + JSON.stringify({ namespace, dimensions }));
+  const value = await read(key);
+  if (value === null) return false;
+  await write(key, namespace, dimensions, value, ttlSeconds);
+  return true;
 }
 
 export async function getPersistentCache<T>(
