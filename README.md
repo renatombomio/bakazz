@@ -6,7 +6,42 @@ BAKAZZ es una comunidad de anime para descubrir series y películas, compartir g
 - Repositorio: https://github.com/renatombomio/bakazz
 - Rama de trabajo autorizada: `feature/renanime-2.0-workspace`
 
-> **Estado operativo (24-11-2026):** Preview está disponible para desarrollo y pruebas. Producción permanece intencionadamente en mantenimiento mientras se completa la validación y se obtiene aprobación explícita para el cambio. No desactives el mantenimiento ni despliegues a producción sin autorización.
+ > **Estado operativo (30-11-2026):** `feature/renanime-2.0-workspace` es la única rama autorizada para el desarrollo diario. `development` se conserva como entorno de desarrollo y `main` como rama principal. Las demás ramas antiguas se consideran prescindibles. No modificar ni desplegar producción sin aprobación explícita.
+
+
+## Progreso y prioridades actuales
+
+BAKAZZ está evolucionando desde la etapa anterior de Renanime hacia una comunidad de anime más sencilla, rápida, visible y sostenible. El trabajo actual se concentra en consolidar la experiencia de navegación y preparar una base técnica que pueda crecer sin añadir complejidad innecesaria.
+
+### Avances recientes
+
+- **Identidad y producto:** consolidación de la marca BAKAZZ y de su propuesta como comunidad para descubrir anime, compartir intereses y participar en conversaciones.
+- **Experiencia de las fichas:** mejoras en la presentación de la información del anime y en el acceso a las acciones de usuario. Se está trabajando en una experiencia de acceso contextual para visitantes.
+- **Sesión y biblioteca:** se está corrigiendo el comportamiento de la biblioteca para evitar peticiones innecesarias cuando no hay sesión y para tratar correctamente las sesiones caducadas.
+- **Datos de anime:** existe un gateway de servidor para centralizar las peticiones a AniList. El siguiente paso es integrar de forma consistente las fichas y las franquicias con ese gateway y mejorar la caché, la deduplicación de peticiones y el control de concurrencia.
+- **Simplificación:** se ha decidido eliminar por completo el reproductor musical y los recursos de audio asociados. BAKAZZ no tendrá reproductor ni música de fondo; el contenido audiovisual del sitio debe mantenerse sin sonido.
+- **Infraestructura:** se documentaron criterios para escalar Vercel y Supabase según métricas reales, evitando aumentos de coste prematuros.
+
+Estos avances no significan que todos los cambios estén ya integrados en esta rama: los PR abiertos deben revisarse y probarse antes de incorporarlos.
+
+### Prioridades de trabajo
+
+1. **Caché y rendimiento:** centralizar la carga de datos de anime en el servidor, reutilizar resultados, agrupar solicitudes simultáneas y gestionar correctamente límites y respuestas 429 de AniList. La caché persistente en base de datos requiere aprobación específica; hasta entonces, no introducir cambios de esquema ni precargas masivas.
+2. **Experiencia de usuario:** simplificar las fichas, la navegación y los estados de visitante/autenticado; mantener una interfaz mobile-first, clara y consistente en español e inglés.
+3. **Visibilidad:** mejorar la capacidad de descubrimiento de BAKAZZ mediante páginas de anime bien estructuradas, metadatos y enlaces compartibles, contenido indexable y una identidad coherente. Validar cada mejora sin perjudicar el rendimiento.
+4. **Sostenibilidad:** controlar el consumo de AniList, las peticiones al backend, el rendimiento de la base de datos y los costes de infraestructura. Escalar únicamente cuando las métricas lo justifiquen.
+5. **Calidad y estabilidad:** verificar cada cambio en Preview, revisar errores y evitar regresiones antes de integrar trabajo en la rama principal.
+
+### Flujo de ramas
+
+- `feature/renanime-2.0-workspace`: rama de trabajo autorizada y referencia para el desarrollo.
+- `development`: se conserva para desarrollo.
+- `main`: rama principal; no realizar cambios ni despliegues de producción sin autorización explícita.
+- No crear ramas de trabajo adicionales salvo necesidad técnica justificada y autorización. Las ramas antiguas no forman parte del flujo activo.
+
+### Pull requests en curso
+
+Los PR #15 (carga centralizada y caché de fichas AniList), #16 (biblioteca y sesiones de visitantes) y #17 (hoja de acceso contextual desde una ficha) son trabajo pendiente de revisión e integración. No deben considerarse incorporados a `feature/renanime-2.0-workspace` hasta que se comprueben sus diferencias, dependencias y Preview y se integren expresamente.
 
 ## Antes de trabajar en el proyecto
 
