@@ -10,13 +10,24 @@ const confirmed = Astro.url.searchParams.get("confirmed") === "1";
 const recovery = Astro.url.searchParams.get("recovery") === "1";
 const completeProfile = Astro.url.searchParams.get("complete-profile") === "1";
 const requestedNext = Astro.url.searchParams.get("next") ?? "";
-const nextPath =
-  requestedNext.startsWith("/") &&
-  !requestedNext.startsWith("//") &&
-  !requestedNext.includes("\\") &&
-  !requestedNext.includes("://")
-    ? requestedNext
-    : localizedPath(lang, "/");
+const isSafeInternalNext = (value: string) => {
+  if (
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\") ||
+    /[\\u0000-\\u001f\\u007f]/.test(value)
+  ) return false;
+
+  try {
+    const target = new URL(value, Astro.url.origin);
+    return target.origin === Astro.url.origin && !target.username && !target.password;
+  } catch {
+    return false;
+  }
+};
+const nextPath = isSafeInternalNext(requestedNext)
+  ? requestedNext
+  : localizedPath(lang, "/");
 ---
 
 <Layout
