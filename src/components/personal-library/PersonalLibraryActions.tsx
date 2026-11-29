@@ -13,7 +13,9 @@ import {
 
 interface Props {
   animeId: number | string;
-  lang?: Lang;\n  loggedIn?: boolean;\n  next?: string;
+  lang?: Lang;
+  loggedIn?: boolean;
+  next?: string;
 }
 
 export default function PersonalLibraryActions({ animeId, lang = "es", loggedIn = false, next = "/" }: Props) {

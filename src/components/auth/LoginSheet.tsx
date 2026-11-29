@@ -7,14 +7,16 @@ type Props = {
   next: string;
   triggerLabel?: string;
   open?: boolean;
-  onOpenChange?: (open: boolean) => void;\n  lang?: "es" | "en";
+  onOpenChange?: (open: boolean) => void;
+  lang?: "es" | "en";
 };
 
 function safeNext(value: string) {
   return value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") && !value.includes("://") ? value : "/";
 }
 
-export default function LoginSheet({ thumb, title, subtitle, next, triggerLabel, open: controlledOpen, onOpenChange, lang = "es" }: Props) {\n  const en = lang === "en";
+export default function LoginSheet({ thumb, title, subtitle, next, triggerLabel, open: controlledOpen, onOpenChange, lang = "es" }: Props) {
+  const en = lang === "en";
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
   const panel = useRef<HTMLDivElement>(null);
