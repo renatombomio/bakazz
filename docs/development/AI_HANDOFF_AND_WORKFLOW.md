@@ -200,3 +200,24 @@ Before changing anime data fetching, detail pages, search, characters, profiles,
 ## Scale and capacity planning
 
 The current proposal for the anime request cache, internal APIs, AniList gateway, CDN, rate limiting, localized errors, abuse prevention, Postgres/serverless capacity, observability, load testing and hosting-plan selection is documented in [ANIME_DATA_PLATFORM_PLAN.md](./ANIME_DATA_PLATFORM_PLAN.md), sections 14 onward. This remains proposal-only: no migrations, Supabase changes, plan upgrades, environment changes or Production actions are authorized. Before implementation, reverify Preview routes and complete the Google OAuth end-to-end flow, and obtain AniList's written clarification on caching and competing-service restrictions.
+
+## 10. Incident — weekly popular episodes stale data / cron schedule (2026-11-30)
+
+### Evidence reviewed
+- The homepage is explicitly SSR (`export const prerender = false`) and Astro uses `output: "server"` with the Vercel adapter. The page HTML is dynamically rendered; there is no evidence of a static build artifact serving the episode list.
+- `/api/weekly-popular-episodes` returns `Cache-Control: no-store`. The persistent cache in `src/lib/server/persistent-cache.ts` uses Supabase RPCs `anime_search_cache_get`, `anime_search_cache_put`, `anime_search_cache_claim` and `anime_search_cache_release`. Cache keys hash namespace plus dimensions; weekly dimensions are `{ week, lang }`. TTL is 24 hours.
+- Preview logs on 2026-11-29 at 23:19 UTC recorded `AniList returned an invalid airing schedule response`; the homepage logged HTTP 502. The parser response-shape regression was corrected by commit `3ec00d31`.
+- Preview cron calls at 23:32–23:35 UTC logged `CRON_SECRET is not configured`. These logs describe Preview only and do not prove Production cron is misconfigured.
+- An intervening commit changed the weekly prewarm schedule to daily (`15 0 * * *`) despite its weekly purpose. This task restores Monday 00:15 UTC (`15 0 * * 1`).
+- Vercel Hobby runtime-log retention did not permit a seven-day historical query; earlier weekly runs cannot be reconstructed from available logs.
+
+### Changes
+- Homepage passes the complete weekly API payload to the section so the actual returned `window` is displayed.
+- Remove the section eyebrow, decorative dot, and provider-branded subtitle. Display the actual returned date window as localized normal text.
+- Restore weekly cron cadence. The API's request-time week-key refresh remains the fallback when a week's cache is absent; the cron only prewarms.
+- No auth, middleware, database schema/data, `.env.local`, Vercel environment variable or Production setting was changed.
+
+### Verification boundary
+- Preview at the pre-change commit `856013961d3b4bb3f9eacc2d142a53dc4bbbe902` returned HTTP 200 for the homepage and both language API endpoints. Its weekly endpoint returned week `2026-W48` and `Cache-Control: no-store`.
+- The new Preview deployment must be inspected after these commits; no claim of rendered UI verification or test/build execution is made here.
+- AniList's written policy clarification for persistent cache retention remains a separate prerequisite in `ANIME_DATA_PLATFORM_PLAN.md`; this change does not expand cache retention.
