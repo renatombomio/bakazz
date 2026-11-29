@@ -1,12 +1,12 @@
 import type { APIRoute } from "astro";
-import { getPersistentCache, getPersistentCacheSnapshot } from "../../lib/server/persistent-cache";
+import { getPersistentCache, getPersistentCacheSnapshot, refreshPersistentCacheSnapshot } from "../../lib/server/persistent-cache";
 import { requestAniList } from "../../lib/server/anilist-gateway";
 import { getIsoWeekKey, parseAiringPage, type AniListAiringSchedule } from "../../lib/server/weekly-episodes";
 
 type WeeklyEpisode = { animeId: number; title: string; banner: string | null; tint: string | null; format: string | null; episode: number; airingLabel: string | null; popularity: number };
 type WeeklyResult = { week: string; window: { from: string; to: string }; episodes: WeeklyEpisode[] };
 const MAX_PAGES = 3;
-const CACHE_SECONDS = 8 * 24 * 60 * 60;
+const CACHE_SECONDS = 24 * 60 * 60;
 const CACHE_NAMESPACE = "weekly-popular-episodes";
 const QUERY = `
   query WeeklyPopularEpisodes($page: Int!, $from: Int!, $to: Int!) {
@@ -74,6 +74,8 @@ export const GET: APIRoute = async ({ request }) => {
   try {
     const cached = await getPersistentCache<WeeklyResult>(CACHE_NAMESPACE, dimensions, CACHE_SECONDS,
       () => loadWeek(from, to, week, lang, now));
+    const previousWeek = getIsoWeekKey(new Date((from - 7 * 24 * 60 * 60) * 1000));
+    await refreshPersistentCacheSnapshot(CACHE_NAMESPACE, { week: previousWeek, lang }, CACHE_SECONDS);
     return Response.json({ success: true, ...cached.value }, {
       headers: { "Cache-Control": "no-store", "X-BAKAZZ-Cache": cached.cache },
     });
