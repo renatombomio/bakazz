@@ -54,6 +54,6 @@ if (!entry) {
 <Layout title={`${entry.title} — BAKAZZ`} description={lang === "en" ? `Details for ${entry.title} on BAKAZZ.` : `Ficha de ${entry.title} en BAKAZZ.`}>
   <Navbar />
   <main id="main-content" class="anime-detail-page">
-    <AnimeDetail entry={entry} lang={Astro.locals.lang} loggedIn={!!Astro.locals.bakazzUser} client:load />
+    <AnimeDetail entry={entry} lang={Astro.locals.lang} loggedIn={!!Astro.locals.bakazzUser} next={Astro.url.pathname} client:load />
   </main>
 </Layout>

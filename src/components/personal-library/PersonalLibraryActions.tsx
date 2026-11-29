@@ -13,10 +13,10 @@ import {
 
 interface Props {
   animeId: number | string;
-  lang?: Lang;\n  loggedIn?: boolean;
+  lang?: Lang;\n  loggedIn?: boolean;\n  next?: string;
 }
 
-export default function PersonalLibraryActions({ animeId, lang = "es", loggedIn = false }: Props) {
+export default function PersonalLibraryActions({ animeId, lang = "es", loggedIn = false, next = "/" }: Props) {
   const t = useT(lang);
   const id = String(animeId);
   const [libraryId, setLibraryId] = useState(id);
@@ -68,7 +68,17 @@ export default function PersonalLibraryActions({ animeId, lang = "es", loggedIn 
     };
   }, [id, lang]);
 
-  if (!loggedIn) {\n    return <div className="personal-actions"><LoginSheet thumb="/images/profile-avatar-placeholder.svg" title={lang === "en" ? "Save this anime" : "Guarda este anime"} subtitle={lang === "en" ? "Your anime collection" : "Tu colección de anime"} next={window.location.pathname} triggerLabel={lang === "en" ? "Sign in" : "Iniciar sesión"} /><style>{styles}</style></div>;\n  }\n\n  if (!ready) {
+  if (!loggedIn) {
+    return <div className="personal-actions">
+      <LoginSheet thumb="/images/profile-avatar-placeholder.svg"
+        title={lang === "en" ? "Save this anime" : "Guarda este anime"}
+        subtitle={lang === "en" ? "Your anime collection" : "Tu colección de anime"}
+        next={next} triggerLabel={lang === "en" ? "Sign in" : "Iniciar sesión"} />
+      <style>{styles}</style>
+    </div>;
+  }
+
+  if (!ready) {
     return (
       <div className="personal-actions">
         <span className="personal-status" role="status" aria-live="polite">{t("actions.loading")}</span>
