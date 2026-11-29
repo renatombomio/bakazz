@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Props = {
   thumb: string;
@@ -7,14 +7,14 @@ type Props = {
   next: string;
   triggerLabel?: string;
   open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean) => void;\n  lang?: "es" | "en";
 };
 
 function safeNext(value: string) {
   return value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") && !value.includes("://") ? value : "/";
 }
 
-export default function LoginSheet({ thumb, title, subtitle, next, triggerLabel, open: controlledOpen, onOpenChange }: Props) {
+export default function LoginSheet({ thumb, title, subtitle, next, triggerLabel, open: controlledOpen, onOpenChange, lang = "es" }: Props) {\n  const en = lang === "en";
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
   const panel = useRef<HTMLDivElement>(null);
@@ -49,12 +49,12 @@ export default function LoginSheet({ thumb, title, subtitle, next, triggerLabel,
         onTouchStart={(event) => { startY.current = event.touches[0]?.clientY ?? null; }}
         onTouchEnd={(event) => { const end = event.changedTouches[0]?.clientY; if (startY.current !== null && end !== undefined && end - startY.current > 90) setOpen(false); startY.current = null; }}>
         <div className="login-sheet-handle" aria-hidden="true"/>
-        <button type="button" className="login-sheet-close" aria-label="Close" onClick={() => setOpen(false)}>×</button>
-        <h2 id="login-sheet-title">Inicia sesión</h2>
+        <button type="button" className="login-sheet-close" aria-label={en ? "Close" : "Cerrar"} onClick={() => setOpen(false)}>×</button>
+        <h2 id="login-sheet-title">{en ? "Sign in" : "Inicia sesión"}</h2>
         <div className="login-sheet-context"><img src={thumb || "/images/profile-avatar-placeholder.svg"} alt="" /><div><strong>{title}</strong><span>{subtitle}</span></div></div>
-        <button type="button" className="login-sheet-google" onClick={login}>Continuar con Google</button>
-        <button type="button" className="login-sheet-email" onClick={login}>Entrar con email</button>
-        <p>¿No tienes cuenta? <a href={"/login/?next=" + encodeURIComponent(destination) + "&mode=register"}>Crear cuenta</a></p>
+        <button type="button" className="login-sheet-google" onClick={login}>{en ? "Continue with Google" : "Continuar con Google"}</button>
+        <button type="button" className="login-sheet-email" onClick={login}>{en ? "Continue with email" : "Entrar con email"}</button>
+        <p>{en ? "No account yet?" : "¿No tienes cuenta?"} <a href={"/login/?next=" + encodeURIComponent(destination) + "&mode=register"}>{en ? "Create account" : "Crear cuenta"}</a></p>
       </section>
       <style>{sheetStyles}</style>
     </div>}

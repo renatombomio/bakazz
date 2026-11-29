@@ -6,7 +6,7 @@ import { localizedPath, useT } from "../../i18n";
 const lang = Astro.locals.lang;
 const isEnglish = lang === "en";
 const t = useT(lang);
-const confirmed = Astro.url.searchParams.get("confirmed") === "1";
+const confirmed = Astro.url.searchParams.get("confirmed") === "1";\nconst initialRegister = Astro.url.searchParams.get("mode") === "register";
 const recovery = Astro.url.searchParams.get("recovery") === "1";
 const completeProfile = Astro.url.searchParams.get("complete-profile") === "1";
 const requestedNext = Astro.url.searchParams.get("next") ?? "";
@@ -23,7 +23,7 @@ const nextPath =
   title={isEnglish ? "Sign in — BAKAZZ" : "Acceso — BAKAZZ"}
   description={isEnglish ? "Join the BAKAZZ anime community." : "Únete a la comunidad anime de BAKAZZ."}
 >
-  <main class="auth-shell" data-next={nextPath} data-initial-recovery={recovery ? "true" : "false"} data-initial-confirmed={confirmed ? "true" : "false"} data-initial-complete-profile={completeProfile ? "true" : "false"}>
+  <main class="auth-shell" data-next={nextPath} data-initial-recovery={recovery ? "true" : "false"} data-initial-confirmed={confirmed ? "true" : "false"} data-initial-register={initialRegister ? "true" : "false"} data-initial-complete-profile={completeProfile ? "true" : "false"}>
     <a class="language-toggle-auth" data-astro-reload href={`${localizedPath(Astro.locals.lang === "es" ? "en" : "es", "/login/")}${Astro.url.search}`} hreflang={Astro.locals.lang === "es" ? "en" : "es"} aria-label={t(Astro.locals.lang === "es" ? "language.switchToEnglish" : "language.switchToSpanish")} title={t(Astro.locals.lang === "es" ? "language.switchToEnglish" : "language.switchToSpanish")}>
       {isEnglish ? "EN · ES" : "ES · EN"}
     </a>
@@ -111,7 +111,7 @@ const nextPath =
   const separator = document.querySelector<HTMLElement>(".separator");
   const socialOptions = document.querySelector<HTMLElement>(".auth-social-options");
   const tabs = document.querySelector<HTMLElement>(".auth-tabs");
-  let mode: "login" | "register" | "recovery" | "profile" = initialRecovery ? "recovery" : initialCompleteProfile ? "profile" : "login";
+  let mode: "login" | "register" | "recovery" | "profile" = initialRecovery ? "recovery" : initialCompleteProfile ? "profile" : root?.dataset.initialRegister === "true" ? "register" : "login";
 
   const setFeedback = (message: string, error = false) => {
     if (!feedback) return;

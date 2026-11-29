@@ -73,7 +73,7 @@ export default function PersonalLibraryActions({ animeId, lang = "es", loggedIn 
       <LoginSheet thumb="/images/profile-avatar-placeholder.svg"
         title={lang === "en" ? "Save this anime" : "Guarda este anime"}
         subtitle={lang === "en" ? "Your anime collection" : "Tu colección de anime"}
-        next={next} triggerLabel={lang === "en" ? "Sign in" : "Iniciar sesión"} />
+        next={next} lang={lang} triggerLabel={lang === "en" ? "Sign in" : "Iniciar sesión"} />
       <style>{styles}</style>
     </div>;
   }

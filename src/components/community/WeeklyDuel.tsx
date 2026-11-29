@@ -135,7 +135,7 @@ export default function WeeklyDuel({ initial, loggedIn, voteUrl, t }: Props) {
     {err && <p className="dd-err" role="alert">{t.error}</p>}
     {!loggedIn && <LoginSheet thumb={pending === "b" ? s.b.image : s.a.image}
       title={t.locale === "en" ? "Your vote: " + (pending === "b" ? s.b.title : s.a.title) : "Tu voto: " + (pending === "b" ? s.b.title : s.a.title)}
-      subtitle={s.a.title + " vs " + s.b.title} next="/community/" open={loginOpen} onOpenChange={setLoginOpen}/>}
+      subtitle={s.a.title + " vs " + s.b.title} next="/community/" lang={t.locale} open={loginOpen} onOpenChange={setLoginOpen}/>}
     <span className="dd-sr" aria-live="polite">{done ? t.voted : ""}</span>
   </section>;
 }
