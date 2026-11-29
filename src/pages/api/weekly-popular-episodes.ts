@@ -9,7 +9,7 @@ type AniListMedia = {
 };
 type AiringSchedule = { episode: number; airingAt: number; media: AniListMedia };
 type WeeklyEpisode = { animeId: number; title: string; banner: string | null; tint: string | null; format: string | null; episode: number; airingLabel: string | null; popularity: number };
-type AniListResponse = { data?: { Page?: { pageInfo?: { hasNextPage?: boolean }; airingSchedules?: AiringSchedule[] } }; errors?: Array<{ message?: string }> };
+type AniListData = { Page?: { pageInfo?: { hasNextPage?: boolean }; airingSchedules?: AiringSchedule[] } };
 type WeeklyResult = { window: { from: string; to: string }; episodes: WeeklyEpisode[] };
 const MAX_PAGES = 3;
 const CACHE_SECONDS = 900;
@@ -37,8 +37,8 @@ function getAiringLabel(airingAt: number, now: Date, lang: "es" | "en"): string 
   return `${weekday.charAt(0).toLocaleUpperCase(locale)}${weekday.slice(1)} ${time}`;
 }
 async function fetchAiringPage(page: number, from: number, to: number): Promise<AniListResponse> {
-  const payload = await requestAniList<AniListResponse>(QUERY, { page, from, to }, { timeoutMs: 12000 });
-  if (!payload.data?.Page || !Array.isArray(payload.data.Page.airingSchedules)) throw new Error("AniList returned an invalid airing schedule response.");
+  const payload = await requestAniList<AniListData>(QUERY, { page, from, to }, { timeoutMs: 12000 });
+  if (!payload.Page || !Array.isArray(payload.Page.airingSchedules)) throw new Error("AniList returned an invalid airing schedule response.");
   return payload;;
 }
 export const GET: APIRoute = async ({ request }) => {
@@ -49,7 +49,7 @@ export const GET: APIRoute = async ({ request }) => {
       const schedules: AiringSchedule[] = [];
       let hasNextPage = true;
       for (let page = 1; page <= MAX_PAGES && hasNextPage; page += 1) {
-        const payload = await fetchAiringPage(page, from, to), result = payload.data!.Page!;
+        const payload = await fetchAiringPage(page, from, to), result = payload.Page!;
         schedules.push(...result.airingSchedules!); hasNextPage = Boolean(result.pageInfo?.hasNextPage);
       }
       if (!schedules.length) throw new Error("AniList returned no airing schedules for the requested UTC week.");
