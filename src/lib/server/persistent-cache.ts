@@ -58,6 +58,15 @@ async function release(key: string, owner: string) {
   if (error) console.warn("[discovery-cache] lock release failed:", error.message);
 }
 
+export async function getPersistentCacheSnapshot<T>(
+  namespace: string,
+  dimensions: Record<string, unknown>,
+): Promise<T | null> {
+  if (!client || !cacheToken) return null;
+  const key = await digest("discovery:" + JSON.stringify({ namespace, dimensions }));
+  return await read(key) as T | null;
+}
+
 export async function getPersistentCache<T>(
   namespace: string,
   dimensions: Record<string, unknown>,
@@ -83,6 +92,9 @@ export async function getPersistentCache<T>(
           if (attempt === 12) ownsLock = await claim(key, owner);
           if (ownsLock) break;
         }
+      }
+      if (!ownsLock) {
+        throw new Error("CACHE_REFRESH_IN_PROGRESS");
       }
 
       try {
