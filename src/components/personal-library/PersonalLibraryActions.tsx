@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import AnimeLoginSheet from "./AnimeLoginSheet";
 import { useT, type Lang } from "../../i18n";
 import {
   addToPersonalList,
@@ -16,9 +17,14 @@ import { localizedPath } from "../../i18n";
 interface Props {
   animeId: number | string;
   lang?: Lang;
+  animeTitle?: string;
+  poster?: string | null;
+  formatLabel?: string;
+  year?: number | null;
+  episodes?: number | null;
 }
 
-export default function PersonalLibraryActions({ animeId, lang = "es" }: Props) {
+export default function PersonalLibraryActions({ animeId, lang = "es", animeTitle = "Anime", poster, formatLabel, year, episodes }: Props) {
   const t = useT(lang);
   const id = String(animeId);
   const [libraryId, setLibraryId] = useState(id);
@@ -28,6 +34,10 @@ export default function PersonalLibraryActions({ animeId, lang = "es" }: Props) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const nextPath = typeof window !== "undefined" ? window.location.pathname + window.location.search : "/";
+  const guestStyles = ".personal-actions-guest{display:block;width:100%;margin-top:.9rem}.personal-actions .personal-login-trigger{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 1rem;border:0;border-radius:999px;background:#ec4899;color:#fff;font:700 1rem/1.2 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}.personal-login-trigger:focus-visible{outline:2px solid #fff;outline-offset:3px}";
 
   const run = async (action: () => Promise<unknown>) => {
     if (busy || !canSave) return;
@@ -87,9 +97,13 @@ export default function PersonalLibraryActions({ animeId, lang = "es" }: Props) 
 
   if (needsLogin) {
     return (
-      <div className="personal-actions">
-        <a className="personal-login-link" href={localizedPath(lang, "/login/")} onClick={(event) => { event.preventDefault(); const next = window.location.pathname + window.location.search; window.location.assign(localizedPath(lang, "/login/") + "?next=" + encodeURIComponent(next)); }}>{t("actions.loginToSave")}</a>
+      <div className="personal-actions personal-actions-guest">
+        <button ref={triggerRef} type="button" className="personal-login-trigger" onClick={() => setSheetOpen(true)}>
+          {t("login.sheet.guestCTA")}
+        </button>
+        {sheetOpen && <AnimeLoginSheet lang={lang} animeTitle={animeTitle} poster={poster} formatLabel={formatLabel} year={year} episodes={episodes} nextPath={nextPath} onClose={() => { setSheetOpen(false); triggerRef.current?.focus(); }} />}
         <style>{styles}</style>
+        <style>{guestStyles}</style>
       </div>
     );
   }
