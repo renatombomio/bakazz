@@ -399,7 +399,7 @@ export default function AnimeDetail({entry,lang="es"}:{entry:LibraryEntry;lang?:
    likes={likeCount} liked={liked} likeBusy={likeBusy} likeNotice={likeNotice}
    onLike={toggleLike}
    share={typeof media?.id === "number" ? <ShareAnime title={title} animeId={media.id} lang={lang} /> : null}
-   libraryActions={media?.id ? <PersonalLibraryActions animeId={entry.animeId} lang={lang} /> : null}
+   libraryActions={media?.id ? <PersonalLibraryActions animeId={entry.animeId} lang={lang} animeTitle={title} poster={poster} formatLabel={media?.format ? format(media.format,t) : undefined} year={media?.seasonYear ?? media?.startDate?.year ?? null} episodes={media?.episodes ?? null} /> : null}
    availability={streaming?.providers.length ? <div className="anime-detail-streaming-providers">
     {streaming.providers.map((provider) => <a key={provider.key} className={`anime-detail-provider provider-${provider.key}`} href={provider.url} target="_blank" rel="noopener noreferrer" aria-label={provider.name} title={provider.name}>
      {provider.key === "netflix" && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h4l6 15V2h4v20h-4L9 7v15H5z" fill="currentColor"/></svg>}

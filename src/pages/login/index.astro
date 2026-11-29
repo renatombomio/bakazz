@@ -9,6 +9,7 @@ const t = useT(lang);
 const confirmed = Astro.url.searchParams.get("confirmed") === "1";
 const recovery = Astro.url.searchParams.get("recovery") === "1";
 const completeProfile = Astro.url.searchParams.get("complete-profile") === "1";
+const initialRegister = Astro.url.searchParams.get("mode") === "register";
 const requestedNext = Astro.url.searchParams.get("next") ?? "";
 const isSafeInternalNext = (value: string) => {
   if (
@@ -122,7 +123,7 @@ const nextPath = isSafeInternalNext(requestedNext)
   const separator = document.querySelector<HTMLElement>(".separator");
   const socialOptions = document.querySelector<HTMLElement>(".auth-social-options");
   const tabs = document.querySelector<HTMLElement>(".auth-tabs");
-  let mode: "login" | "register" | "recovery" | "profile" = initialRecovery ? "recovery" : initialCompleteProfile ? "profile" : "login";
+  let mode: "login" | "register" | "recovery" | "profile" = initialRecovery ? "recovery" : initialCompleteProfile ? "profile" : initialRegister ? "register" : "login";
 
   const setFeedback = (message: string, error = false) => {
     if (!feedback) return;

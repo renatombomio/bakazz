@@ -136,7 +136,7 @@ export default function AnimeSearchDetail({ lang = "es" }: Props){
     <div className={"anime-detail-layout"+(title.length>24?" has-long-title":"")}>
      <div className="anime-detail-poster-column">
       <div className="anime-detail-poster">{image?<img src={image} alt={title}/>:<div className="anime-detail-placeholder">BAKAZZ</div>}</div>
-      <div className="anime-detail-library-actions"><PersonalLibraryActions animeId={localEntry?.animeId ?? media.id} lang={lang} /></div>
+      <div className="anime-detail-library-actions"><PersonalLibraryActions animeId={localEntry?.animeId ?? media.id} lang={lang} animeTitle={title} poster={image} formatLabel={media.format==="MOVIE"?t("detail.film"):t("detail.series")} year={media.startDate?.year ?? null} episodes={media.episodes ?? null} /></div>
      </div>
 
      <div className="anime-detail-copy">

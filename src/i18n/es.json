@@ -250,5 +250,15 @@
   "community.search.empty": "No hay resultados para esta búsqueda.",
   "community.search.error": "La búsqueda no está disponible temporalmente.",
   "community.search.similar": "Usuarios parecidos",
-  "community.search.emptyHint": "Prueba con otro nombre o con menos letras."
+  "community.search.emptyHint": "Prueba con otro nombre o con menos letras.",
+  "login.sheet.title": "Inicia sesión",
+  "login.sheet.google": "Continuar con Google",
+  "login.sheet.email": "Entrar con email",
+  "login.sheet.noAccount": "¿No tienes cuenta?",
+  "login.sheet.create": "Crear cuenta",
+  "login.sheet.googleError": "El acceso con Google no está disponible ahora. Prueba con email.",
+  "login.sheet.connecting": "Conectando…",
+  "login.sheet.series": "Serie",
+  "login.sheet.episodes": "{count} episodios",
+  "login.sheet.guestCTA": "Iniciar sesión"
 }
