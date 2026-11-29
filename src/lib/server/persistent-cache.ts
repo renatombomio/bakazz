@@ -93,7 +93,7 @@ export async function getPersistentCache<T>(
           if (ownsLock) break;
         }
       }
-      if (!ownsLock) {
+      if (!ownsLock && namespace === "weekly-popular-episodes") {
         throw new Error("CACHE_REFRESH_IN_PROGRESS");
       }
 
