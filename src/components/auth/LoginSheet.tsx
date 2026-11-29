@@ -23,7 +23,7 @@ export default function LoginSheet({ thumb, title, subtitle, next, triggerLabel,
   const startY = useRef<number | null>(null);
   const setOpen = (value: boolean) => { setInternalOpen(value); onOpenChange?.(value); };
   const destination = safeNext(next);
-  const login = () => { window.location.assign("/login/?next=" + encodeURIComponent(destination)); };
+  const login = () => { window.location.assign((en ? "/en/login/" : "/login/") + "?next=" + encodeURIComponent(destination)); };
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
