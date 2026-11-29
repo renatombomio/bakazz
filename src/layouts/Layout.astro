@@ -15,7 +15,6 @@ const isAuth = basePath === "/login" || basePath === "/login/";
 
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
-import SoundtrackPlayer from "../components/audio/SoundtrackPlayer";
 ---
 
 <!doctype html>
@@ -33,7 +32,6 @@ import SoundtrackPlayer from "../components/audio/SoundtrackPlayer";
   <body class:list={["texture-grain", isGhibli && "theme-ghibli"]}>
     <a class="skip-link" href="#main-content">Saltar al contenido</a>
     <slot />
-    {!isAuth && <SoundtrackPlayer client:load transition:persist lang={lang} />}
   </body>
 </html>
 
