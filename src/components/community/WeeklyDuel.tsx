@@ -16,7 +16,8 @@ type Props = {
   initial: DuelState;
   loggedIn: boolean;
   loginHref: string;
-  voteUrl: string;\n  next: string;
+  voteUrl: string;
+  next: string;
   t: {
     title: string;
     subtitle: string;
