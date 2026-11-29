@@ -99,7 +99,7 @@ export default function PersonalLibraryActions({ animeId, lang = "es", animeTitl
     return (
       <div className="personal-actions personal-actions-guest">
         <button ref={triggerRef} type="button" className="personal-login-trigger" onClick={() => setSheetOpen(true)}>
-          {lang === "en" ? "Sign in" : "Iniciar sesión"}
+          {t("login.sheet.guestCTA")}
         </button>
         {sheetOpen && <AnimeLoginSheet lang={lang} animeTitle={animeTitle} poster={poster} formatLabel={formatLabel} year={year} episodes={episodes} nextPath={nextPath} onClose={() => { setSheetOpen(false); triggerRef.current?.focus(); }} />}
         <style>{styles}</style>
