@@ -30,7 +30,6 @@ import { ClientRouter } from "astro:transitions";
   <body class:list={["texture-grain", isGhibli && "theme-ghibli"]}>
     <a class="skip-link" href="#main-content">Saltar al contenido</a>
     <slot />
-    <SoundtrackPlayer client:load transition:persist />
   </body>
 </html>
 
