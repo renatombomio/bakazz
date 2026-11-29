@@ -14,7 +14,6 @@ const isAuth = basePath === "/login" || basePath === "/login/";
 
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
-import SoundtrackPlayer from "../components/audio/SoundtrackPlayer";
 import Analytics from '@vercel/analytics/astro';
 ---
 
@@ -34,7 +33,6 @@ import Analytics from '@vercel/analytics/astro';
     <a class="skip-link" href="#main-content">{lang === "en" ? "Skip to content" : "Saltar al contenido"}</a>
     <slot />
     <Analytics />
-    {!isAuth && <SoundtrackPlayer client:load transition:persist lang={lang} />}
   </body>
 </html>
 
