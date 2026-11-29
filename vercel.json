@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/cron/weekly-popular-episodes",
-      "schedule": "15 0 * * *"
+      "schedule": "15 0 * * 1"
     }
   ]
 }

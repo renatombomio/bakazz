@@ -42,7 +42,7 @@ const weeklyRequest = fetch(new URL(`/api/weekly-popular-episodes?lang=${lang}`,
   if (!response.ok) throw new Error(`Weekly episodes API returned HTTP ${response.status}`);
   const payload = await response.json();
   if (!payload.success || !Array.isArray(payload.episodes)) throw new Error("Weekly episodes API returned an invalid payload.");
-  return payload;
+  return payload.episodes;
 });
 const [seasonalResult, weeklyResult, upcomingResult, newsResult] = await Promise.allSettled([
   getSeasonFeaturedAnime(),
@@ -51,9 +51,7 @@ const [seasonalResult, weeklyResult, upcomingResult, newsResult] = await Promise
   getAnimeNews(),
 ]);
 const seasonalAnime = seasonalResult.status === "fulfilled" ? seasonalResult.value.anime : [];
-const weeklyData = weeklyResult.status === "fulfilled" ? weeklyResult.value : null;
-const weeklyEpisodes = weeklyData?.episodes ?? [];
-const weeklyDateRange = weeklyData?.window ?? null;
+const weeklyEpisodes = weeklyResult.status === "fulfilled" ? weeklyResult.value : [];
 const upcomingReleases = upcomingResult.status === "fulfilled" ? upcomingResult.value : [];
 const animeNews = newsResult.status === "fulfilled" ? newsResult.value : [];
 if (seasonalResult.status === "rejected") console.error("[home] Seasonal featured anime unavailable:", seasonalResult.reason);
@@ -94,12 +92,10 @@ if (newsResult.status === "rejected") console.error("[home] Anime news unavailab
       episodes={weeklyEpisodes}
       href={(animeId) => localizedPath(lang, `/anime/${animeId}/`)}
       labels={{
-        eyebrow: "",
+        eyebrow: isEnglish ? "This week" : "Esta semana",
         title: isEnglish ? "Popular episodes this week" : "Episodios populares de la semana",
         titleAccent: isEnglish ? "this week" : "de la semana",
-        subtitle: "",
-        dateRange: weeklyDateRange,
-        locale: lang,
+        subtitle: isEnglish ? "Top 5 by popularity · AniList" : "Top 5 por popularidad · AniList",
         episode: isEnglish ? "Episode" : "Episodio",
         episodeShort: "Ep.",
       }}
