@@ -221,3 +221,14 @@ The current proposal for the anime request cache, internal APIs, AniList gateway
 - Preview at the pre-change commit `856013961d3b4bb3f9eacc2d142a53dc4bbbe902` returned HTTP 200 for the homepage and both language API endpoints. Its weekly endpoint returned week `2026-W48` and `Cache-Control: no-store`.
 - The new Preview deployment must be inspected after these commits; no claim of rendered UI verification or test/build execution is made here.
 - AniList's written policy clarification for persistent cache retention remains a separate prerequisite in `ANIME_DATA_PLATFORM_PLAN.md`; this change does not expand cache retention.
+
+
+## 11. Verification results — weekly episodes (2026-11-30)
+
+- Preview deployment `dpl_91BUbb8ghSRy29HVAhLYrBbHKVyT` for commit `06b28609897afb5a8b5916f74bc5324f0238f61b` reached READY.
+- Rendered homepage returned HTTP 200, `Cache-Control: public, max-age=0, must-revalidate`, and `x-vercel-cache: MISS`. The HTML rendered the localized heading and returned source window (23–29 November), with no weekly eyebrow/dot or provider subtitle.
+- Spanish and English weekly API routes returned HTTP 200; both response headers included `Cache-Control: no-store`. Response week was `2026-W48`; API cache marker was `x-bakazz-cache: HIT` on verification.
+- `pnpm install --frozen-lockfile` completed. `pnpm build` passed (Astro server build complete).
+- Focused `pnpm exec vitest run src/lib/server/weekly-episodes.test.ts` passed: 3/3 tests.
+- Full `pnpm test` is not green on this branch: 4 failures across 2 unrelated suites. `src/lib/api/poster-fallback.test.ts` has one existing movie/series candidate assertion failure; `src/lib/gamification/ranks.test.ts` has three threshold expectations failing at 199, 200 and 499 anime. Other 52 tests passed. These unrelated modules were not changed in this task.
+- Production deployment was not modified or promoted.
