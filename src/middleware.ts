@@ -21,6 +21,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.basePath = basePath;
 
   if (MAINTENANCE_MODE && isProductionHost) {
+    // Vercel Cron routes must reach their handlers so CRON_SECRET can authorize them.
+    if (routePath.startsWith("/api/cron/")) return next();
     if (routePath === "/maintenance") return next();
     const isStaticAsset =
       routePath.startsWith("/_astro/") ||
