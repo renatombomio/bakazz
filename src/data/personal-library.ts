@@ -8,6 +8,13 @@ const LEGACY_CHANGE_EVENT = "renanime:personal-library-change";
 let library: PersonalAnimeEntry[] = [];
 let hydrated = false;
 let hydrating: Promise<void> | null = null;
+let authBlocked = false;
+
+export class PersonalLibraryAuthError extends Error {
+  constructor() { super("AUTH_REQUIRED"); this.name = "PersonalLibraryAuthError"; }
+}
+
+export function isPersonalLibraryAuthBlocked() { return authBlocked; }
 
 const resolvedAnimeIds = new Map<string, Promise<string>>();
 
@@ -84,7 +91,8 @@ async function request(input: RequestInfo, init?: RequestInit) {
     ...init,
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
-  if (!response.ok) throw new Error("Biblioteca no disponible");
+  if (response.status === 401) { authBlocked = true; throw new PersonalLibraryAuthError(); }
+  if (!response.ok) { const error = new Error("Biblioteca no disponible") as Error & { status?: number }; error.status = response.status; throw error; }
   return response.json();
 }
 
@@ -103,7 +111,7 @@ async function fetchRemoteLibrary(): Promise<PersonalAnimeEntry[]> {
 }
 
 export async function hydratePersonalLibrary() {
-  if (!isBrowser() || hydrated) return;
+  if (!isBrowser() || document.body.dataset.authenticated !== "true" || authBlocked || hydrated) return;
   if (hydrating) return hydrating;
 
   hydrating = (async () => {
@@ -126,7 +134,7 @@ export async function hydratePersonalLibrary() {
       hydrated = true;
       notify();
     } catch {
-      // Keep legacy browser data intact until every remote read/write succeeds.
+      // Keep legacy browser data intact until every remote read/write succeeds. A 401 is terminal for this page session.
     } finally {
       hydrating = null;
     }
@@ -142,6 +150,7 @@ export function getPersonalEntry(animeId: string): PersonalAnimeEntry | null {
 }
 
 async function save(entry: PersonalAnimeEntry): Promise<PersonalAnimeEntry> {
+  if (!isBrowser() || document.body.dataset.authenticated !== "true" || authBlocked) throw new PersonalLibraryAuthError();
   const previous = getPersonalEntry(entry.animeId);
   library = [...library.filter((item) => item.animeId !== entry.animeId), entry];
   notify();
@@ -193,6 +202,7 @@ export async function setPersonalStatus(animeId: string, status: PersonalAnimeSt
 }
 
 export async function removeFromPersonalLibrary(animeId: string): Promise<void> {
+  if (!isBrowser() || document.body.dataset.authenticated !== "true" || authBlocked) throw new PersonalLibraryAuthError();
   const previous = getPersonalEntry(animeId);
   library = library.filter((entry) => entry.animeId !== animeId);
   notify();
