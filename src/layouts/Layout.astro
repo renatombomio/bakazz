@@ -10,13 +10,11 @@ const {
   title = "BAKAZZ — Anime Community",
   description = lang === "en" ? "Discover anime, share your passion and connect with the BAKAZZ anime community." : "Descubre anime, comparte tu pasión y conecta con la comunidad de BAKAZZ."
 } = Astro.props;
-const isAuth = basePath === "/login" || basePath === "/login/";
 const isAuthenticated = Boolean(Astro.locals.bakazzUser);
 
 import "../styles/global.css";
 import "@fontsource/anton/400.css";
 import { ClientRouter } from "astro:transitions";
-import SoundtrackPlayer from "../components/audio/SoundtrackPlayer";
 import Analytics from '@vercel/analytics/astro';
 ---
 
@@ -44,7 +42,6 @@ import Analytics from '@vercel/analytics/astro';
     <a class="skip-link" href="#main-content">{lang === "en" ? "Skip to content" : "Saltar al contenido"}</a>
     <slot />
     <Analytics />
-    {!isAuth && <SoundtrackPlayer client:load transition:persist lang={lang} />}
   </body>
 </html>
 
