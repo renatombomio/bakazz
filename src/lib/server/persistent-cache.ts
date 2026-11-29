@@ -32,7 +32,7 @@ async function read(key: string): Promise<unknown | null> {
 
 async function write(key: string, namespace: string, dimensions: Record<string, unknown>, value: unknown, ttl: number) {
   if (!client || !cacheToken) return;
-  const { error } = await client.rpc("anime_search_cache_put", {
+  const { data, error } = await client.rpc("anime_search_cache_put", {
     p_cache_key: key,
     p_query_type: "search",
     p_filters: { namespace, ...dimensions },
