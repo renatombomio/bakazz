@@ -135,6 +135,7 @@
   "actions.markWatched": "✓ Ya lo he visto",
   "actions.removeFromList": "Quitar de mi lista",
   "actions.add": "＋ Añadir a mi lista",
+  "actions.loginToSave": "Inicia sesión para guardar",
   "meta.skip": "Saltar al contenido",
   "search.placeholder": "Busca por título…",
   "search.filterDiscover": "Descubrir",
