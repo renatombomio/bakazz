@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import "@fontsource/anton";
 import { percents, type DuelSide } from "./duel";
+import LoginSheet from "../auth/LoginSheet";
 import "./WeeklyDuel.css";
 
 export type DuelState = {
@@ -69,6 +70,7 @@ export default function WeeklyDuel({ initial, loggedIn, loginHref, voteUrl, t }:
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
   const [go, setGo] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
 
   const done = s.myVote !== null && s.counts !== null;
   const [pa, pb] = done ? percents(s.counts!.a, s.counts!.b) : [0, 0];
@@ -123,7 +125,7 @@ export default function WeeklyDuel({ initial, loggedIn, loginHref, voteUrl, t }:
     }
   }
 
-  const side = (key: "a" | "b", anime: DuelSide, percentage: number) => {
+  async function vote(choice: "a" | "b") {\n    if (done || busy) return;\n    if (!loggedIn) {\n      try { sessionStorage.setItem("bakazz:pending-duel-vote:v1", JSON.stringify({ week: s.week, choice })); } catch {}\n      setPending(choice);\n      setLoginOpen(true);\n      return;\n    }\n    await submitVote(choice);\n  }\n\n  const side = (key: "a" | "b", anime: DuelSide, percentage: number) => {
     const isWinner = picked === key;
     const isLoser = done && s.myVote !== key;
     const style = { "--p": percentage } as CSSProperties;
@@ -165,7 +167,7 @@ export default function WeeklyDuel({ initial, loggedIn, loginHref, voteUrl, t }:
       </div>
       {done && <p className="dd-meta">{total.toLocaleString(t.locale)} {t.locale === "en" ? (total === 1 ? "vote" : "votes") : (total === 1 ? "voto" : "votos")} · {t.next}</p>}
       {err && <p className="dd-err" role="alert">{t.error}</p>}
-      <span className="dd-sr" aria-live="polite">
+      {!loggedIn && <LoginSheet thumb={s.a.image} title={t.locale === "en" ? "Your vote: " + (pending === "a" ? s.a.title : s.b.title) : "Tu voto: " + (pending === "a" ? s.a.title : s.b.title)} subtitle={s.a.title + " vs " + s.b.title} next="/community/" open={loginOpen} onOpenChange={setLoginOpen} />}\n      <span className="dd-sr" aria-live="polite">
         {done ? t.voted : ""}
       </span>
     </section>
