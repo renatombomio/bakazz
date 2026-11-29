@@ -125,7 +125,18 @@ export default function WeeklyDuel({ initial, loggedIn, loginHref, voteUrl, t }:
     }
   }
 
-  async function vote(choice: "a" | "b") {\n    if (done || busy) return;\n    if (!loggedIn) {\n      try { sessionStorage.setItem("bakazz:pending-duel-vote:v1", JSON.stringify({ week: s.week, choice })); } catch {}\n      setPending(choice);\n      setLoginOpen(true);\n      return;\n    }\n    await submitVote(choice);\n  }\n\n  const side = (key: "a" | "b", anime: DuelSide, percentage: number) => {
+  async function vote(choice: "a" | "b") {
+    if (done || busy) return;
+    if (!loggedIn) {
+      try { sessionStorage.setItem("bakazz:pending-duel-vote:v1", JSON.stringify({ week: s.week, choice })); } catch {}
+      setPending(choice);
+      setLoginOpen(true);
+      return;
+    }
+    await submitVote(choice);
+  }
+
+  const side = (key: "a" | "b", anime: DuelSide, percentage: number) => {
     const isWinner = picked === key;
     const isLoser = done && s.myVote !== key;
     const style = { "--p": percentage } as CSSProperties;
@@ -167,7 +178,8 @@ export default function WeeklyDuel({ initial, loggedIn, loginHref, voteUrl, t }:
       </div>
       {done && <p className="dd-meta">{total.toLocaleString(t.locale)} {t.locale === "en" ? (total === 1 ? "vote" : "votes") : (total === 1 ? "voto" : "votos")} · {t.next}</p>}
       {err && <p className="dd-err" role="alert">{t.error}</p>}
-      {!loggedIn && <LoginSheet thumb={s.a.image} title={t.locale === "en" ? "Your vote: " + (pending === "a" ? s.a.title : s.b.title) : "Tu voto: " + (pending === "a" ? s.a.title : s.b.title)} subtitle={s.a.title + " vs " + s.b.title} next="/community/" open={loginOpen} onOpenChange={setLoginOpen} />}\n      <span className="dd-sr" aria-live="polite">
+      {!loggedIn && <LoginSheet thumb={s.a.image} title={t.locale === "en" ? "Your vote: " + (pending === "a" ? s.a.title : s.b.title) : "Tu voto: " + (pending === "a" ? s.a.title : s.b.title)} subtitle={s.a.title + " vs " + s.b.title} next="/community/" open={loginOpen} onOpenChange={setLoginOpen} />}
+      <span className="dd-sr" aria-live="polite">
         {done ? t.voted : ""}
       </span>
     </section>
