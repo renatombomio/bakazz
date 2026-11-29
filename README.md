@@ -1,6 +1,6 @@
 # BAKAZZ — Anime Community
 
-BAKAZZ es una comunidad de anime para descubrir series y películas, compartir gustos, participar en debates y conectar con otros fans.
+BAKAZZ es una plataforma y comunidad de anime independiente. Su objetivo es reunir en un mismo espacio el descubrimiento de series y películas, las colecciones personales, los perfiles, los debates y la conexión entre fans. BAKAZZ es la identidad actual y definitiva del proyecto; Renanime ya no es el nombre del producto ni de la marca.
 
 - Sitio oficial: https://www.bakazz.com
 - Repositorio: https://github.com/renatombomio/bakazz
@@ -11,7 +11,7 @@ BAKAZZ es una comunidad de anime para descubrir series y películas, compartir g
 
 ## Progreso y prioridades actuales
 
-BAKAZZ está evolucionando desde la etapa anterior de Renanime hacia una comunidad de anime más sencilla, rápida, visible y sostenible. El trabajo actual se concentra en consolidar la experiencia de navegación y preparar una base técnica que pueda crecer sin añadir complejidad innecesaria.
+BAKAZZ se está consolidando como una comunidad de anime más sencilla, rápida, visible y sostenible. El trabajo actual se concentra en mejorar la experiencia de navegación y preparar una base técnica que pueda crecer sin añadir complejidad innecesaria.
 
 ### Avances recientes
 
@@ -56,7 +56,7 @@ Lee primero [AGENTS.md](./AGENTS.md) y, obligatoriamente, [AI_HANDOFF_AND_WORKFL
 - Interfaz en español e inglés.
 - Diseño mobile-first.
 
-Consulta `docs/product/` y `docs/MASTER_ROADMAP_RENANIME_WORLD_2.md` para las decisiones de producto existentes. El roadmap conserva contexto histórico de la etapa Renanime; la marca actual es BAKAZZ.
+Consulta `docs/product/` y `docs/MASTER_ROADMAP_RENANIME_WORLD_2.md` para las decisiones de producto existentes. La marca, el producto y la comunicación actuales utilizan exclusivamente el nombre BAKAZZ.
 
 ## Stack tecnológico
 
