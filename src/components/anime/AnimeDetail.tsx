@@ -116,7 +116,7 @@ function writeDetailCache(key:string,media:Media){if(typeof media.id!=="number")
 async function fetchAnimeFromApi(entry:LibraryEntry):Promise<Media|null>{
  const numericId=Number(entry.animeId);
  const mediaId=getRenAniListId(entry.animeId)??FRANCHISE_MEDIA_ALIASES[entry.animeId]??(Number.isInteger(numericId)&&numericId>0?numericId:undefined);
- const query=mediaId?String(mediaId):"?search="+encodeURIComponent(entry.title);
+ const query=mediaId?String(mediaId):"search?search="+encodeURIComponent(entry.title);
  const response=await fetch("/api/anime/"+query,{credentials:"same-origin",headers:{Accept:"application/json"}});
  if(!response.ok)throw new Error("ANIME_DETAIL_API_"+response.status);
  const payload=await response.json();
