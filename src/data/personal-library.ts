@@ -212,6 +212,7 @@ export async function removeFromPersonalLibrary(animeId: string): Promise<void> 
       method: "DELETE",
       credentials: "same-origin",
     });
+    if (response.status === 401) { authBlocked = true; throw new PersonalLibraryAuthError(); }
     if (!response.ok) throw new Error("No se pudo eliminar de la biblioteca");
   } catch (error) {
     if (previous) library = [...library.filter((entry) => entry.animeId !== animeId), previous];
