@@ -1,7 +1,7 @@
 ---
 /**
  * WeeklyEpisodes — presentation-only component.
- * Receives the already-ranked weekly AniList episodes from the page data layer.
+ * Receives ranked weekly episodes and their actual date window.
  */
 export interface WeeklyEpisode {
   animeId: number;
@@ -21,6 +21,8 @@ export interface Props {
     title: string;
     titleAccent: string;
     subtitle: string;
+    dateRange?: { from: string; to: string } | null;
+    locale?: "es" | "en";
     episode: string;
     episodeShort: string;
   };
@@ -28,17 +30,28 @@ export interface Props {
 
 const { episodes, href, labels } = Astro.props;
 const rows = episodes.slice(0, 5);
+const formatDateRange = (range: { from: string; to: string } | null | undefined, locale: "es" | "en" = "es") => {
+  if (!range) return "";
+  const start = new Date(range.from);
+  const end = new Date(new Date(range.to).getTime() - 1);
+  const language = locale === "en" ? "en-GB" : "es-ES";
+  const dayMonth = new Intl.DateTimeFormat(language, { day: "numeric", month: "long", timeZone: "UTC" });
+  const startYear = new Intl.DateTimeFormat(language, { year: "numeric", timeZone: "UTC" }).format(start);
+  const endYear = new Intl.DateTimeFormat(language, { year: "numeric", timeZone: "UTC" }).format(end);
+  if (startYear !== endYear) return `${dayMonth.format(start)} ${startYear} – ${dayMonth.format(end)} ${endYear}`;
+  return `${dayMonth.format(start)} – ${dayMonth.format(end)}`;
+};
+const dateRangeLabel = formatDateRange(labels.dateRange, labels.locale);
 const rankColors = ["#ffffff", "#d8d4cc", "#d8d4cc", "#d8d4cc", "#d8d4cc"];
 ---
 
 {rows.length > 0 && (
   <section class="weekly-episodes" aria-labelledby="weekly-episodes-title">
     <header class="we-header">
-      <p class="we-eyebrow"><span class="we-dot" aria-hidden="true"></span>{labels.eyebrow}</p>
       <h2 id="weekly-episodes-title" class="we-title">
         {labels.title.replace(labels.titleAccent, "").trim()} <span>{labels.titleAccent}</span>
       </h2>
-      <p class="we-subtitle">{labels.subtitle}</p>
+      {dateRangeLabel && <p class="we-subtitle">{dateRangeLabel}</p>}
     </header>
 
     <ol class="we-list">
@@ -82,9 +95,6 @@ const rankColors = ["#ffffff", "#d8d4cc", "#d8d4cc", "#d8d4cc", "#d8d4cc"];
 <style>
   .weekly-episodes { max-width: 900px; margin: 0 auto; padding: 56px 0; color: #f5f2ec; }
   .we-header { margin-bottom: 24px; }
-  .we-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #cfcbd3; }
-  .we-dot { width: 7px; height: 7px; border-radius: 50%; background: #ec4899; box-shadow: 0 0 0 0 rgba(236,72,153,.7); animation: we-pulse 2s infinite; }
-  @keyframes we-pulse { 70% { box-shadow: 0 0 0 8px rgba(236,72,153,0); } 100% { box-shadow: 0 0 0 0 rgba(236,72,153,0); } }
   .we-title { margin: 0; font-size: clamp(28px, 4.4vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: #fff; }
   .we-title span { color: #8f8a96; }
   .we-subtitle { margin: 8px 0 0; font-size: 14px; color: #8f8a96; }
@@ -128,7 +138,6 @@ const rankColors = ["#ffffff", "#d8d4cc", "#d8d4cc", "#d8d4cc", "#d8d4cc"];
     .we-time svg { width: 12px; height: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .we-dot { animation: none; }
     .we-row, .we-banner { transition: none; }
   }
 </style>
