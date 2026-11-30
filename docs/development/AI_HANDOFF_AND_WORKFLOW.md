@@ -263,3 +263,9 @@ The current proposal for the anime request cache, internal APIs, AniList gateway
 - `pnpm build`: passed.
 - Full `pnpm test`: 63 passed, 4 failed in unrelated existing suites (`poster-fallback.test.ts`: one movie/series candidate assertion; `ranks.test.ts`: three rank-threshold expectations). No unrelated modules were changed.
 - Preview cron execution could not be verified because the Preview environment does not have its cron authorization variable configured. The scheduled cron remains Production-only under Vercel's deployment behavior; no Production deployment or promotion was performed.
+
+ 
+### Follow-up verification — cache versioning and Preview (2026-11-30)
+- The first Preview request after the completed-week implementation initially returned an older W48 popularity-ranked payload because the existing persistent-cache key used only namespace/week/language. The new trend-ranking implementation now includes criterion version `weekly-media-trend-sum-v1` in cache dimensions, so records from the old ranking algorithm cannot be served as the new result.
+- After this versioned key change, the latest Preview deployment (`dpl_HcUqbdeSFvSAkc9Fs4G1Nf551nTG`, commit `83dc25167bce5b02e0cc8314a9288d3a531a36e1`) is READY. Its public weekly endpoints return HTTP 503 `WEEKLY_POPULAR_EPISODES_NOT_PREWARMED` because no new-criterion cache has been generated in Preview. This is intentional fail-closed behavior, not an old ranking being mislabeled as current.
+- Preview cron cannot be manually executed in this environment because the cron authorization variable is not configured there. Do not add a public refresh bypass or alter Vercel environment settings to work around it. The real-data generation itself was verified in the isolated sandbox through the existing provider gateway as recorded above.
