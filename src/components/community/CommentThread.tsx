@@ -61,11 +61,12 @@ function profileOf(value: ThreadComment["profiles"]): ThreadProfile | null {
   return Array.isArray(value) ? value[0] ?? null : value ?? null;
 }
 
-export default function CommentThread({ context, contextId, lang = "es", maxLength }: {
+export default function CommentThread({ context, contextId, lang = "es", maxLength, allowReplyToReplies = false }: {
   context: CommentThreadContext;
   contextId: string | number;
   lang?: Lang;
   maxLength?: number;
+  allowReplyToReplies?: boolean;
 }) {
   const en = lang === "en";
   const copy = (es: string, english: string) => en ? english : es;
@@ -168,18 +169,18 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
               <div className="comment-thread-author"><strong>@{profile?.aka ?? copy("usuario", "user")}</strong><time className="comment-thread-time">{new Date(root.created_at).toLocaleDateString(en ? "en-GB" : "es-ES", { day:"numeric", month:"short", year:"numeric" })}</time></div>
               <p>{deleted ? copy("Comentario eliminado", "Comment deleted") : root.content}</p>
               {!deleted && viewerId && <div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => setReplyTo(root)}>{copy("Responder", "Reply")}</button></div>}
-              {replies.length > 0 && <><div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => toggleExpanded(root.id)}>{isExpanded ? copy("Ocultar respuestas", "Hide replies") : copy("Ver respuestas", "View replies")} ({replies.length})</button></div>
-                {isExpanded && <div className="comment-thread-replies">{replies.map(reply => {
+              {replies.length > 0 && <><div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => toggleExpanded(root.id)}>{isExpanded ? copy("Ocultar respuestas", "Hide replies") : replies.length > 2 ? copy(`Ver ${replies.length - 2} respuestas más`, `View ${replies.length - 2} more replies`) : copy("Ver respuestas", "View replies")} ({replies.length})</button></div>
+                {isExpanded && <div className="comment-thread-replies">{replies.slice(0, 2).map(reply => {
                   const replyProfile = profileOf(reply.profiles);
                   const replyDeleted = Boolean(reply.deleted_at || reply.status === "removed");
                   return <article className="comment-thread-item" key={reply.id} id={"comment-" + reply.id}>
                     {replyProfile?.avatar_url ? <img className="comment-thread-avatar" src={replyProfile.avatar_url} alt="" loading="lazy" /> : <span className="comment-thread-avatar comment-thread-avatar-fallback">{replyProfile?.aka?.slice(0,1).toUpperCase() ?? "?"}</span>}
                     <div className="comment-thread-body"><div className="comment-thread-author"><strong>@{replyProfile?.aka ?? copy("usuario", "user")}</strong><time className="comment-thread-time">{new Date(reply.created_at).toLocaleDateString(en ? "en-GB" : "es-ES", { day:"numeric", month:"short", year:"numeric" })}</time></div>
                       <p>{replyDeleted ? copy("Comentario eliminado", "Comment deleted") : <>{reply.reply_to_user_id && <span className="comment-thread-mention">@{profileOf(reply.reply_to_profile)?.aka ?? copy("usuario", "user")}</span>}{reply.content}</>}</p>
-                      {!replyDeleted && viewerId && <div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => setReplyTo(reply)}>{copy("Responder", "Reply")}</button></div>}
+                      {!replyDeleted && viewerId && allowReplyToReplies && <div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => setReplyTo(reply)}>{copy("Responder", "Reply")}</button></div> }
                     </div>
                   </article>;
-                })}</div>}
+                })}{replies.length > 2 && <button type="button" className="comment-thread-action" onClick={() => toggleExpanded(root.id)}>{copy("Ocultar respuestas adicionales", "Hide additional replies")}</button>}</div>}
               </>}
             </div>
           </article>;
