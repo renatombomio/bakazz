@@ -45,6 +45,11 @@ export type WeeklySelection = {
 
 export const WEEKLY_EPISODES_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
 export const WEEKLY_EPISODES_CRITERION = "weekly-media-trend-sum-v1" as const;
+
+/** One language-neutral selection is cached and shared by every locale. */
+export function weeklyEpisodesCacheDimensions(week: string): { week: string; criterion: typeof WEEKLY_EPISODES_CRITERION } {
+  return { week, criterion: WEEKLY_EPISODES_CRITERION };
+}
 export const WEEKLY_AIRING_MAX_PAGES = 10;
 export const WEEKLY_TREND_MAX_PAGES = 10;
 export const WEEKLY_CANDIDATE_LIMIT = 40;

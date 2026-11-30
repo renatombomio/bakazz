@@ -66,7 +66,7 @@ async function loadMediaTrends(mediaIds: number[], from: number, to: number): Pr
   return { trends, pages: page };
 }
 
-export async function generateWeeklyEpisodes(lang: "es" | "en", now = new Date()): Promise<WeeklySelection> {
+export async function generateWeeklyEpisodes(now = new Date()): Promise<WeeklySelection> {
   const { from, to, week } = getLastCompleteUtcWeekRange(now);
   const airing = await loadAiringSchedules(from, to);
   const candidates = selectWeeklyCandidates(airing.schedules, WEEKLY_CANDIDATE_LIMIT);
@@ -89,7 +89,7 @@ export async function generateWeeklyEpisodes(lang: "es" | "en", now = new Date()
     episodes,
   };
   console.info("[weekly-popular-episodes] Weekly selection generated:", {
-    week, lang, ...result.diagnostics, uniqueAnime: new Set(episodes.map((item) => item.animeId)).size,
+    week, ...result.diagnostics, uniqueAnime: new Set(episodes.map((item) => item.animeId)).size,
   });
   return result;
 }

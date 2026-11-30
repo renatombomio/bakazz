@@ -10,6 +10,7 @@ import {
   selectLatestAiringPerAnime,
   selectWeeklyCandidates,
   sumWeeklyTrends,
+  weeklyEpisodesCacheDimensions,
   type AniListAiringSchedule,
   type AniListMediaTrend,
 } from "./weekly-episodes";
@@ -27,6 +28,10 @@ function airing(id: number, episode: number, airingAt: string, popularity: numbe
 }
 
 describe("weekly episode response contract", () => {
+  it("uses one cache key per week independent of locale", () => {
+    expect(weeklyEpisodesCacheDimensions("2026-W48")).toEqual({ week: "2026-W48", criterion: "weekly-media-trend-sum-v1" });
+    expect(Object.keys(weeklyEpisodesCacheDimensions("2026-W48"))).not.toContain("lang");
+  });
   it("accepts the data object returned directly by requestAniList", () => {
     const payload = { Page: { pageInfo: { hasNextPage: false }, airingSchedules: [] } };
     expect(parseAiringPage(payload)).toEqual(payload.Page);
