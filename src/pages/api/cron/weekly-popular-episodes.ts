@@ -1,15 +1,21 @@
 import type { APIRoute } from "astro";
-import { getPersistentCache } from "../../../lib/server/persistent-cache";
+import { getPersistentCache, getPersistentCacheSnapshot, refreshPersistentCacheSnapshot } from "../../../lib/server/persistent-cache";
 import { generateWeeklyEpisodes } from "../../../lib/server/weekly-episodes-service";
 import {
   getLastCompleteUtcWeekRange,
   WEEKLY_EPISODES_CACHE_TTL_SECONDS,
   weeklyEpisodesCacheDimensions,
+  type WeeklySelection,
 } from "../../../lib/server/weekly-episodes";
 
 export const prerender = false;
 
-/** Optional prewarm. On-demand generation remains the primary recovery path. */
+/**
+ * Daily cache keepalive and Monday prewarm. It refreshes the existing frozen
+ * weekly selection without regenerating it; only a missing/expired key triggers
+ * the distributed-lock-protected generator. This also works on Hobby schedules,
+ * which may execute within the configured hour rather than at its exact minute.
+ */
 export const GET: APIRoute = async ({ request }) => {
   const cronSecret = import.meta.env.CRON_SECRET;
   if (!cronSecret) {
@@ -22,10 +28,31 @@ export const GET: APIRoute = async ({ request }) => {
 
   const now = new Date();
   const target = getLastCompleteUtcWeekRange(now);
+  const dimensions = weeklyEpisodesCacheDimensions(target.week);
   try {
+    const refreshed = await refreshPersistentCacheSnapshot(
+      "weekly-popular-episodes",
+      dimensions,
+      WEEKLY_EPISODES_CACHE_TTL_SECONDS,
+    );
+    if (refreshed) {
+      const value = await getPersistentCacheSnapshot<WeeklySelection>("weekly-popular-episodes", dimensions);
+      if (value?.episodes?.length) {
+        return Response.json({
+          success: true,
+          week: target.week,
+          window: value.window,
+          generatedAt: value.generatedAt,
+          cache: "REFRESHED",
+          diagnostics: value.diagnostics,
+          episodes: value.episodes,
+        }, { headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
     const cached = await getPersistentCache(
       "weekly-popular-episodes",
-      weeklyEpisodesCacheDimensions(target.week),
+      dimensions,
       WEEKLY_EPISODES_CACHE_TTL_SECONDS,
       () => generateWeeklyEpisodes(now),
     );

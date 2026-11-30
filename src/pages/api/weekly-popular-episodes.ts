@@ -6,7 +6,7 @@ import {
   getIsoWeekKey,
   getLastCompleteUtcWeekRange,
   WEEKLY_EPISODES_CACHE_TTL_SECONDS,
-  weeklyEpisodesCacheDimensions,
+  weeklyEpisodesCacheDimensions,\n  weeklyLegacyCacheDimensions,
   type WeeklySelection,
 } from "../../lib/server/weekly-episodes";
 

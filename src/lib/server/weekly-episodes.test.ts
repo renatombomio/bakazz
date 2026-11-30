@@ -10,7 +10,7 @@ import {
   selectLatestAiringPerAnime,
   selectWeeklyCandidates,
   sumWeeklyTrends,
-  weeklyEpisodesCacheDimensions,
+  weeklyEpisodesCacheDimensions,\n  weeklyLegacyCacheDimensions,\n  WEEKLY_EPISODES_CACHE_TTL_SECONDS,
   type AniListAiringSchedule,
   type AniListMediaTrend,
 } from "./weekly-episodes";

@@ -43,7 +43,7 @@ export type WeeklySelection = {
   episodes: WeeklyEpisode[];
 };
 
-export const WEEKLY_EPISODES_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
+// The existing cache RPC caps TTL at 24h; the daily cron extends this same weekly entry.\nexport const WEEKLY_EPISODES_CACHE_TTL_SECONDS = 24 * 60 * 60;
 export const WEEKLY_EPISODES_CRITERION = "weekly-media-trend-sum-v1" as const;
 
 /** One language-neutral selection is cached and shared by every locale. */
