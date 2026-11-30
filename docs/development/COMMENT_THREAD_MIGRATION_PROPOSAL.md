@@ -83,3 +83,46 @@ Prepare separate migration files in this order; do not execute them without a se
 4. Final content checks as `NOT VALID`, after a fresh max-length check; then `VALIDATE CONSTRAINT` separately. Anime 500; debates 1000. Rollback: drop the newly named checks (the previous wider checks remain documented and can be restored).
 
 For each migration, publish the complete SQL and a matching rollback SQL file in the repository before asking for approval. Show the SQL in chat and execute only one approved step at a time against Development. No auth, middleware, storage, or Production changes. Preview runtime verification of schema-dependent APIs requires the approved Development schema to be applied first.
+
+## Current Preview behavior (branch `feature/comment-thread-unification`)
+
+The current Preview is a code deployment, not proof that schema-dependent features are enabled. The following distinction is intentional:
+
+| Capability | Available before migrations | Requires migration / later implementation |
+|---|---|---|
+| Public debate comment read and publish | Yes, using the existing debate table | No |
+| Visitor sees the sign-in action instead of a composer | Yes, on the debate detail page | No |
+| Reply to a root comment | Yes | No |
+| Reply to a reply, normalized to the root | API currently normalizes the parent to the root | Stable mention persistence requires `reply_to_user_id` and is gated off in the UI until explicitly enabled |
+| Mention of reply target after reload | No | Yes, migration plus API read/write support |
+| Two replies initially and progressive “view more” | UI behavior is implemented | No |
+| Debate reactions | No | New debate reaction table, RLS policies, API adapter and UI |
+| Soft delete with deleted marker | Not enabled in the shared debate UI/API yet | Debate soft-delete policy and endpoint implementation |
+| Anime shared-component replacement | No; existing `AnimeComments` remains in place | Only after the parity checklist below passes |
+| Transaction-safe 10 comments / 60 seconds | No; current debate endpoint has a temporary count-then-insert guard with a concurrency race | Approved SECURITY INVOKER database function and API integration |
+| Cursor pagination by `(created_at, id)` | Not yet implemented; current endpoints are bounded reads | API and UI pagination implementation |
+
+The `allowReplyToReplies` prop on `CommentThread` defaults to `false`. Do not enable it until the relevant migration and API persistence/read path for `reply_to_user_id` have been applied and verified in Development. A reply-to-reply attempt must not be presented as fully supported while the target mention cannot survive reload.
+
+## Parity gate before replacing `AnimeComments`
+
+Do not remove or replace the existing anime comment component until every item below is implemented and verified in Preview against Development:
+
+- [ ] Load root comments and replies without leaking deleted content.
+- [ ] Publish root comments and replies; enforce 500 characters in the anime API and database.
+- [ ] Show a live character counter and prevent over-limit submission.
+- [ ] Reply-to-reply with stable `reply_to_user_id`; render the target mention separately and preserve it after reload.
+- [ ] React and remove a reaction in both anime and debate contexts, with ownership and RLS checks.
+- [ ] Edit own comments with the same permissions and validation as the existing component, if editing is currently supported by `AnimeComments`; otherwise explicitly document that it is not part of the current contract.
+- [ ] Soft-delete own comments; mask content with a localized deleted marker and preserve descendant replies.
+- [ ] Enforce 10 comments per user in a rolling 60-second window using the serialized database function, not an application count-then-insert check.
+- [ ] Paginate roots and replies using stable `(created_at, id)` cursors; initially show two replies and provide a working “Ver N respuestas más” control.
+- [ ] Preserve notification behavior, including deduplication for reply-to-reply notifications and no self-notifications.
+- [ ] Verify visitor sign-in flow and authenticated posting in Preview.
+- [ ] Run regression tests for the existing anime comment experience before switching the anime page to the shared component.
+
+A checkbox is complete only after the behavior has been exercised against the Development schema and the result recorded. The old anime component remains the fallback until the full gate passes.
+
+## Preview authentication test status
+
+Vercel `READY` confirms that the Preview build deployed; it does not confirm Google OAuth or an authenticated session. No successful Google login test is recorded for this branch Preview. The first manual test is to open the Preview URL, use Google sign-in, verify return to the same debate URL, and confirm that the authenticated user ID is present in the comments API response. Do not treat the login test as passed until that is observed.
