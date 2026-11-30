@@ -43,12 +43,21 @@ export type WeeklySelection = {
   episodes: WeeklyEpisode[];
 };
 
-// The existing cache RPC caps TTL at 24h; the daily cron extends this same weekly entry.\nexport const WEEKLY_EPISODES_CACHE_TTL_SECONDS = 24 * 60 * 60;
+// The existing cache RPC caps TTL at 24h; the daily cron extends this same weekly entry.
+export const WEEKLY_EPISODES_CACHE_TTL_SECONDS = 24 * 60 * 60;
 export const WEEKLY_EPISODES_CRITERION = "weekly-media-trend-sum-v1" as const;
 
 /** One language-neutral selection is cached and shared by every locale. */
 export function weeklyEpisodesCacheDimensions(week: string): { week: string; criterion: typeof WEEKLY_EPISODES_CRITERION } {
   return { week, criterion: WEEKLY_EPISODES_CRITERION };
+}
+
+/** Legacy locale-scoped cache keys are read-only fallbacks during migration. */
+export function weeklyLegacyCacheDimensions(week: string, lang: "es" | "en") {
+  return [
+    { week, lang, criterion: WEEKLY_EPISODES_CRITERION },
+    { week, lang },
+  ];
 }
 export const WEEKLY_AIRING_MAX_PAGES = 10;
 export const WEEKLY_TREND_MAX_PAGES = 10;

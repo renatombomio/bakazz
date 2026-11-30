@@ -6,7 +6,9 @@ import {
   getIsoWeekKey,
   getLastCompleteUtcWeekRange,
   WEEKLY_EPISODES_CACHE_TTL_SECONDS,
-  weeklyEpisodesCacheDimensions,\n  weeklyLegacyCacheDimensions,
+  weeklyEpisodesCacheDimensions,
+  weeklyLegacyCacheDimensions,
+  weeklyLegacyCacheDimensions,
   type WeeklySelection,
 } from "../../lib/server/weekly-episodes";
 
@@ -15,10 +17,10 @@ const CACHE_NAMESPACE = "weekly-popular-episodes";
 async function readLegacyFallback(lang: "es" | "en", currentWeek: string, previousWeek: string): Promise<WeeklySelection | null> {
   const otherLang = lang === "es" ? "en" : "es";
   const dimensions = [
-    { week: currentWeek, lang },
-    { week: currentWeek, lang: otherLang },
-    { week: previousWeek, lang },
-    { week: previousWeek, lang: otherLang },
+    ...weeklyLegacyCacheDimensions(currentWeek, lang),
+    ...weeklyLegacyCacheDimensions(currentWeek, otherLang),
+    ...weeklyLegacyCacheDimensions(previousWeek, lang),
+    ...weeklyLegacyCacheDimensions(previousWeek, otherLang),
   ];
   const candidates = await Promise.all(
     dimensions.map((entry) => getPersistentCacheSnapshot<WeeklySelection>(CACHE_NAMESPACE, entry)),
