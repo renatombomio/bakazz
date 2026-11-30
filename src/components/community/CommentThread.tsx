@@ -171,7 +171,7 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
               <div className="comment-thread-author"><strong>@{profile?.aka ?? copy("usuario", "user")}</strong><time className="comment-thread-time">{new Date(root.created_at).toLocaleDateString(en ? "en-GB" : "es-ES", { day:"numeric", month:"short", year:"numeric" })}</time></div>
               <p>{deleted ? copy("Comentario eliminado", "Comment deleted") : root.content}</p>
               {!deleted && viewerId && <div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => setReplyTo(root)}>{copy("Responder", "Reply")}</button></div>}
-              {replies.length > 0 && <><div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => toggleExpanded(root.id)}>{isExpanded ? copy("Ocultar respuestas", "Hide replies") : replies.length > 2 ? copy(`Ver ${replies.length - 2} respuestas más`, `View ${replies.length - 2} more replies`) : copy("Ver respuestas", "View replies")} ({replies.length})</button></div>
+              {replies.length > 0 && <><div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => toggleExpanded(root.id)}>{isExpanded ? copy("Ocultar respuestas", "Hide replies") : copy("Ver respuestas", "View replies")} ({replies.length})</button></div>
                 {isExpanded && <div className="comment-thread-replies">{(showAllReplies ? replies : replies.slice(0, 2)).map(reply => {
                   const replyProfile = profileOf(reply.profiles);
                   const replyDeleted = Boolean(reply.deleted_at || reply.status === "removed");
