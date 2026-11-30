@@ -1,46 +1,74 @@
 import type { APIRoute } from "astro";
+import { getPersistentCache } from "../../../lib/server/persistent-cache";
+import { generateWeeklyEpisodes } from "../../../lib/server/weekly-episodes-service";
+import {
+  getLastCompleteUtcWeekRange,
+  WEEKLY_EPISODES_CACHE_TTL_SECONDS,
+} from "../../../lib/server/weekly-episodes";
 
 export const prerender = false;
 
 /**
- * Refreshes the shared weekly-episodes cache for both supported locales.
- * Vercel Cron invokes this endpoint every Monday shortly after 00:00 UTC.
+ * Pre-generates the last fully completed UTC week for both locales.
+ * Visitors only read the frozen cache; they never wait for provider pagination.
  */
 export const GET: APIRoute = async ({ request }) => {
   const cronSecret = import.meta.env.CRON_SECRET;
   if (!cronSecret) {
-    console.error("[weekly-popular-episodes-cron] CRON_SECRET is not configured.");
+    console.error("[weekly-popular-episodes-cron] Cron authorization is not configured.");
     return Response.json({ success: false, error: "CRON_CONFIGURATION_MISSING" }, { status: 503 });
   }
-
   if (request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
     return Response.json({ success: false, error: "UNAUTHORIZED" }, { status: 401 });
   }
 
-  const origin = new URL(request.url).origin;
-  const results: Array<{ lang: "es" | "en"; status: number; success: boolean }> = [];
+  const now = new Date();
+  const target = getLastCompleteUtcWeekRange(now);
+  const results: Array<{
+    lang: "es" | "en";
+    success: boolean;
+    cache: string;
+    airingEntries?: number;
+    airingPages?: number;
+    trendEntries?: number;
+    trendPages?: number;
+    candidates?: number;
+    error?: string;
+  }> = [];
 
   for (const lang of ["es", "en"] as const) {
     try {
-      const response = await fetch(`${origin}/api/weekly-popular-episodes?lang=${lang}`, {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-        signal: AbortSignal.timeout(20_000),
+      const cached = await getPersistentCache(
+        "weekly-popular-episodes",
+        { week: target.week, lang },
+        WEEKLY_EPISODES_CACHE_TTL_SECONDS,
+        () => generateWeeklyEpisodes(lang, now),
+      );
+      results.push({
+        lang,
+        success: true,
+        cache: cached.cache,
+        airingEntries: cached.value.diagnostics.airingEntries,
+        airingPages: cached.value.diagnostics.airingPages,
+        trendEntries: cached.value.diagnostics.trendEntries,
+        trendPages: cached.value.diagnostics.trendPages,
+        candidates: cached.value.diagnostics.candidates,
       });
-      const payload = await response.json().catch(() => null);
-      results.push({ lang, status: response.status, success: response.ok && payload?.success === true });
-      if (!response.ok || payload?.success !== true) {
-        console.error(`[weekly-popular-episodes-cron] Refresh failed for ${lang} (HTTP ${response.status}).`);
-      }
     } catch (error) {
-      console.error(`[weekly-popular-episodes-cron] Refresh request failed for ${lang}:`, error);
-      results.push({ lang, status: 0, success: false });
+      console.error(`[weekly-popular-episodes-cron] Generation failed for ${lang}:`, error);
+      results.push({ lang, success: false, cache: "ERROR", error: "WEEKLY_GENERATION_FAILED" });
     }
   }
 
   const success = results.every((result) => result.success);
-  return Response.json(
-    { success, refreshedAt: new Date().toISOString(), results },
-    { status: success ? 200 : 502, headers: { "Cache-Control": "no-store" } },
-  );
+  return Response.json({
+    success,
+    week: target.week,
+    window: { from: new Date(target.from * 1000).toISOString(), to: new Date(target.to * 1000).toISOString() },
+    generatedAt: now.toISOString(),
+    results,
+  }, {
+    status: success ? 200 : 502,
+    headers: { "Cache-Control": "no-store" },
+  });
 };

@@ -225,5 +225,7 @@
   "community.search.empty": "No hay resultados para esta búsqueda.",
   "community.search.error": "La búsqueda no está disponible temporalmente.",
   "community.search.similar": "Usuarios parecidos",
-  "community.search.emptyHint": "Prueba con otro nombre o con menos letras."
+  "community.search.emptyHint": "Prueba con otro nombre o con menos letras.",
+  "weeklyEpisodes.title": "Episodios populares de la última semana",
+  "weeklyEpisodes.accent": "de la última semana"
 }
