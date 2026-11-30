@@ -7,7 +7,7 @@ Status: proposal only. No SQL has been applied. Target: Supabase Development fir
 - `anime_comments.parent_comment_id` references `anime_comments.id` with `ON DELETE CASCADE`.
 - `community_debate_comments.parent_comment_id` references `(id, debate_id)` with `ON DELETE CASCADE`.
 - Therefore, hard-deleting a root comment deletes its entire reply tree in both tables. The UI/API must switch to soft deletion; the foreign keys remain as a final integrity guard.
-- `anime_comments` currently enforces 1–1000 characters. `community_debate_comments` enforces 1–1500.
+- `anime_comments` currently enforces 1–1000 characters. `community_debate_comments` enforces 1–1500. A read-only check on Development found 7 anime comments (maximum 28 characters; none above 500) and 0 debate comments.
 - `community_debate_comments.status` already supports `visible`, `hidden`, and `removed`; the table has no UPDATE policy for authors.
 - `anime_comments` already has an UPDATE policy for its author.
 - Existing rate-limit indexes already exist: `anime_comments_user_created_idx (user_id, created_at DESC)` and `community_debate_comments_author_idx (author_id, created_at DESC)`. No additional rate-limit index is needed.
@@ -28,13 +28,12 @@ For replies to a reply, the API normalizes `parent_comment_id` to the root comme
 - For `public.community_debate_comments`, reuse existing `status='removed'` and mask content in reads. Add an author-only UPDATE policy that permits the soft-delete operation while preserving ownership. No hard delete is used by the user-facing endpoint.
 - Keep the existing cascading FKs unchanged. They apply only to hard deletion (for example, account cleanup), not ordinary comment removal.
 
-### 3. 500-character limit
+### 3. Context-specific character limits
 
-Replace:
-- `anime_comments_content_check`: 1–1000 -> 1–500.
-- `community_debate_comments_content_check`: 1–1500 -> 1–500.
+- Anime ficha comments: 1–500 characters (`anime_comments_content_check`, currently 1–1000).
+- Debate comments: 1–1000 characters (`community_debate_comments_content_check`, currently 1–1500).
 
-The API validates the same 500-character maximum before insert and edit.
+Before applying either constraint, run a read-only maximum-length check. On Development at proposal time, anime comments had max 28 characters across 7 rows and 0 rows over 500; debate comments had 0 rows. Add the replacement checks as `NOT VALID`, then validate them in a separate final migration step after rechecking existing rows. `NOT VALID` enforces the rule for new/updated rows immediately while deferring validation of historical rows. API validation uses 500 for anime and 1000 for debates.
 
 ### 4. Cursor pagination
 
@@ -47,6 +46,8 @@ Add deterministic composite indexes for root and reply pages, ordered by `(creat
 The API returns a cursor containing the last row's `created_at` and `id`; root comments are paged separately from replies. The component initially renders two replies per root and fetches five more per “Ver más respuestas”.
 
 ### 5. Debate comment reactions
+
+The existing `anime_comment_reactions` cannot be reused: its `comment_id` foreign key targets only `anime_comments(id)`, and its RLS policies/queries are scoped to that table. A polymorphic comment ID would remove referential integrity or require a larger redesign. A separate table preserves strict foreign keys and simple RLS per context.
 
 Create `public.community_debate_comment_reactions` with:
 - `id uuid primary key default gen_random_uuid()`
@@ -70,10 +71,15 @@ When a user replies to a reply, send one notification to the mentioned reply aut
 
 ## Rate limiting
 
-The API counts rows by authenticated author in the previous 60 seconds, across roots and replies, and rejects the 11th comment with a specific `RATE_LIMITED` response. The two existing author/time indexes above support these lookups. No Redis, Vercel KV, or new service is introduced.
+Use one database function invoked by the API for each comment insert. It counts rows by authenticated author in the previous 60 seconds, across roots and replies, and rejects the 11th comment with `RATE_LIMITED`. The function must be `SECURITY INVOKER`, use a fixed `search_path`, acquire `pg_advisory_xact_lock` keyed by `auth.uid()` before counting/inserting, and be executable only by `authenticated` (revoke from `PUBLIC`, `anon`, and other roles). It must verify `auth.uid()` is not null and must not accept a caller-supplied author ID. This serializes concurrent inserts per user without Redis, Vercel KV, or another service. Existing author/time indexes support the count.
 
-Note: a plain count-then-insert can admit a small burst if multiple requests from the same account arrive concurrently. If strict serialization under concurrent requests is required, that needs a small database function/transactional lock and a separate approval; it is not silently added to this proposal.
+## Migration sequence and rollback
 
-## Policies and deployment boundary
+Prepare separate migration files in this order; do not execute them without a separate explicit approval for each step:
 
-The migration will include only the minimum required column, constraint, index, reaction-table, notification-FK/check, and debate-comment soft-delete policy changes. No auth, middleware, storage, or production changes. No migration will be applied until explicitly approved. Preview runtime verification of the new API requires the approved Development schema to be applied first.
+1. Additive columns (`reply_to_user_id`, `deleted_at`, notification `debate_comment_id`), reaction table with RLS enabled and explicit SELECT/INSERT/DELETE policies, and the supporting indexes. Rollback: drop only the newly added indexes/table/columns, after confirming no code depends on them.
+2. Additive notification FK/check and debate soft-delete policy changes, plus the `SECURITY INVOKER` rate-limit function and grants. Rollback: drop the function/grants and newly added constraints/policy; restore prior policy definition if altered.
+3. API/UI deployment compatible with both old and new schema; then enable the new paths. Rollback: redeploy prior app code; additive schema may remain safely.
+4. Final content checks as `NOT VALID`, after a fresh max-length check; then `VALIDATE CONSTRAINT` separately. Anime 500; debates 1000. Rollback: drop the newly named checks (the previous wider checks remain documented and can be restored).
+
+For each migration, publish the complete SQL and a matching rollback SQL file in the repository before asking for approval. Show the SQL in chat and execute only one approved step at a time against Development. No auth, middleware, storage, or Production changes. Preview runtime verification of schema-dependent APIs requires the approved Development schema to be applied first.
