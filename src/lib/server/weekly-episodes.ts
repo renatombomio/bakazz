@@ -38,12 +38,13 @@ export type WeeklySelection = {
   week: string;
   window: { from: string; to: string };
   generatedAt: string;
-  criterion: "weekly-media-trend-sum-v1";
+  criterion: typeof WEEKLY_EPISODES_CRITERION;
   diagnostics: { airingEntries: number; airingPages: number; trendEntries: number; trendPages: number; candidates: number };
   episodes: WeeklyEpisode[];
 };
 
 export const WEEKLY_EPISODES_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
+export const WEEKLY_EPISODES_CRITERION = "weekly-media-trend-sum-v1" as const;
 export const WEEKLY_AIRING_MAX_PAGES = 10;
 export const WEEKLY_TREND_MAX_PAGES = 10;
 export const WEEKLY_CANDIDATE_LIMIT = 40;

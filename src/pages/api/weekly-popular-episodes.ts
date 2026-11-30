@@ -3,6 +3,7 @@ import { getPersistentCacheSnapshot } from "../../lib/server/persistent-cache";
 import {
   getIsoWeekKey,
   getLastCompleteUtcWeekRange,
+  WEEKLY_EPISODES_CRITERION,
   resolveWeeklyFallback,
   type WeeklySelection,
 } from "../../lib/server/weekly-episodes";
@@ -16,8 +17,8 @@ export const GET: APIRoute = async ({ request }) => {
 
   try {
     const [current, previous] = await Promise.all([
-      getPersistentCacheSnapshot<WeeklySelection>(CACHE_NAMESPACE, { week: target.week, lang }),
-      getPersistentCacheSnapshot<WeeklySelection>(CACHE_NAMESPACE, { week: previousWeek, lang }),
+      getPersistentCacheSnapshot<WeeklySelection>(CACHE_NAMESPACE, { week: target.week, lang, criterion: WEEKLY_EPISODES_CRITERION }),
+      getPersistentCacheSnapshot<WeeklySelection>(CACHE_NAMESPACE, { week: previousWeek, lang, criterion: WEEKLY_EPISODES_CRITERION }),
     ]);
     const resolved = resolveWeeklyFallback(current, previous);
     if (!resolved) {

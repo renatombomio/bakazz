@@ -4,6 +4,7 @@ import { generateWeeklyEpisodes } from "../../../lib/server/weekly-episodes-serv
 import {
   getLastCompleteUtcWeekRange,
   WEEKLY_EPISODES_CACHE_TTL_SECONDS,
+  WEEKLY_EPISODES_CRITERION,
 } from "../../../lib/server/weekly-episodes";
 
 export const prerender = false;
@@ -40,7 +41,7 @@ export const GET: APIRoute = async ({ request }) => {
     try {
       const cached = await getPersistentCache(
         "weekly-popular-episodes",
-        { week: target.week, lang },
+        { week: target.week, lang, criterion: WEEKLY_EPISODES_CRITERION },
         WEEKLY_EPISODES_CACHE_TTL_SECONDS,
         () => generateWeeklyEpisodes(lang, now),
       );

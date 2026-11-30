@@ -9,6 +9,7 @@ import {
   WEEKLY_AIRING_MAX_PAGES,
   WEEKLY_CANDIDATE_LIMIT,
   WEEKLY_TREND_MAX_PAGES,
+  WEEKLY_EPISODES_CRITERION,
   type AniListAiringSchedule,
   type AniListMediaTrend,
   type WeeklySelection,
@@ -77,7 +78,7 @@ export async function generateWeeklyEpisodes(lang: "es" | "en", now = new Date()
     week,
     window: { from: new Date(from * 1000).toISOString(), to: new Date(to * 1000).toISOString() },
     generatedAt: now.toISOString(),
-    criterion: "weekly-media-trend-sum-v1",
+    criterion: WEEKLY_EPISODES_CRITERION,
     diagnostics: {
       airingEntries: airing.schedules.length,
       airingPages: airing.pages,
