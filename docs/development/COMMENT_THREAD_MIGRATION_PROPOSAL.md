@@ -125,4 +125,4 @@ A checkbox is complete only after the behavior has been exercised against the De
 
 ## Preview authentication test status
 
-Vercel `READY` confirms that the Preview build deployed; it does not confirm Google OAuth or an authenticated session. No successful Google login test is recorded for this branch Preview. The first manual test is to open the Preview URL, use Google sign-in, verify return to the same debate URL, and confirm that the authenticated user ID is present in the comments API response. Do not treat the login test as passed until that is observed.
+Vercel `READY` confirms that the Preview build deployed; it does not confirm Google OAuth or an authenticated session. Google sign-in was manually tested by the user on the current Preview and reported to complete successfully. This confirms the OAuth entry/return flow at the user-visible level. It does not yet independently confirm authenticated comment reads/writes or the `viewerId` returned by the comments API; those remain the next verification steps.
