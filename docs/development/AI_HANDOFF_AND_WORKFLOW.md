@@ -232,3 +232,34 @@ The current proposal for the anime request cache, internal APIs, AniList gateway
 - Focused `pnpm exec vitest run src/lib/server/weekly-episodes.test.ts` passed: 3/3 tests.
 - Full `pnpm test` is not green on this branch: 4 failures across 2 unrelated suites. `src/lib/api/poster-fallback.test.ts` has one existing movie/series candidate assertion failure; `src/lib/gamification/ranks.test.ts` has three threshold expectations failing at 199, 200 and 499 anime. Other 52 tests passed. These unrelated modules were not changed in this task.
 - Production deployment was not modified or promoted.
+
+## 12. Weekly popular episodes — last complete week implementation (2026-11-30)
+
+### Decision and behavior
+- The displayed selection is for the last fully completed UTC week: Monday 00:00 UTC inclusive through the following Monday 00:00 UTC exclusive. The visible end date is therefore Sunday 23:59:59.999 UTC.
+- Cache dimensions remain `{ week, lang }`, where `week` is the ISO week key of the completed window, not the current calendar week.
+- Cache retention is controlled by `WEEKLY_EPISODES_CACHE_TTL_SECONDS` in `src/lib/server/weekly-episodes.ts`, defaulting to seven days. This is an owner-directed implementation setting, not a representation that AniList has granted written permission. Provider clarification remains pending.
+- The cron prewarms both locales at Monday 00:00 UTC. Public page/API requests only read the frozen cache; they do not wait for AniList pagination. If the requested completed week is missing, the API serves the last cached completed week with its own actual date range and marks the response stale. If no usable cache exists, it returns HTTP 503 and does not mislabel data as current.
+- Ranking: deduplicate to the last aired episode per anime, exclude adult entries, choose 40 candidates by popularity, sum daily `MediaTrend.trending` values over the same completed seven-day window, then sort by trend sum descending and popularity descending. Candidates with no trend history score zero; partial history is summed as returned.
+- Airing and trend pagination use 50 rows/page and a maximum of 10 pages. If `hasNextPage` remains true at the cap, generation fails rather than storing a partial ranking.
+- Generated cache records include `week`, `generatedAt`, `criterion`, diagnostic counts and the selected episodes.
+
+### Live-data verification
+- A controlled one-off run in a Vercel sandbox used the new service and real provider responses through the existing AniList gateway, with a fixed generation time of 2026-11-30 01:00 UTC.
+- Completed window: `2026-W48`, 2026-11-23 00:00 UTC through 2026-11-30 00:00 UTC.
+- Calendar returned 139 airing-schedule entries across 3 pages. The loop completed before the 10-page cap; therefore the previous 3-page cap did not truncate this particular completed week. `sort: TIME` was not itself the truncation cause for this window. The sparse W49 result was caused by querying the in-progress week with `notYetAired: false`, so only episodes already aired early Monday were eligible.
+- Trend history returned 280 rows across 6 pages for the 40 candidates.
+- Ranked output, with no duplicate anime IDs:
+  1. Tempal: Item no Chikara — episode 10 (trend sum 36,264)
+  2. Kusuriya no Hitorigoto 3rd Season — episode 9 (26,588)
+  3. Fool Night — episode 12 (26,018)
+  4. Black Clover 2nd Season — episode 9 (25,448)
+  5. Tsuihou Sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka Suru... — episode 8 (19,988)
+- Kusuriya is included; Hotaru no Yomeiri is not in the top five. The candidate pool is popularity-limited to 40, so absence from the top five does not prove it was absent from the full calendar.
+- The live generation test ran in an isolated sandbox without Preview environment credentials; the gateway therefore used its local concurrency fallback for this one-off test. Production/Preview environment settings and Supabase were not changed.
+
+### Automated verification
+- Focused weekly tests: 14/14 passed.
+- `pnpm build`: passed.
+- Full `pnpm test`: 63 passed, 4 failed in unrelated existing suites (`poster-fallback.test.ts`: one movie/series candidate assertion; `ranks.test.ts`: three rank-threshold expectations). No unrelated modules were changed.
+- Preview cron execution could not be verified because the Preview environment does not have its cron authorization variable configured. The scheduled cron remains Production-only under Vercel's deployment behavior; no Production deployment or promotion was performed.

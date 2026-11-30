@@ -487,3 +487,8 @@ This section is a proposal only. It does not authorize:
 - any load test against Production or AniList.
 
 The owner must explicitly approve each implementation stage. Development-only work must preserve the personal collection and all existing data.
+
+ 
+## 15. Owner-directed weekly episodes cache exception — 2026-11-30
+
+The project owner explicitly directed implementation of the weekly top-five derived selection with a configurable seven-day default cache TTL, while AniList's written clarification is still pending. This instruction authorizes the engineering change within BAKAZZ; it does **not** establish that AniList has approved the retention or that the Terms permit it. Keep the TTL in `WEEKLY_EPISODES_CACHE_TTL_SECONDS` so it can be reduced immediately if AniList requests a shorter period. Do not expand the retained payload beyond the five selected derived results plus the minimal metadata needed to identify the window and generation. Revisit this decision when a written response arrives.
