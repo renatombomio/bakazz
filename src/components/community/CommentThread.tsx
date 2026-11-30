@@ -176,6 +176,7 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
                     {replyProfile?.avatar_url ? <img className="comment-thread-avatar" src={replyProfile.avatar_url} alt="" loading="lazy" /> : <span className="comment-thread-avatar comment-thread-avatar-fallback">{replyProfile?.aka?.slice(0,1).toUpperCase() ?? "?"}</span>}
                     <div className="comment-thread-body"><div className="comment-thread-author"><strong>@{replyProfile?.aka ?? copy("usuario", "user")}</strong><time className="comment-thread-time">{new Date(reply.created_at).toLocaleDateString(en ? "en-GB" : "es-ES", { day:"numeric", month:"short", year:"numeric" })}</time></div>
                       <p>{replyDeleted ? copy("Comentario eliminado", "Comment deleted") : <>{reply.reply_to_user_id && <span className="comment-thread-mention">@{profileOf(reply.reply_to_profile)?.aka ?? copy("usuario", "user")}</span>}{reply.content}</>}</p>
+                      {!replyDeleted && viewerId && <div className="comment-thread-actions"><button type="button" className="comment-thread-action" onClick={() => setReplyTo(reply)}>{copy("Responder", "Reply")}</button></div>}
                     </div>
                   </article>;
                 })}</div>}
