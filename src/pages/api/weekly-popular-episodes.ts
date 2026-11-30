@@ -8,7 +8,6 @@ import {
   WEEKLY_EPISODES_CACHE_TTL_SECONDS,
   weeklyEpisodesCacheDimensions,
   weeklyLegacyCacheDimensions,
-  weeklyLegacyCacheDimensions,
   type WeeklySelection,
 } from "../../lib/server/weekly-episodes";
 
