@@ -275,7 +275,7 @@ function format(value:string|null|undefined,t:(key:TranslationKey)=>string){
   return key ? t(key) : t("detail.unknownFormat");
 }
 
-export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{entry:LibraryEntry;lang?:Lang;loggedIn?:boolean;me?:{id:string;username:string;displayName?:string;avatarUrl?:string|null}|null}){
+export default function AnimeDetail({entry,lang="es",loggedIn=false}:{entry:LibraryEntry;lang?:Lang;loggedIn?:boolean;me?:{id:string;username:string;displayName?:string;avatarUrl?:string|null}|null}){
  const t=useT(lang);
  const[media,setMedia]=useState<Media|null>(null),[loading,setLoading]=useState(true),[translatedSynopsis,setTranslatedSynopsis]=useState(""),[translating,setTranslating]=useState(false),[franchiseMedia,setFranchiseMedia]=useState<Record<string,Media|null>>({}),[likeCount,setLikeCount]=useState(0),[liked,setLiked]=useState(false),[likeBusy,setLikeBusy]=useState(false),[likeNotice,setLikeNotice]=useState("");
  const cleanSynopsis=media?.description?cleanDescription(media.description):"";
