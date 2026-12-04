@@ -49,12 +49,12 @@ BEGIN
     SELECT count(*) INTO v_count
     FROM public.anime_comments
     WHERE user_id = v_user_id
-      AND created_at >= now() - interval '60 seconds';
+      AND created_at >= clock_timestamp() - interval '60 seconds';
   ELSIF TG_TABLE_NAME = 'community_debate_comments' THEN
     SELECT count(*) INTO v_count
     FROM public.community_debate_comments
     WHERE author_id = v_user_id
-      AND created_at >= now() - interval '60 seconds';
+      AND created_at >= clock_timestamp() - interval '60 seconds';
   ELSE
     RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'UNSUPPORTED_COMMENT_TABLE';
   END IF;
