@@ -85,7 +85,7 @@ function relativeDate(value: string, lang: Lang): string {
 
 type EmojiPickerElement = HTMLElement & { dataSource: string; locale: string };
 
-export default function CommentThread({ context, contextId, lang = "es", maxLength, allowReplyToReplies = false }: {
+export default function CommentThread({ context, contextId, lang = "es", maxLength, allowReplyToReplies = true }: {
   context: CommentThreadContext;
   contextId: string | number;
   lang?: Lang;
@@ -306,9 +306,9 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
         .comment-thread-body>p{margin:0;color:#e0dce4;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
         .comment-thread-mention{margin-right:5px;color:#f4f1f5;font-weight:700}
         .comment-thread-actions{display:flex;align-items:center;gap:10px;margin-top:5px;min-height:44px}
-        .comment-thread-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#a6a1ac;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+        .comment-thread-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-left:-10px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#a6a1ac;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
         .comment-thread-more{color:#f2efe9;font-weight:700;padding-left:0}
-        .comment-thread-replies{display:grid;gap:12px;margin:5px 0 0 8px;padding:0 0 0 18px;border-left:2px solid #242329}
+        .comment-thread-replies{display:grid;gap:12px;margin:5px 0 0 20px;padding:0 0 0 30px;border-left:2px solid #242329}
         .comment-thread-replies .comment-thread-item{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:8px;border-radius:16px}
         .comment-thread-replies .comment-thread-item.is-reply-target{background:#131317;padding:8px;margin:0}
         .comment-thread-replies .comment-thread-avatar{width:36px;height:36px}
@@ -323,7 +323,11 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
         .comment-thread-reply-input{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:56px;padding:10px 12px 10px 16px;border-radius:999px;background:#1b1b20}
         .comment-thread-reply-input:focus-within{outline:2px solid #ec4899;outline-offset:0}
         .comment-thread-send{flex:0 0 auto;min-width:90px;min-height:56px;padding:0 22px;border:0;border-radius:999px;background:#ec4899;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-        .comment-thread-send:disabled{opacity:.5;cursor:wait}
+        .comment-thread-send:disabled{background:#29282e;color:#85818b;opacity:1;cursor:not-allowed}
+        .comment-thread-input-wrap .comment-thread-emoji-trigger,.comment-thread-reply-input .comment-thread-emoji-trigger{flex:0 0 40px;width:40px;height:40px;background:transparent;font-size:23px}
+        .comment-thread{width:100%;max-width:100%;min-width:0;overflow-x:clip;box-sizing:border-box}
+        .comment-thread *{box-sizing:border-box}
+        .comment-thread-list,.comment-thread-root-group,.comment-thread-item,.comment-thread-body{min-width:0;max-width:100%}
         .comment-thread-emoji-backdrop{position:fixed;z-index:80;inset:0;background:rgba(0,0,0,.62)}
         .comment-thread-emoji-sheet{position:fixed;z-index:81;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);max-height:min(72dvh,620px);padding:16px 14px calc(14px + env(safe-area-inset-bottom));overflow:hidden;border-radius:22px 22px 0 0;background:#131317}
         .comment-thread-emoji-sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -352,8 +356,8 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
             placeholder={copy("Escribe un comentario", "Write a comment")}
             aria-label={copy("Escribe un comentario", "Write a comment")}
           />
+          <button type="button" className="comment-thread-emoji-trigger" aria-label={copy("Elegir emoji", "Choose emoji")} aria-expanded={emojiOpen} onClick={() => setEmojiOpen(value => !value)}>☺</button>
         </div>
-        <button type="button" className="comment-thread-emoji-trigger" aria-label={copy("Elegir emoji", "Choose emoji")} aria-expanded={emojiOpen} onClick={() => setEmojiOpen(value => !value)}>☺</button>
         <button type="submit" className="comment-thread-send" disabled={busy || !content.trim()}>{busy ? copy("Enviando…", "Sending…") : copy("Enviar", "Send")}</button>
         {unicodeLength(content) >= Math.ceil(limit * 0.8) && <span className="comment-thread-limit">{unicodeLength(content)} / {limit}</span>}
       </form>}
