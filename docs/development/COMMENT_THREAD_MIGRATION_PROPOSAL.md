@@ -126,3 +126,25 @@ A checkbox is complete only after the behavior has been exercised against the De
 ## Preview authentication test status
 
 Vercel `READY` confirms that the Preview build deployed; it does not confirm Google OAuth or an authenticated session. Google sign-in was manually tested by the user on the current Preview and reported to complete successfully. This confirms the OAuth entry/return flow at the user-visible level. It does not yet independently confirm authenticated comment reads/writes or the `viewerId` returned by the comments API; those remain the next verification steps.
+
+## CommentThread visual implementation update (2026-12-04)
+
+Implemented in `src/components/community/CommentThread.tsx` on the isolated feature branch:
+
+- Header title is 24px with total loaded comment count.
+- Author names render without a leading `@`; reply-target mentions remain distinct.
+- Comment body, author and relative-time sizes meet the agreed mobile minimums (15px, 14.5px and 13px).
+- Reply action has a 44px minimum touch target.
+- Reply composer is fixed to the bottom, uses the safe-area inset and adjusts its bottom offset from `visualViewport` resize/scroll events.
+- The selected reply target alone receives the subtle `#131317` background; the surrounding thread is not highlighted.
+- Reply groups show two replies initially and reveal five more per action. The “view more” control uses the primary text colour.
+- Relative timestamps are used for the first seven days; older comments show a full date.
+- Character count is based on Unicode code points (`Array.from(value).length`) on the client and the same code-point count in the debate POST API, matching PostgreSQL `char_length` semantics. The counter appears from 80% of the limit.
+- Reactions remain absent until the dedicated debate-reaction table is approved and migrated.
+- The sticker tab was intentionally omitted.
+- `emoji-picker-element@1.29.1` (Apache-2.0, approximately 12.5 kB min+gzip, zero runtime dependencies) is loaded on demand. Emoji data from `emoji-picker-element-data@1.8.0` is copied into local `public/emoji-data` assets before dev/build; English uses the Emojibase shortcode pack and Spanish uses the CLDR pack. The picker requests only same-origin data files; no third-party CDN request is required.
+
+The Vercel Preview for commit `ff7f8e12fc915e8956ed34a6e0a2ed800a7d6a2f` is `READY`:
+https://bakazz-1xovu4x5q-rene-webs1.vercel.app
+
+Build logs confirm the emoji datasets were copied to local public assets and Astro completed the server build. The mobile interaction checks (390px screenshots for list, reply target, four-line composer, open emoji picker, and open keyboard) are still pending manual/browser verification. Do not mark the visual work fully verified until those five states have been captured from the real Preview. No SQL, Supabase, authentication, middleware, or Production changes were made for this UI update.
