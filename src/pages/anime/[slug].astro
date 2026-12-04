@@ -5,12 +5,19 @@ import AnimeDetail from "../../components/anime/AnimeDetail";
 import { getLibrary } from "../../data/library";
 import type { LibraryEntry } from "../../types/personal";
 import { localizedPath, useT } from "../../i18n";
+import { createSupabaseSsrClient } from "../../lib/supabase-ssr";
 
 export const prerender = false;
 
 const { slug } = Astro.params;
 const { lang } = Astro.locals;
 const t = useT(lang);
+let me = null;
+if (Astro.locals.bakazzUser?.id) {
+  const supabase = createSupabaseSsrClient(Astro.request, Astro.cookies);
+  const { data: profile } = await supabase.from("profiles").select("id,aka,name,avatar_url").eq("id", Astro.locals.bakazzUser.id).maybeSingle();
+  if (profile?.aka) me = { id: profile.id, username: profile.aka, displayName: profile.name ?? undefined, avatarUrl: profile.avatar_url ?? null };
+}
 const library = getLibrary();
 let entry: LibraryEntry | undefined = library.find((item) => item.animeId === slug);
 if (!entry && slug && /^\d+$/.test(slug)) {
@@ -54,6 +61,6 @@ if (!entry) {
 <Layout title={`${entry.title} — BAKAZZ`} description={lang === "en" ? `Details for ${entry.title} on BAKAZZ.` : `Ficha de ${entry.title} en BAKAZZ.`}>
   <Navbar />
   <main id="main-content" class="anime-detail-page">
-    <AnimeDetail entry={entry} lang={Astro.locals.lang} loggedIn={!!Astro.locals.bakazzUser} client:load />
+    <AnimeDetail entry={entry} lang={Astro.locals.lang} loggedIn={!!Astro.locals.bakazzUser} me={me} client:load />
   </main>
 </Layout>
