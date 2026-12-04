@@ -10,7 +10,6 @@ const {
   title = "BAKAZZ — Anime Community",
   description = lang === "en" ? "Discover anime, share your passion and connect with the BAKAZZ anime community." : "Descubre anime, comparte tu pasión y conecta con la comunidad de BAKAZZ."
 } = Astro.props;
-const isAuth = basePath === "/login" || basePath === "/login/";
 const isAuthenticated = Boolean(Astro.locals.bakazzUser);
 
 import "../styles/global.css";

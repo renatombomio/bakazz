@@ -5,6 +5,7 @@ import AnimeDetail from "../../components/anime/AnimeDetail";
 import { getLibrary } from "../../data/library";
 import type { LibraryEntry } from "../../types/personal";
 import { localizedPath, useT } from "../../i18n";
+import { requestAniList } from "../../lib/server/anilist-gateway";
 
 export const prerender = false;
 
@@ -15,24 +16,18 @@ const library = getLibrary();
 let entry: LibraryEntry | undefined = library.find((item) => item.animeId === slug);
 if (!entry && slug && /^\d+$/.test(slug)) {
   try {
-    const response = await fetch("https://graphql.anilist.co", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        query: `query AnimeExists($id:Int!){Media(id:$id,type:ANIME){id title{romaji english}}}`,
-        variables: { id: Number(slug) },
-      }),
-    });
-    if (response.ok) {
-      const payload = await response.json();
-      const media = payload.data?.Media;
-      if (media) {
-        entry = {
-          animeId: slug,
-          title: media.title?.romaji || media.title?.english || "Anime",
-          state: { status: "NOT_IN_COLLECTION", favorite: false, recommended: false },
-        };
-      }
+    const payload = await requestAniList<{ Media: { id: number; title?: { romaji?: string | null; english?: string | null } } | null }>(
+      `query AnimeExists($id:Int!){Media(id:$id,type:ANIME){id title{romaji english}}}`,
+      { id: Number(slug) },
+      { timeoutMs: 10000, attempts: 2 },
+    );
+    const media = payload.Media;
+    if (media) {
+      entry = {
+        animeId: slug,
+        title: media.title?.romaji || media.title?.english || "Anime",
+        state: { status: "NOT_IN_COLLECTION", favorite: false, recommended: false },
+      };
     }
   } catch {}
 }
