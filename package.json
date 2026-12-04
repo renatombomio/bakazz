@@ -17,7 +17,8 @@
     "duels:resolve": "node scripts/resolve-duels.mjs > /tmp/duel-candidates.json",
     "duels:validate": "node scripts/validate-duels.mjs",
     "duels:verify": "node scripts/verify-duels-anilist.mjs",
-    "postinstall": "node scripts/copy-emoji-data.mjs"
+    "prebuild": "node scripts/copy-emoji-data.mjs",
+    "predev": "node scripts/copy-emoji-data.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.6",
