@@ -2,7 +2,6 @@
 export const prerender = false;
 import Layout from "../../../layouts/Layout.astro";
 import Navbar from "../../../components/layout/Navbar.astro";
-import LoginSheet from "../../../components/auth/LoginSheet";
 import DebateCommentsIsland from "../../../components/comments/DebateCommentsIsland";
 import { createSupabaseSsrClient } from "../../../lib/supabase-ssr";
 const en=Astro.locals.lang==="en",base=en?"/en":"",id=Astro.params.id;
