@@ -1,0 +1,30 @@
+name: Comment thread preview check
+
+on:
+  push:
+    branches:
+      - feature/comment-thread-unification
+    paths:
+      - "src/components/community/CommentThread.tsx"
+      - "src/pages/api/community/debates/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "scripts/copy-emoji-data.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
