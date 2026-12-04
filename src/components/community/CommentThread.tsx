@@ -155,7 +155,13 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
   }, [replyTo]);
 
   useEffect(() => {
-    if (!emojiOpen || !emojiHostRef.current || emojiPickerRef.current) return;
+    if (!emojiOpen) {
+      emojiPickerRef.current?.remove();
+      emojiPickerRef.current = null;
+      setPickerReady(false);
+      return;
+    }
+    if (!emojiHostRef.current || emojiPickerRef.current) return;
     let active = true;
     void import("emoji-picker-element").then(({ Picker }) => {
       if (!active || !emojiHostRef.current) return;
@@ -349,6 +355,7 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
         </div>
         <button type="button" className="comment-thread-emoji-trigger" aria-label={copy("Elegir emoji", "Choose emoji")} aria-expanded={emojiOpen} onClick={() => setEmojiOpen(value => !value)}>☺</button>
         <button type="submit" className="comment-thread-send" disabled={busy || !content.trim()}>{busy ? copy("Enviando…", "Sending…") : copy("Enviar", "Send")}</button>
+        {unicodeLength(content) >= Math.ceil(limit * 0.8) && <span className="comment-thread-limit">{unicodeLength(content)} / {limit}</span>}
       </form>}
 
       {notice && <p className="comment-thread-notice" role="status">{notice}</p>}
