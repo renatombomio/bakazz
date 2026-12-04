@@ -1,0 +1,99 @@
+/* Hilo de comentarios de Bakazz. Todo cuelga de .ct; variables sobreescribibles. */
+.ct {
+  --ct-bg: #0a0a0c;
+  --ct-text: #e8e5df;
+  --ct-strong: #f2efe9;
+  --ct-muted: #8b8b94;
+  --ct-action: #9a9aa3;
+  --ct-line: #2a2a31;
+  --ct-hover: #17171c;
+  --ct-pink: #ec4899;
+  --ct-off: #55555d;
+  box-sizing: border-box;
+  padding: 0 20px 32px;
+  color: var(--ct-text);
+  font-family: inherit;
+  -webkit-text-size-adjust: 100%;
+}
+.ct *, .ct *::before, .ct *::after { box-sizing: border-box; }
+:where(.ct) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+.ct-title { margin: 0; padding: 24px 0 14px; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -.3px; color: var(--ct-strong); display: flex; align-items: baseline; gap: 8px; }
+.ct-title span { font-size: 15px; font-weight: 500; color: var(--ct-muted); letter-spacing: 0; }
+
+/* Comentario / respuesta */
+.ct-item { position: relative; display: flex; gap: 12px; }
+.ct-av { flex: none; border-radius: 50%; object-fit: cover; display: block; }
+.ct-av-fallback { display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+.ct-main { flex: 1; min-width: 0; }
+.ct-root { padding-top: 12px; }
+.ct-head { display: flex; align-items: baseline; gap: 8px; }
+.ct-name { font-size: 14.5px; font-weight: 700; color: var(--ct-strong); }
+.ct-head time { font-size: 13px; color: var(--ct-muted); }
+.ct-body { margin: 3px 0 0; font-size: 15px; line-height: 1.45; color: var(--ct-text); overflow-wrap: anywhere; white-space: pre-wrap; }
+.ct-mention { font-weight: 600; color: var(--ct-strong); text-decoration: none; }
+a.ct-mention:hover { text-decoration: underline; }
+/* zona táctil de 44 px alineada con el texto (sin sangría) */
+.ct-reply-btn { display: block; min-height: 44px; padding: 0; font-size: 13.5px; font-weight: 600; color: var(--ct-action); text-align: left; }
+
+/* Respuestas: línea fina que nace bajo el avatar del padre */
+.ct-replies { padding-left: 52px; }
+.ct-reply { gap: 10px; padding-top: 4px; }
+.ct-root.ct-rail::before { content: ""; position: absolute; left: 19.25px; top: 58px; bottom: 0; width: 1.5px; background: var(--ct-line); }
+.ct-reply::before { content: ""; position: absolute; left: -32.75px; top: 0; bottom: 0; width: 1.5px; background: var(--ct-line); }
+.ct-reply:last-child::before { bottom: auto; height: 19px; }
+.ct-more-row { margin-top: -10px; }
+.ct-more-row:last-child::before { height: 32px; }
+.ct-more { min-height: 44px; font-size: 13.5px; font-weight: 600; color: var(--ct-strong); text-align: left; }
+
+/* Compositor */
+.ct-compose-root { align-items: flex-start; padding: 6px 0 14px; }
+.ct-field { position: relative; border-bottom: 1px solid var(--ct-line); padding: 5px 0 9px; transition: border-color .15s;
+  max-height: calc(4 * 22.4px + 15px); overflow-y: auto; overscroll-behavior: contain; /* máx. 4 líneas */ }
+.ct-field:focus-within { border-bottom-color: var(--ct-pink); }
+.ct-field textarea {
+  display: block; width: 100%; min-height: 22.4px; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden;
+  background: transparent; color: var(--ct-strong); caret-color: var(--ct-pink);
+  font: inherit; font-size: 16px; /* 16 px: iOS no hace zoom al enfocar */ line-height: 1.4;
+}
+.ct-field textarea::placeholder { color: #6f6f78; }
+.ct-chip { position: absolute; left: 0; top: 5px; font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--ct-strong); pointer-events: none; white-space: nowrap; }
+.ct-actions { display: flex; align-items: center; gap: 16px; min-height: 44px; }
+.ct-icon-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: -8px; color: var(--ct-action); }
+.ct-icon-btn[aria-pressed="true"] { color: var(--ct-strong); }
+.ct-text-btn { font-size: 14px; font-weight: 600; color: var(--ct-action); min-height: 44px; }
+.ct-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.ct-actions .ct-send { font-size: 15px; font-weight: 700; color: var(--ct-off); }
+.ct-actions .ct-send.is-on { color: var(--ct-pink); }
+.ct-actions .ct-send:disabled { cursor: default; }
+.ct-count { font-size: 13px; color: var(--ct-muted); font-variant-numeric: tabular-nums; }
+.ct-over { color: #fb7185; }
+.ct-error { margin: 0 0 8px; font-size: 13.5px; color: #fb7185; }
+
+/* Menciones: lista plana, sin caja flotante */
+.ct-suggest { list-style: none; margin: 2px 0 8px; padding: 0; }
+.ct-suggest li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 10px; margin-left: -10px; border-radius: 12px; cursor: pointer; }
+.ct-suggest li.is-active { background: var(--ct-hover); }
+.ct-suggest b { font-size: 14.5px; font-weight: 700; color: var(--ct-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-suggest b span { color: var(--ct-strong); }
+.ct-suggest b s { text-decoration: none; }
+.ct-suggest i { margin-left: auto; font-style: normal; font-size: 13px; color: var(--ct-muted); }
+
+/* Emojis */
+.ct-emoji { margin: 4px 0 8px; }
+/* el selector ocupa todo el ancho útil aunque la respuesta esté sangrada */
+.ct-composer-row .ct-emoji { margin-left: -92px; width: calc(100% + 92px); }
+.ct-compose-root .ct-emoji { margin-left: -46px; width: calc(100% + 46px); }
+.ct-emoji emoji-picker {
+  width: 100%; height: 320px;
+  --background: #131317; --border-color: transparent; --border-size: 0; --border-radius: 14px;
+  --input-border-color: #2a2a31; --input-font-color: #f2efe9; --input-placeholder-color: #6f6f78;
+  --indicator-color: #ec4899; --category-font-color: #8b8b94; --button-hover-background: #1f1f25; --button-active-background: #26262c;
+  --emoji-size: 1.5rem; --num-columns: 8;
+}
+
+.ct-login { display: block; width: 100%; min-height: 48px; margin: 6px 0 14px; border-radius: 999px; background: #1a1a1f; color: var(--ct-strong); font-weight: 600; font-size: 15px; }
+.ct-state { margin: 16px 0; color: var(--ct-muted); font-size: 14.5px; }
+.ct-thread { position: relative; }
+
+@media (prefers-reduced-motion: reduce) { .ct * { transition: none !important; scroll-behavior: auto !important; } }
