@@ -46,7 +46,7 @@ export const POST: APIRoute = async ({ request, cookies, params }) => {
   try { payload = await request.json(); }
   catch { return json({ ok: false, error: "INVALID_REQUEST" }, 400); }
   const content = typeof payload.content === "string" ? payload.content.trim() : "";
-  if (!content || content.length > 1000) return json({ ok: false, error: "INVALID_CONTENT" }, 400);
+  if (!content || Array.from(content).length > 1000) return json({ ok: false, error: "INVALID_CONTENT" }, 400);
   try {
     const supabase = createSupabaseSsrClient(request, cookies);
     const { data: auth, error: authError } = await supabase.auth.getUser();
