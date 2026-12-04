@@ -4,12 +4,6 @@ on:
   push:
     branches:
       - feature/comment-thread-unification
-    paths:
-      - "src/components/community/CommentThread.tsx"
-      - "src/pages/api/community/debates/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "scripts/copy-emoji-data.mjs"
 
 permissions:
   contents: read
