@@ -307,10 +307,10 @@ export default function CommentThread({ context, contextId, lang = "es", maxLeng
         .comment-thread-mention{margin-right:5px;color:#f4f1f5;font-weight:700}
         .comment-thread-actions{display:flex;align-items:center;gap:10px;margin-top:5px;min-height:44px}
         .comment-thread-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-left:-10px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#a6a1ac;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-        .comment-thread-more{color:#f2efe9;font-weight:700;padding-left:0}
+        .comment-thread-more{color:#f2efe9;font-weight:700;margin-left:0;padding-left:0}
         .comment-thread-replies{display:grid;gap:12px;margin:5px 0 0 20px;padding:0 0 0 30px;border-left:2px solid #242329}
-        .comment-thread-replies .comment-thread-item{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:8px;border-radius:16px}
-        .comment-thread-replies .comment-thread-item.is-reply-target{background:#131317;padding:8px;margin:0}
+        .comment-thread-replies .comment-thread-item{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:0;border-radius:16px}
+        .comment-thread-replies .comment-thread-item.is-reply-target{background:#131317;padding:0;margin:0}
         .comment-thread-replies .comment-thread-avatar{width:36px;height:36px}
         .comment-thread-replies .comment-thread-avatar-fallback{font-size:14px}
         .comment-thread-notice,.comment-thread-empty{margin:0;color:#99939f;font-size:13px}
