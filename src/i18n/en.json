@@ -114,6 +114,7 @@
   "actions.markWatched": "✓ I've watched this",
   "actions.removeFromList": "Remove from my list",
   "actions.add": "＋ Add to my list",
+  "actions.loginToSave": "Sign in to save",
   "meta.skip": "Skip to content",
   "search.placeholder": "Search by title…",
   "search.filterDiscover": "Discover",
