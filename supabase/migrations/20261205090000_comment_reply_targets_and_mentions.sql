@@ -38,7 +38,14 @@ GRANT INSERT ON public.comment_mentions TO authenticated;
 CREATE POLICY comment_mentions_read_visible_comments
   ON public.comment_mentions FOR SELECT TO anon, authenticated
   USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = comment_mentions.mentioned_user_id
+        AND p.is_private = false
+    )
+    AND
     (
+      (
       anime_comment_id IS NOT NULL
       AND EXISTS (
         SELECT 1 FROM public.anime_comments c
