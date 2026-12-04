@@ -3831,6 +3831,10 @@ snapshots:
 
   es-module-lexer@2.3.2: {}
 
+  emoji-picker-element@1.29.1: {}
+
+  emoji-picker-element-data@1.8.0: {}
+
   esbuild@0.28.2:
     optionalDependencies:
       '@esbuild/aix-ppc64': 0.28.2
