@@ -64,13 +64,15 @@ async function readJson<T>(response: Response): Promise<T> {
 export function createRestAdapter(options: Context): CommentAdapter {
   const query = new URLSearchParams(options.params).toString();
   const endpoint = query ? `${options.base}?${query}` : options.base;
+  const list = async (signal?: AbortSignal): Promise<Comment[]> => {
+    const payload = await readJson<{ comments?: RawComment[] }>(await fetch(endpoint, {
+      credentials: "same-origin", cache: "no-store", signal,
+    }));
+    return (payload.comments ?? []).map(normalize);
+  };
+
   return {
-    async list(signal) {
-      const payload = await readJson<{ comments?: RawComment[] }>(await fetch(endpoint, {
-        credentials: "same-origin", cache: "no-store", signal,
-      }));
-      return (payload.comments ?? []).map(normalize);
-    },
+    list,
     async create(input) {
       const params = options.params;
       const body: Record<string, unknown> = {
@@ -91,7 +93,7 @@ export function createRestAdapter(options: Context): CommentAdapter {
       }));
       if (payload.comment) return normalize(payload.comment);
       if (payload.id) {
-        const comments = await this.list();
+        const comments = await list();
         const created = comments.find(comment => comment.id === payload.id);
         if (created) return created;
       }
