@@ -2,13 +2,12 @@
 export const prerender = false;
 import Layout from "../../../layouts/Layout.astro";
 import Navbar from "../../../components/layout/Navbar.astro";
-import DebateCommentsIsland from "../../../components/comments/DebateCommentsIsland";
+import LoginSheet from "../../../components/auth/LoginSheet";
+import CommentThread from "../../../components/community/CommentThread";
 import { createSupabaseSsrClient } from "../../../lib/supabase-ssr";
 const en=Astro.locals.lang==="en",base=en?"/en":"",id=Astro.params.id;
 const supabase=createSupabaseSsrClient(Astro.request,Astro.cookies);
 const {data:auth}=await supabase.auth.getUser();
-const {data:viewerProfile}=auth.user?await supabase.from("profiles").select("id,aka,name,avatar_url").eq("id",auth.user.id).maybeSingle():{data:null};
-const me=viewerProfile?.aka?{id:viewerProfile.id,username:viewerProfile.aka,displayName:viewerProfile.name??undefined,avatarUrl:viewerProfile.avatar_url??null}:null;
 const {data:debate}=await supabase.from("community_debates").select("id,title,body,category,image_path,image_status,created_at,profiles!inner(aka,avatar_url,is_private)").eq("id",id).eq("status","published").eq("profiles.is_private",false).maybeSingle();
 if(!debate)Astro.response.status=404;
 const profile=debate?(Array.isArray(debate.profiles)?debate.profiles[0]:debate.profiles):null;
@@ -22,7 +21,7 @@ const age=(v:string)=>{const m=Math.max(0,Math.floor((Date.now()-new Date(v).get
 <header class="author"><img src={profile.avatar_url||"/images/profile-avatar-placeholder.svg"} alt=""/><div><b>@{profile.aka}</b><time>{age(debate.created_at)}</time></div></header>
 <h1>{debate.title}</h1>{debate.body&&<p class="body">{debate.body}</p>}{imageUrl&&<img class="thread-image" src={imageUrl} alt={debate.title}/>}<span class="category">{debate.category}</span>
 </article><section class="replies">
-<DebateCommentsIsland client:load debateId={id!} me={me} lang={en?"en":"es"} title={debate.title} thumb={imageUrl}/>
+{auth.user?<CommentThread client:load context="debate" contextId={id!} lang={en?"en":"es"} maxLength={1000}/>:<p class="login"><LoginSheet client:load thumb={imageUrl||"/images/profile-avatar-placeholder.svg"} title={debate.title} subtitle={en?"Join the conversation":"Únete a la conversación"} next={base+"/community/debates/"+id+"/"} triggerLabel={en?"Sign in":"Iniciar sesión"} /></p>}
 </section></>:<section class="not-found"><h1>{en?"Debate not found":"Debate no encontrado"}</h1><p>{en?"This debate may have been removed or is no longer public.":"Este debate puede haberse eliminado o ya no ser público."}</p><a href={base+"/community/debates/"}>{en?"Back to debates":"Volver a Debates"}</a></section>}
 </main></Layout>
 <style>
