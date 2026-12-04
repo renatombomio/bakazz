@@ -148,3 +148,18 @@ The Vercel Preview for commit `ff7f8e12fc915e8956ed34a6e0a2ed800a7d6a2f` is `REA
 https://bakazz-1xovu4x5q-rene-webs1.vercel.app
 
 Build logs confirm the emoji datasets were copied to local public assets and Astro completed the server build. The mobile interaction checks (390px screenshots for list, reply target, four-line composer, open emoji picker, and open keyboard) are still pending manual/browser verification. Do not mark the visual work fully verified until those five states have been captured from the real Preview. No SQL, Supabase, authentication, middleware, or Production changes were made for this UI update.
+
+## Second visual review corrections (2026-12-04)
+
+Applied after review of the real Preview:
+
+- Enabled reply actions on reply rows by default and explicitly enabled `allowReplyToReplies` on the debate page. The reply composer therefore opens when the user chooses an existing reply as the target.
+- Debate POST already normalizes a reply-to-reply target to the root `parent_comment_id`, while checking that the selected target belongs to the same debate and is visible.
+- `reply_to_user_id` is **not yet persisted or returned by the API** because the additive schema migration has not been applied. The UI can select the reply author and show the “Replying to” composer, but the durable mention after reload and notification fan-out must wait for the separately approved migration and corresponding API changes. Do not describe this persistence as complete.
+- Reply action touch target remains 44px; its negative left margin offsets its horizontal padding so the label aligns with the comment text.
+- Reply avatars now begin at the parent's text column; the vertical connector is offset to the horizontal center of the root avatar and extends for the full reply group.
+- The emoji trigger is now inside the composer field at the right edge.
+- Empty send controls are disabled and use a neutral dark surface; the pink fill is reserved for enabled send actions.
+- Added local component width constraints and horizontal overflow clipping as a defensive layout measure.
+
+The Vercel Preview for commit `b41083c553bb077735a17b983efc8d81158d1080` is building / awaiting final status. Browser-level 390px verification, the exact `document.documentElement.scrollWidth <= window.innerWidth` assertion, and requested screenshots remain outstanding; do not mark them passed without a real browser session and authenticated test state.
