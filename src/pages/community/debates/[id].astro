@@ -8,6 +8,8 @@ import { createSupabaseSsrClient } from "../../../lib/supabase-ssr";
 const en=Astro.locals.lang==="en",base=en?"/en":"",id=Astro.params.id;
 const supabase=createSupabaseSsrClient(Astro.request,Astro.cookies);
 const {data:auth}=await supabase.auth.getUser();
+const {data:viewerProfile}=auth.user?await supabase.from("profiles").select("id,aka,name,avatar_url").eq("id",auth.user.id).maybeSingle():{data:null};
+const me=viewerProfile?.aka?{id:viewerProfile.id,username:viewerProfile.aka,displayName:viewerProfile.name??undefined,avatarUrl:viewerProfile.avatar_url??null}:null;
 const {data:debate}=await supabase.from("community_debates").select("id,title,body,category,image_path,image_status,created_at,profiles!inner(aka,avatar_url,is_private)").eq("id",id).eq("status","published").eq("profiles.is_private",false).maybeSingle();
 if(!debate)Astro.response.status=404;
 const profile=debate?(Array.isArray(debate.profiles)?debate.profiles[0]:debate.profiles):null;
