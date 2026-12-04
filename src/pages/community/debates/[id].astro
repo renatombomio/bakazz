@@ -21,7 +21,7 @@ const age=(v:string)=>{const m=Math.max(0,Math.floor((Date.now()-new Date(v).get
 <header class="author"><img src={profile.avatar_url||"/images/profile-avatar-placeholder.svg"} alt=""/><div><b>@{profile.aka}</b><time>{age(debate.created_at)}</time></div></header>
 <h1>{debate.title}</h1>{debate.body&&<p class="body">{debate.body}</p>}{imageUrl&&<img class="thread-image" src={imageUrl} alt={debate.title}/>}<span class="category">{debate.category}</span>
 </article><section class="replies">
-{auth.user?<CommentThread client:load context="debate" contextId={id!} lang={en?"en":"es"} maxLength={1000}/>:<p class="login"><LoginSheet client:load thumb={imageUrl||"/images/profile-avatar-placeholder.svg"} title={debate.title} subtitle={en?"Join the conversation":"Únete a la conversación"} next={base+"/community/debates/"+id+"/"} triggerLabel={en?"Sign in":"Iniciar sesión"} /></p>}
+{auth.user?<CommentThread client:load context="debate" contextId={id!} lang={en?"en":"es"} maxLength={1000} allowReplyToReplies={true}/>:<p class="login"><LoginSheet client:load thumb={imageUrl||"/images/profile-avatar-placeholder.svg"} title={debate.title} subtitle={en?"Join the conversation":"Únete a la conversación"} next={base+"/community/debates/"+id+"/"} triggerLabel={en?"Sign in":"Iniciar sesión"} /></p>}
 </section></>:<section class="not-found"><h1>{en?"Debate not found":"Debate no encontrado"}</h1><p>{en?"This debate may have been removed or is no longer public.":"Este debate puede haberse eliminado o ya no ser público."}</p><a href={base+"/community/debates/"}>{en?"Back to debates":"Volver a Debates"}</a></section>}
 </main></Layout>
 <style>
