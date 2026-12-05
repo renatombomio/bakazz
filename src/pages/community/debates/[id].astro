@@ -2,16 +2,31 @@
 export const prerender = false;
 import Layout from "../../../layouts/Layout.astro";
 import Navbar from "../../../components/layout/Navbar.astro";
-import LoginSheet from "../../../components/auth/LoginSheet";
-import CommentThread from "../../../components/community/CommentThread";
+import DebateCommentsIsland from "../../../components/comments/DebateCommentsIsland";
 import { createSupabaseSsrClient } from "../../../lib/supabase-ssr";
 const en=Astro.locals.lang==="en",base=en?"/en":"",id=Astro.params.id;
 const supabase=createSupabaseSsrClient(Astro.request,Astro.cookies);
 const {data:auth}=await supabase.auth.getUser();
 const {data:viewerProfile}=auth.user?await supabase.from("profiles").select("id,aka,name,avatar_url").eq("id",auth.user.id).maybeSingle():{data:null};
 const me=viewerProfile?.aka?{id:viewerProfile.id,username:viewerProfile.aka,displayName:viewerProfile.name??undefined,avatarUrl:viewerProfile.avatar_url??null}:null;
-const {data:debate}=await supabase.from("community_debates").select("id,title,body,category,image_path,image_status,created_at,profiles!inner(aka,avatar_url,is_private)").eq("id",id).eq("status","published").eq("profiles.is_private",false).maybeSingle();
+const {data:debate}=await supabase.from("community_debates").select("id,title,body,category,image_path,image_status,created_at,anime_id,anime_title,profiles!inner(aka,avatar_url,is_private)").eq("id",id).eq("status","published").eq("profiles.is_private",false).maybeSingle();
 if(!debate)Astro.response.status=404;
+let relatedDebates:{id:string;title:string;commentCount:number;lastActivity:string}[]=[];
+if(debate?.anime_id){
+ const {data:candidates}=await supabase.from("community_debates").select("id,title,created_at,updated_at").eq("anime_id",debate.anime_id).neq("id",debate.id).eq("status","published").order("updated_at",{ascending:false}).limit(30);
+ const candidateIds=(candidates??[]).map((item:any)=>item.id);
+ if(candidateIds.length){
+  const {data:commentRows}=await supabase.from("community_debate_comments").select("debate_id,created_at").in("debate_id",candidateIds).eq("status","visible").order("created_at",{ascending:false}).limit(1000);
+  const stats=new Map<string,{count:number;lastActivity:string}>();
+  for(const item of candidates??[])stats.set(item.id,{count:0,lastActivity:item.updated_at??item.created_at});
+  for(const comment of commentRows??[]){
+   const current=stats.get(comment.debate_id);
+   if(current){current.count++;if(comment.created_at>current.lastActivity)current.lastActivity=comment.created_at;}
+  }
+  relatedDebates=(candidates??[]).map((item:any)=>({id:item.id,title:item.title,commentCount:stats.get(item.id)?.count??0,lastActivity:stats.get(item.id)?.lastActivity??item.created_at}))
+   .sort((a,b)=>b.lastActivity.localeCompare(a.lastActivity)).slice(0,6);
+ }
+}
 const profile=debate?(Array.isArray(debate.profiles)?debate.profiles[0]:debate.profiles):null;
 const imageUrl=debate?.image_path&&debate.image_status==="approved"?supabase.storage.from("debate-images").getPublicUrl(debate.image_path).data.publicUrl:null;
 const age=(v:string)=>{const m=Math.max(0,Math.floor((Date.now()-new Date(v).getTime())/60000));if(en){if(m<1)return"now";if(m<60)return m+"m";if(m<1440)return Math.floor(m/60)+"h";return Math.floor(m/1440)+"d";}if(m<1)return"ahora";if(m<60)return m+" min";if(m<1440)return Math.floor(m/60)+" h";return Math.floor(m/1440)+" d";};
@@ -23,7 +38,7 @@ const age=(v:string)=>{const m=Math.max(0,Math.floor((Date.now()-new Date(v).get
 <header class="author"><img src={profile.avatar_url||"/images/profile-avatar-placeholder.svg"} alt=""/><div><b>@{profile.aka}</b><time>{age(debate.created_at)}</time></div></header>
 <h1>{debate.title}</h1>{debate.body&&<p class="body">{debate.body}</p>}{imageUrl&&<img class="thread-image" src={imageUrl} alt={debate.title}/>}<span class="category">{debate.category}</span>
 </article><section class="replies">
-{auth.user?<CommentThread client:load context="debate" contextId={id!} lang={en?"en":"es"} maxLength={1000}/>:<p class="login"><LoginSheet client:load thumb={imageUrl||"/images/profile-avatar-placeholder.svg"} title={debate.title} subtitle={en?"Join the conversation":"Únete a la conversación"} next={base+"/community/debates/"+id+"/"} triggerLabel={en?"Sign in":"Iniciar sesión"} /></p>}
+<DebateCommentsIsland client:load debateId={id!} me={me} lang={en?"en":"es"} title={debate.title} thumb={imageUrl} relatedDebates={relatedDebates}/>
 </section></>:<section class="not-found"><h1>{en?"Debate not found":"Debate no encontrado"}</h1><p>{en?"This debate may have been removed or is no longer public.":"Este debate puede haberse eliminado o ya no ser público."}</p><a href={base+"/community/debates/"}>{en?"Back to debates":"Volver a Debates"}</a></section>}
 </main></Layout>
 <style>
