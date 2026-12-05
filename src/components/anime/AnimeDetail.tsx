@@ -9,7 +9,7 @@ import PersonalLibraryActions from "../personal-library/PersonalLibraryActions";
 import { fetchFallbackPoster, selectBestAnimeCandidate } from "../../lib/api/poster-fallback";
 import { fetchFallbackAnime } from "../../lib/api/anime-fallback";
 import { useT, type Lang, type TranslationKey } from "../../i18n";
-import AnimeComments from "./AnimeComments";
+import AnimeCommentsIsland from "../comments/AnimeCommentsIsland";
 import ShareAnime from "./ShareAnime";
 import CharacterCarousel from "./CharacterCarousel";
 import AnimeTop from "./AnimeTop";
@@ -275,7 +275,7 @@ function format(value:string|null|undefined,t:(key:TranslationKey)=>string){
   return key ? t(key) : t("detail.unknownFormat");
 }
 
-export default function AnimeDetail({entry,lang="es",loggedIn=false}:{entry:LibraryEntry;lang?:Lang;loggedIn?:boolean;me?:{id:string;username:string;displayName?:string;avatarUrl?:string|null}|null}){
+export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{entry:LibraryEntry;lang?:Lang;loggedIn?:boolean;me?:{id:string;username:string;displayName?:string;avatarUrl?:string|null}|null}){
  const t=useT(lang);
  const[media,setMedia]=useState<Media|null>(null),[loading,setLoading]=useState(true),[translatedSynopsis,setTranslatedSynopsis]=useState(""),[translating,setTranslating]=useState(false),[franchiseMedia,setFranchiseMedia]=useState<Record<string,Media|null>>({}),[likeCount,setLikeCount]=useState(0),[liked,setLiked]=useState(false),[likeBusy,setLikeBusy]=useState(false),[likeNotice,setLikeNotice]=useState("");
  const cleanSynopsis=media?.description?cleanDescription(media.description):"";
@@ -420,7 +420,7 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false}:{entry:Libr
         <div className="anime-detail-video"><iframe src={"https://www.youtube.com/embed/"+media.trailer.id+"?rel=0"} title={(lang==="en"?"Trailer for ":"Tráiler de ")+title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
        </section>}
        {typeof media?.id === "number" && <CharacterCarousel animeId={media.id} lang={lang} />}
-       {typeof media?.id === "number" && <AnimeComments animeId={media.id} lang={lang} />}
+       {typeof media?.id === "number" && <AnimeCommentsIsland animeId={String(media.id)} me={me} lang={lang} />}
   <section className="anime-detail-info">
    <div><span className="anime-detail-label">{t("detail.information")}</span><strong>{media?.studios?.nodes?.map(s=>s.name).join(" · ")||t("detail.studioUnavailable")}</strong></div>
    <div><span className="anime-detail-label">{t("detail.myStatus")}</span><strong>{personal.status==="WATCHED"?t("detail.watched"):personal.status==="PENDING"?t("detail.wantToWatch"):t("detail.archive")}</strong></div>
