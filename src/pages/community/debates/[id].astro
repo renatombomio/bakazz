@@ -13,7 +13,7 @@ const {data:debate}=await supabase.from("community_debates").select("id,title,bo
 if(!debate)Astro.response.status=404;
 let relatedDebates:{id:string;title:string;commentCount:number;lastActivity:string}[]=[];
 if(debate?.anime_id){
- const {data:candidates}=await supabase.from("community_debates").select("id,title,created_at,updated_at").eq("anime_id",debate.anime_id).neq("id",debate.id).eq("status","published").order("updated_at",{ascending:false}).limit(30);
+ const {data:candidates}=await supabase.from("community_debates").select("id,title,created_at,updated_at,profiles!inner(is_private)").eq("anime_id",debate.anime_id).neq("id",debate.id).eq("status","published").eq("profiles.is_private",false).order("updated_at",{ascending:false}).limit(30);
  const candidateIds=(candidates??[]).map((item:any)=>item.id);
  if(candidateIds.length){
   const {data:commentRows}=await supabase.from("community_debate_comments").select("debate_id,created_at").in("debate_id",candidateIds).eq("status","visible").order("created_at",{ascending:false}).limit(1000);
