@@ -15,6 +15,26 @@ function validAnimeId(value: string | null) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+function mentionNames(content: string): string[] {
+  const found = new Set<string>();
+  const pattern = /(^|[\\s(])@([A-Za-z0-9._]{1,20})/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(content)) && found.size < 6) found.add(match[2].toLowerCase());
+  return [...found].slice(0, 5);
+}
+
+async function resolveMentions(supabase: ReturnType<typeof createSupabaseSsrClient>, contents: string[]) {
+  const names = [...new Set(contents.flatMap(mentionNames))];
+  if (!names.length) return new Map<string, { id: string; username: string }>();
+  const { data } = await supabase.from("profiles").select("id,aka").in("aka", names).eq("is_private", false);
+  return new Map((data ?? []).filter((p) => p.aka).map((p) => [String(p.aka).toLowerCase(), { id: p.id, username: p.aka! }]));
+}
+
+function authorOf(value: any) {
+  const p = Array.isArray(value.profiles) ? value.profiles[0] : value.profiles;
+  return { id: value.user_id, username: p?.aka ?? "usuario", ...(p?.name ? { displayName: p.name } : {}), avatarUrl: p?.avatar_url ?? null };
+}
+
 export const GET: APIRoute = async ({ request, cookies }) => {
   const url = new URL(request.url);
   const idsParam = url.searchParams.get("ids");
@@ -24,14 +44,10 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       return json({ ok: false, error: "INVALID_ANIME_IDS" }, 400);
     }
     const animeIds = [...new Set(parsedIds as number[])];
-
     try {
       const supabase = createSupabaseSsrClient(request, cookies);
       const results = await Promise.all(animeIds.map(async (animeId) => {
-        const { count, error } = await supabase
-          .from("anime_comments")
-          .select("id", { count: "exact", head: true })
-          .eq("anime_id", animeId);
+        const { count, error } = await supabase.from("anime_comments").select("id", { count: "exact", head: true }).eq("anime_id", animeId);
         if (error) throw error;
         return [String(animeId), count ?? 0] as const;
       }));
@@ -44,33 +60,34 @@ export const GET: APIRoute = async ({ request, cookies }) => {
 
   const animeId = validAnimeId(url.searchParams.get("animeId"));
   if (!animeId) return json({ ok: false, error: "INVALID_ANIME_ID" }, 400);
-
   try {
     const supabase = createSupabaseSsrClient(request, cookies);
     const [{ data: authData }, { data, error }] = await Promise.all([
       supabase.auth.getUser(),
-      supabase
-        .from("anime_comments")
-        .select("id, anime_id, user_id, parent_comment_id, content, created_at, updated_at, profiles(aka, avatar_url)")
-        .eq("anime_id", animeId)
-        .order("created_at", { ascending: false })
-        .limit(100),
+      supabase.from("anime_comments")
+        .select("id,anime_id,user_id,parent_comment_id,content,created_at,profiles!inner(id,aka,name,avatar_url,is_private)")
+        .eq("anime_id", animeId).eq("profiles.is_private", false)
+        .order("created_at", { ascending: true }).limit(100),
     ]);
-
     if (error) {
       console.warn("Anime comments read failed:", error.code);
       return json({ ok: false, error: "COMMENTS_UNAVAILABLE" }, 503);
     }
-
-    const commentIds = (data ?? []).map((comment) => comment.id);
-    const { data: reactions, error: reactionsError } = commentIds.length
-      ? await supabase.from("anime_comment_reactions")
-          .select("id, comment_id, user_id, emoji, profiles(aka)")
-          .in("comment_id", commentIds)
-      : { data: [], error: null };
-    if (reactionsError) console.warn("Anime comment reactions read failed:", reactionsError.code);
-
-    return json({ ok: true, comments: data ?? [], reactions: reactions ?? [], viewerId: authData.user?.id ?? null });
+    const rows = data ?? [];
+    const mentionMap = await resolveMentions(supabase, rows.map((row) => row.content));
+    const comments = rows.map((row) => ({
+      id: row.id,
+      parentId: row.parent_comment_id,
+      author: authorOf(row),
+      body: row.content,
+      createdAt: row.created_at,
+      replyTo: null,
+      mentions: mentionNames(row.content).flatMap((name) => {
+        const hit = mentionMap.get(name);
+        return hit ? [hit] : [];
+      }),
+    }));
+    return json({ ok: true, comments, viewerId: authData.user?.id ?? null });
   } catch (error) {
     console.error("Anime comments read failed:", error);
     return json({ ok: false, error: "COMMENTS_UNAVAILABLE" }, 503);
@@ -78,57 +95,84 @@ export const GET: APIRoute = async ({ request, cookies }) => {
 };
 
 export const POST: APIRoute = async ({ request, cookies }) => {
-  let body: { animeId?: unknown; content?: unknown; parentCommentId?: unknown };
+  let body: { animeId?: unknown; body?: unknown; content?: unknown; parentId?: unknown; parentCommentId?: unknown; replyToUserId?: unknown };
   try { body = await request.json(); }
   catch { return json({ ok: false, error: "INVALID_REQUEST" }, 400); }
 
   const animeId = Number(body.animeId);
-  const content = typeof body.content === "string" ? body.content.trim() : "";
+  let content = typeof body.body === "string" ? body.body.trim() : typeof body.content === "string" ? body.content.trim() : "";
+  const parentValue = body.parentId ?? body.parentCommentId ?? null;
+  const replyToUserId = body.replyToUserId ?? null;
   if (!Number.isInteger(animeId) || animeId <= 0) return json({ ok: false, error: "INVALID_ANIME_ID" }, 400);
-  if (!content || content.length > 1000) return json({ ok: false, error: "INVALID_COMMENT" }, 400);
+  if (!content || Array.from(content).length > 500) return json({ ok: false, error: "INVALID_COMMENT" }, 400);
+  if (parentValue !== null && (typeof parentValue !== "string" || !/^[0-9a-f-]{36}$/i.test(parentValue))) return json({ ok: false, error: "INVALID_PARENT_COMMENT" }, 400);
+  if (replyToUserId !== null && (typeof replyToUserId !== "string" || !/^[0-9a-f-]{36}$/i.test(replyToUserId))) return json({ ok: false, error: "INVALID_REPLY_TARGET" }, 400);
 
   try {
     const supabase = createSupabaseSsrClient(request, cookies);
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError || !authData.user) return json({ ok: false, error: "AUTH_REQUIRED" }, 401);
 
-    let recipientId: string | null = null;
-    let parentCommentId: string | null = null;
-    if (body.parentCommentId !== undefined && body.parentCommentId !== null) {
-      if (typeof body.parentCommentId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.parentCommentId)) {
-        return json({ ok: false, error: "INVALID_PARENT_COMMENT" }, 400);
-      }
+    let rootCommentId: string | null = null;
+    let parentAuthorId: string | null = null;
+    if (parentValue) {
       const { data: parent, error: parentError } = await supabase.from("anime_comments")
-        .select("id, anime_id, user_id, parent_comment_id")
-        .eq("id", body.parentCommentId)
-        .maybeSingle();
-      if (parentError || !parent || parent.anime_id !== animeId || parent.parent_comment_id) {
-        return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
+        .select("id,anime_id,user_id,parent_comment_id").eq("id", parentValue).eq("anime_id", animeId).maybeSingle();
+      if (parentError || !parent) return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
+      rootCommentId = parent.parent_comment_id ?? parent.id;
+      parentAuthorId = parent.user_id;
+      if (parent.parent_comment_id) {
+        const { data: root, error: rootError } = await supabase.from("anime_comments")
+          .select("id,anime_id").eq("id", rootCommentId).eq("anime_id", animeId).maybeSingle();
+        if (rootError || !root) return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
       }
-      parentCommentId = parent.id;
-      recipientId = parent.user_id;
     }
 
+    let recipientId = parentAuthorId;
+    if (replyToUserId) {
+      if (!rootCommentId) return json({ ok: false, error: "REPLY_TARGET_REQUIRES_PARENT" }, 400);
+      const { data: targetComment, error: targetError } = await supabase.from("anime_comments")
+        .select("id").eq("anime_id", animeId).eq("user_id", replyToUserId)
+        .or(`id.eq.${rootCommentId},parent_comment_id.eq.${rootCommentId}`).limit(1).maybeSingle();
+      if (targetError || !targetComment) return json({ ok: false, error: "REPLY_TARGET_NOT_IN_THREAD" }, 400);
+      const { data: targetProfile, error: targetProfileError } = await supabase.from("profiles")
+        .select("id,aka,is_private").eq("id", replyToUserId).maybeSingle();
+      if (targetProfileError || !targetProfile?.aka || targetProfile.is_private) return json({ ok: false, error: "REPLY_TARGET_UNAVAILABLE" }, 400);
+      content = `@${targetProfile.aka} ${content}`;
+      recipientId = replyToUserId;
+    }
+
+    if (mentionNames(content).length > 5) return json({ ok: false, error: "TOO_MANY_MENTIONS" }, 400);
+    if (Array.from(content).length > 500) return json({ ok: false, error: "INVALID_COMMENT" }, 400);
+    const since = new Date(Date.now() - 60_000).toISOString();
+    const { count, error: rateError } = await supabase.from("anime_comments")
+      .select("id", { count: "exact", head: true }).eq("user_id", authData.user.id).gte("created_at", since);
+    if (rateError) return json({ ok: false, error: "RATE_LIMIT_CHECK_FAILED" }, 503);
+    if ((count ?? 0) >= 10) return json({ ok: false, error: "RATE_LIMITED" }, 429);
+
     const { data: inserted, error } = await supabase.from("anime_comments").insert({
-      anime_id: animeId,
-      user_id: authData.user.id,
-      parent_comment_id: parentCommentId,
-      content,
-    }).select("id").single();
+      anime_id: animeId, user_id: authData.user.id, parent_comment_id: rootCommentId, content,
+    }).select("id,anime_id,user_id,parent_comment_id,content,created_at,profiles!inner(id,aka,name,avatar_url,is_private)").single();
     if (error || !inserted) {
       console.warn("Anime comment create failed:", error?.code);
       return json({ ok: false, error: "COMMENT_CREATE_FAILED" }, 503);
     }
+    const mentionMap = await resolveMentions(supabase, [inserted.content]);
+    const created = {
+      id: inserted.id, parentId: inserted.parent_comment_id, author: authorOf(inserted),
+      body: inserted.content, createdAt: inserted.created_at, replyTo: null,
+      mentions: mentionNames(inserted.content).flatMap((name) => {
+        const hit = mentionMap.get(name);
+        return hit ? [hit] : [];
+      }),
+    };
     if (recipientId && recipientId !== authData.user.id) {
       const { error: notificationError } = await supabase.from("notifications").insert({
-        recipient_id: recipientId,
-        actor_id: authData.user.id,
-        comment_id: inserted.id,
-        type: "comment_reply",
+        recipient_id: recipientId, actor_id: authData.user.id, comment_id: inserted.id, type: "comment_reply",
       });
       if (notificationError) console.warn("Reply notification create failed:", notificationError.code);
     }
-    return json({ ok: true, id: inserted.id }, 201);
+    return json({ ok: true, comment: created }, 201);
   } catch (error) {
     console.error("Anime comment create failed:", error);
     return json({ ok: false, error: "COMMENT_CREATE_FAILED" }, 503);
