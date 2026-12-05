@@ -84,10 +84,14 @@ Según el brief actual, soft delete, reacciones de comentarios de debates, pagin
 - La búsqueda `/api/community/users` requiere sesión, busca por prefijo y devuelve como máximo cinco perfiles públicos sin email.
 - No se ha ejecutado SQL ni se han modificado middleware, auth, `.env.local` o Production.
 
-## Verificación pendiente
+## Verificación
 
-- El componente provisional de debates y `AnimeComments.tsx` permanecen en el repositorio hasta que se pueda ejecutar un `grep` local y confirmar que no quedan imports. No se afirma que la búsqueda local se haya ejecutado.
-- No se ha ejecutado build local, suite completa ni capturas reales a 390 px en este entorno. Deben ejecutarse desde el checkout del usuario.
-- La interfaz nueva aún requiere validación real de Preview, incluyendo envío y recarga para comprobar menciones y respuestas.
-- Las reacciones/likes dentro de la lista del nuevo componente no se han conectado: el componente original no expone un contrato de likes y la autorización actual limita sus cambios a las dos props indicadas. Debe tratarse como una ampliación separada.
-- No fusionar a rama estable hasta que destinatario y menciones sobrevivan a recargar la Preview.
+- Vercel Preview: READY, rama `feature/comment-thread-unification`, commit `978e0c03534b434c12de8183aa1d952659626a40`.
+- Preview: https://bakazz-dtx6r4bbd-rene-webs1.vercel.app
+- Las rutas reales de debate `/community/debates/7632a3bc-04dd-4653-915e-428ddfd87100/` y ficha `/anime/21/` respondieron HTTP 200. La respuesta HTML del debate incluye la isla nueva `DebateCommentsIsland`; la ficha monta `AnimeDetail`, que importa `AnimeCommentsIsland` y la renderiza cuando carga el anime.
+- Se leyó el contenido de los archivos actualizados y se comprobó que no hay secuencias literales `\\n` nuevas en los wrappers, CommentThread, endpoints y página de debate. En `AnimeDetail.tsx` aparecen secuencias escapadas preexistentes en expresiones de limpieza de texto.
+- El componente provisional de debates y `AnimeComments.tsx` permanecen en el repositorio hasta que se ejecute `grep` local y se confirme que no quedan imports. No se afirma que la búsqueda local se haya ejecutado.
+- No se ha ejecutado build local ni suite completa. Vercel sí ha completado el build y marcó el deployment READY.
+- No se han generado capturas reales a 390 px porque este entorno no dispone de un navegador utilizable; queda pendiente la comprobación visual en el checkout/dispositivo del usuario.
+- Las reacciones/likes dentro de la lista del nuevo componente no se han conectado: el componente original no expone un contrato de likes y la autorización limita sus cambios a las dos props indicadas. Debe tratarse como una ampliación separada.
+- No fusionar a rama estable hasta probar envío y recarga en Preview y confirmar que destinatario y menciones sobreviven a la recarga.
