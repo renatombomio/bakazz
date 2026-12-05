@@ -80,6 +80,8 @@ export interface CommentThreadProps {
   /** Datos de emojis alojados en tu dominio (ver notas). */
   emojiDataSource?: string;
   onRequireLogin?: () => void;
+  hideTitle?: boolean;
+  onCountChange?: (count: number) => void;
 }
 
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
@@ -394,6 +396,12 @@ export default function CommentThread(props: CommentThreadProps) {
   const [openFor, setOpenFor] = useState<string | null>(null); // id del comentario al que se responde
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
+  const onCount = useRef(props.onCountChange);
+  onCount.current = props.onCountChange;
+  useEffect(() => {
+    if (status === "ready") onCount.current?.(comments.length);
+  }, [status, comments.length]);
+
   const load = useCallback(() => {
     const ctrl = new AbortController();
     setStatus("loading");
@@ -426,7 +434,9 @@ export default function CommentThread(props: CommentThreadProps) {
 
   return (
     <section className="ct" aria-label={labels.title}>
-      <h2 className="ct-title">{labels.title} <span>{comments.length}</span></h2>
+      {!props.hideTitle && (
+        <h2 className="ct-title">{labels.title} <span>{comments.length}</span></h2>
+      )}
 
       {me ? (
         <Composer {...common} variant="root" onSubmit={(i) => post(null, i)} />
