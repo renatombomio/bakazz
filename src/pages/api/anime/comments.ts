@@ -27,7 +27,7 @@ async function resolveMentions(supabase: ReturnType<typeof createSupabaseSsrClie
   const names = [...new Set(contents.flatMap(mentionNames))];
   if (!names.length) return new Map<string, { id: string; username: string }>();
   const { data } = await supabase.from("profiles").select("id,aka").in("aka", names).eq("is_private", false);
-  return new Map((data ?? []).filter((p) => p.aka).map((p) => [String(p.aka).toLowerCase(), { id: p.id, username: p.aka! }]));
+  return new Map<string, { id: string; username: string }>((data ?? []).filter((p) => p.aka).map((p) => [String(p.aka).toLowerCase(), { id: p.id, username: p.aka! }] as const));
 }
 
 function authorOf(value: any) {
