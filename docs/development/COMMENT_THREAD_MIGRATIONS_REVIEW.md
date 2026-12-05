@@ -71,18 +71,23 @@ Las migraciones 1–3 son necesarias para el contrato nuevo de comentarios. La 4
 
 Según el brief actual, soft delete, reacciones de comentarios de debates, paginación por cursor, notificaciones de menciones y stickers quedan fuera de esta entrega. No se han añadido a estos SQL.
 
-## Estado del código
+## Estado del código (actualización 2026-12-05)
 
-- `src/components/comments/lib.ts`, `CommentThread.tsx` y `comment-thread.css` se copiaron del documento original. `CommentThread.tsx` no se ha editado.
-- Wrappers de anime y debates preparados. El selector recibe `emojiDataSource` con los datos locales ya copiados por `prebuild`.
-- Búsqueda nueva `/api/community/users`: requiere sesión, prefijo de username, máximo 5 resultados, escapa `\\`, `%` y `_`, y solo devuelve `id`, `username`, `displayName`, `avatarUrl`.
-- El adaptador REST está preparado para el contrato canónico y conserva aliases temporales para compatibilidad con los endpoints antiguos.
-- Los componentes de producción aún no se han sustituido: `AnimeComments.tsx` y el provisional de debates se mantienen hasta aprobar/aplicar las migraciones y adaptar los endpoints.
-- No se ha ejecutado SQL, no se han modificado endpoints de comentarios, middleware, auth, `.env.local` ni Production.
+- `CommentThread.tsx` conserva su estructura, CSS y compositor. Solo se añadieron `hideTitle?` y `onCountChange?`; el callback se guarda en `useRef` y se notifica únicamente cuando `status === "ready"`.
+- `AnimeDetail.tsx` monta ahora `AnimeCommentsIsland`. La página de debate monta `DebateCommentsIsland` en lugar del componente provisional.
+- El wrapper de debates mantiene montada la isla dentro de un panel con atributo `hidden`; así el cambio de pestaña no desmonta el hilo. El contador permanece oculto hasta que llega el primer valor. El wrapper oculta visualmente las líneas verticales heredadas sin editar el CSS original.
+- Los endpoints de comentarios de anime y debates usan el contrato canónico, normalizan las respuestas a la raíz, validan el destinatario dentro del mismo hilo, guardan `@usuario ` como texto, resuelven menciones con una consulta por lote, limitan menciones a cinco, cuentan longitud en puntos de código y aplican un límite de 10 comentarios por minuto en la API.
+- El endpoint de creación de debates ya persiste los campos existentes `anime_id` y `anime_title`. La página consulta hasta seis debates relacionados por anime y actividad reciente.
+- La auditoría de Development confirmó que las columnas son `community_debates.anime_id` y `community_debates.anime_title`; los cuatro debates publicados existentes tenían ambos campos a NULL al revisar la tabla. No hay recomendaciones actuales.
+- Se añadió `docs/development/DEBATE_HASHTAGS_PROPOSAL.md` como propuesta futura, sin SQL ni migración.
+- El wrapper de anime y el de debates usan los archivos locales de emojis.
+- La búsqueda `/api/community/users` requiere sesión, busca por prefijo y devuelve como máximo cinco perfiles públicos sin email.
+- No se ha ejecutado SQL ni se han modificado middleware, auth, `.env.local` o Production.
 
 ## Verificación pendiente
 
-- Revisar cada migración y rollback antes de autorizar.
-- Tras la aplicación en Development, adaptar los endpoints con validación de `replyToUserId` dentro del mismo contexto/hilo, normalización a la raíz, validación de menciones (máximo 5), longitud Unicode y antispam.
-- Sustituir ambos componentes, eliminar el provisional en un commit separado tras comprobar imports, ejecutar pruebas/build y buscar `\\n` literal.
+- El componente provisional de debates y `AnimeComments.tsx` permanecen en el repositorio hasta que se pueda ejecutar un `grep` local y confirmar que no quedan imports. No se afirma que la búsqueda local se haya ejecutado.
+- No se ha ejecutado build local, suite completa ni capturas reales a 390 px en este entorno. Deben ejecutarse desde el checkout del usuario.
+- La interfaz nueva aún requiere validación real de Preview, incluyendo envío y recarga para comprobar menciones y respuestas.
+- Las reacciones/likes dentro de la lista del nuevo componente no se han conectado: el componente original no expone un contrato de likes y la autorización actual limita sus cambios a las dos props indicadas. Debe tratarse como una ampliación separada.
 - No fusionar a rama estable hasta que destinatario y menciones sobrevivan a recargar la Preview.
