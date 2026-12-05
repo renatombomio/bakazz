@@ -20,11 +20,11 @@ function mentionNames(content: string): string[] {
   const pattern = /(^|[\\s(])@([A-Za-z0-9._]{1,20})/g;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(content)) && found.size < 6) found.add(match[2].toLowerCase());
-  return [...found].slice(0, 5);
+  return [...found];
 }
 
 async function resolveMentions(supabase: ReturnType<typeof createSupabaseSsrClient>, contents: string[]) {
-  const names = [...new Set(contents.flatMap(mentionNames))];
+  const names = [...new Set(contents.flatMap(mentionNames))].slice(0, 5);
   if (!names.length) return new Map<string, { id: string; username: string }>();
   const { data } = await supabase.from("profiles").select("id,aka").in("aka", names).eq("is_private", false);
   return new Map((data ?? []).filter((p) => p.aka).map((p) => [String(p.aka).toLowerCase(), { id: p.id, username: p.aka! }]));
@@ -82,7 +82,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       body: row.content,
       createdAt: row.created_at,
       replyTo: null,
-      mentions: mentionNames(row.content).flatMap((name) => {
+      mentions: mentionNames(row.content).slice(0, 5).flatMap((name) => {
         const hit = mentionMap.get(name);
         return hit ? [hit] : [];
       }),
