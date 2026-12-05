@@ -64,6 +64,7 @@ export const POST:APIRoute=async({request,cookies})=>{
 
   const {data,error}=await supabase.from("community_debates").insert({
    author_id:auth.user.id,title,body,category,
+   anime_id:animeId,anime_title:animeId?animeTitle||null:null,
    image_path:imagePath,image_status:imagePath?"approved":"none",status:"published"
   }).select("id").single();
   if(error||!data){
