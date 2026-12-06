@@ -55,8 +55,24 @@ export const GET: APIRoute = async ({ request, cookies, params }) => {
     ]);
     if (error) return json({ ok: false, error: "COMMENTS_UNAVAILABLE" }, 503);
     const commentsRows = rows ?? [];
+    const parentById = new Map(commentsRows.map((row) => [row.id, row.parent_comment_id]));
+    const rootParentId = (parentId: string | null) => {
+      if (!parentId) return null;
+      let current = parentId;
+      const seen = new Set<string>();
+      while (parentById.has(current) && parentById.get(current)) {
+        if (seen.has(current)) return null;
+        seen.add(current);
+        current = parentById.get(current)!;
+      }
+      return parentById.has(current) ? current : null;
+    };
     const mentionMap = await resolveMentions(supabase, commentsRows.map((row) => row.content));
-    return json({ ok: true, comments: commentsRows.map((row) => publicComment(row, mentionMap)), viewerId: auth.user?.id ?? null });
+    return json({
+      ok: true,
+      comments: commentsRows.map((row) => publicComment({ ...row, parent_comment_id: rootParentId(row.parent_comment_id) }, mentionMap)),
+      viewerId: auth.user?.id ?? null,
+    });
   } catch (error) {
     console.error("Debate comments read failed:", error);
     return json({ ok: false, error: "COMMENTS_UNAVAILABLE" }, 503);
@@ -95,22 +111,46 @@ export const POST: APIRoute = async ({ request, cookies, params }) => {
         .select("id,debate_id,parent_comment_id,author_id,status")
         .eq("id", parentValue).eq("debate_id", debateId).eq("status", "visible").maybeSingle();
       if (parentError || !parent) return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
-      rootCommentId = parent.parent_comment_id ?? parent.id;
       parentAuthorId = parent.author_id;
-      if (parent.parent_comment_id) {
-        const { data: root, error: rootError } = await supabase.from("community_debate_comments")
-          .select("id,debate_id,parent_comment_id,status").eq("id", rootCommentId).eq("debate_id", debateId).eq("status", "visible").maybeSingle();
-        if (rootError || !root || root.parent_comment_id) return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
+      let cursor = parent;
+      const visited = new Set<string>([parent.id]);
+      while (cursor.parent_comment_id) {
+        if (visited.has(cursor.parent_comment_id)) return json({ ok: false, error: "INVALID_COMMENT_THREAD" }, 400);
+        visited.add(cursor.parent_comment_id);
+        const { data: ancestor, error: ancestorError } = await supabase.from("community_debate_comments")
+          .select("id,debate_id,parent_comment_id,author_id,status").eq("id", cursor.parent_comment_id)
+          .eq("debate_id", debateId).eq("status", "visible").maybeSingle();
+        if (ancestorError || !ancestor) return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
+        cursor = ancestor;
       }
+      rootCommentId = cursor.id;
     }
 
     let recipientId = parentAuthorId;
     if (replyToUserId) {
       if (!rootCommentId) return json({ ok: false, error: "REPLY_TARGET_REQUIRES_PARENT" }, 400);
-      const { data: targetComment, error: targetError } = await supabase.from("community_debate_comments")
-        .select("id").eq("debate_id", debateId).eq("author_id", replyToUserId).eq("status", "visible")
-        .or(`id.eq.${rootCommentId},parent_comment_id.eq.${rootCommentId}`).limit(1).maybeSingle();
-      if (targetError || !targetComment) return json({ ok: false, error: "REPLY_TARGET_NOT_IN_THREAD" }, 400);
+      const { data: targetComments, error: targetError } = await supabase.from("community_debate_comments")
+        .select("id,parent_comment_id").eq("debate_id", debateId).eq("author_id", replyToUserId)
+        .eq("status", "visible").limit(500);
+      if (targetError) return json({ ok: false, error: "REPLY_TARGET_LOOKUP_FAILED" }, 503);
+      let targetInThread = false;
+      for (const candidate of targetComments ?? []) {
+        let cursor = candidate;
+        const visited = new Set<string>([candidate.id]);
+        while (cursor.parent_comment_id) {
+          if (cursor.parent_comment_id === rootCommentId) { targetInThread = true; break; }
+          if (visited.has(cursor.parent_comment_id)) break;
+          visited.add(cursor.parent_comment_id);
+          const { data: ancestor, error: ancestorError } = await supabase.from("community_debate_comments")
+            .select("id,parent_comment_id").eq("id", cursor.parent_comment_id).eq("debate_id", debateId)
+            .eq("status", "visible").maybeSingle();
+          if (ancestorError) return json({ ok: false, error: "REPLY_TARGET_LOOKUP_FAILED" }, 503);
+          if (!ancestor) break;
+          cursor = ancestor;
+        }
+        if (targetInThread || cursor.id === rootCommentId) { targetInThread = true; break; }
+      }
+      if (!targetInThread) return json({ ok: false, error: "REPLY_TARGET_NOT_IN_THREAD" }, 400);
       const { data: targetProfile, error: targetProfileError } = await supabase.from("profiles")
         .select("id,aka,is_private").eq("id", replyToUserId).maybeSingle();
       if (targetProfileError || !targetProfile?.aka || targetProfile.is_private) return json({ ok: false, error: "REPLY_TARGET_UNAVAILABLE" }, 400);
