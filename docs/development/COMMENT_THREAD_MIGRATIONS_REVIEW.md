@@ -71,29 +71,28 @@ Las migraciones 1–3 son necesarias para el contrato nuevo de comentarios. La 4
 
 Según el brief actual, soft delete, reacciones de comentarios de debates, paginación por cursor, notificaciones de menciones y stickers quedan fuera de esta entrega. No se han añadido a estos SQL.
 
-## Estado del código (actualización 2026-12-06 — VERSIÓN 4)
+## Estado del código (actualización 2026-12-06 — VERSIÓN 5)
 
-- `src/components/comments/lib.ts`, `CommentThread.tsx` y `comment-thread.css` se han sustituido por los tres bloques exactos de la especificación VERSIÓN 4.
-- Se ha activado `look="tiktok"` en los wrappers de anime y debates. El campo de respuesta contextual aparece debajo del comentario seleccionado; no muestra chip de destinatario y envía `replyToUserId` para que el servidor anteponga `@usuario`. Responder a una respuesta propia no genera una auto-mención.
-- El compositor de respuesta usa la píldora con @, emoji, enviar y cancelar. En el modo TikTok el compositor raíz queda sticky abajo, como indica la VERSIÓN 4.
-- El componente mantiene `hideTitle` y `onCountChange`; el contador solo se notifica en estado ready. En debates, el panel oculto usa `hidden` y no se desmonta.
-- Los corazones y contadores están conectados en fichas al emoji ❤️ de `anime_comment_reactions`. El GET devuelve `likeCount` y `liked`; el POST de reacciones devuelve el contador actualizado. En debates no se muestran likes todavía.
-- `rest-adapter.ts` conserva `likeCount` y `liked` del contrato del servidor. Este ajuste era necesario porque la versión previa del adaptador descartaba esos campos.
-- Los endpoints de anime y debates normalizan cualquier profundidad a la raíz tanto al escribir como al leer. La validación de `replyToUserId` recorre los ancestros para comprobar que el usuario pertenece al mismo hilo. Las menciones se resuelven por lote, con máximo cinco; longitud por puntos de código y antispam de 10 comentarios/minuto.
-- Se han eliminado `src/components/community/CommentThread.tsx` y `src/components/anime/AnimeComments.tsx` después de comprobar localmente que no tenían imports. El grep local posterior no encontró imports del componente provisional.
-- Las recomendaciones de debates siguen dependiendo de `community_debates.anime_id`; la pestaña «Podría interesarte» solo aparece cuando hay resultados.
-- Emojis: los wrappers siguen usando los JSON locales `/emoji-data/{lang}/data.json`; no se ha añadido una dependencia de CDN.
-- No se ha ejecutado SQL ni se han modificado middleware, auth, `.env.local` o Production.
+- Los tres archivos `src/components/comments/lib.ts`, `CommentThread.tsx` y `comment-thread.css` se reemplazaron con el contenido exacto del brief V5, sin reinterpretar su estructura.
+- `nameOf` devuelve siempre `username`. El nombre del perfil no se representa en autores, respuestas ni sugerencias dentro del hilo. No se modificaron `rest-adapter.ts`, `AnimeCommentsIsland.tsx`, `DebateCommentsIsland.tsx` ni los tests existentes.
+- El compositor de respuesta usa la anchura completa del hilo, sin la sangría visual de las respuestas; botones @ y emoji de 32 px, enviar de 40 px y cancelar de 32 px. El textarea crece hasta cuatro líneas y después hace scroll.
+- La paleta del hilo es neutra: blanco, negro y grises. El botón de enviar activo y el corazón marcado son blancos; no se usa el acento rosa dentro del hilo.
+- La cabecera del perfil propio y la del perfil público muestran `@username`, también después de guardar los cambios del perfil. El campo «Nombre» sigue disponible en el editor, pero no se usa como identidad visible.
+- En la página de debate se eliminó el enlace «Todos los debates». El autor del debate ya se muestra como `@username`; las filas de debates relacionados solo muestran título y número de comentarios, no nombres de autor.
+- El acento global no se eliminó. En la página de debate se sobrescribió localmente el selector de idioma de Navbar y el subrayado de navegación para que sean blancos; los enlaces de estado vacío también son blancos.
+- Las pestañas externas mantienen el activo subrayado en blanco y la pestaña de relacionados solo aparece cuando hay resultados.
+- Se mantienen los JSON locales de emojis `/emoji-data/{lang}/data.json`; no se ha añadido CDN.
+- No se ejecutó SQL ni se tocaron Production, middleware, auth o `.env.local`.
 
-## Verificación (2026-12-06)
+## Verificación V5 (2026-12-06)
 
-- Vercel Preview: READY, rama `feature/comment-thread-unification`, commit `fcf3446b8e4ce1daf81b6d6854784c5be6e0e73a`.
-- Preview: https://bakazz-iddcki3tr-rene-webs1.vercel.app
-- Build local `pnpm build`: completado correctamente en Node 24.22.3 / pnpm 11.28.12. Build de Vercel: READY.
-- Grep local: no quedan imports del provisional ni de `AnimeComments.tsx`; ambos archivos están eliminados. Las únicas referencias de `AnimeComments` son el nuevo wrapper `AnimeCommentsIsland`. El grep de secuencias literales `\\n` en los archivos modificados no devolvió resultados.
-- Se comprobaron rutas reales con Chromium a viewport 390 px: `/anime/20/` (un comentario real) y `/community/debates/c85cf28c-3239-4123-9aab-e32ff476e3eb/` (hilos reales con respuestas). En ambas `document.documentElement.scrollWidth === window.innerWidth === 390`.
-- Las capturas fueron realizadas en estado visitante: el compositor de escritura muestra «Iniciar sesión». No se dispone de una sesión autenticada en este navegador de pruebas; por tanto, el envío, el compositor de respuesta, el teclado móvil y la persistencia de menciones después de recargar aún requieren validación con una cuenta iniciada.
-- Suite completa `pnpm test`: 64/68 pruebas pasan; 4 fallan en dos suites ajenas a comentarios: `src/lib/api/poster-fallback.test.ts` (1) y `src/lib/gamification/ranks.test.ts` (3). No se modificaron esas áreas.
-- Se ejecutaron además seis suites independientes sin esos dos grupos: 46/46 pruebas pasan. No se encontró una suite dedicada de comentarios en el árbol `src/**/*.test.ts` actual.
-- No fusionar a rama estable hasta probar en Preview con sesión autenticada: respuesta a respuestas de varias profundidades, @ automático, menciones tras recarga y likes en fichas.
-- Las migraciones y sus rollbacks continúan preparados, revisables y sin ejecutar.
+- Vercel Preview: READY, rama `feature/comment-thread-unification`, commit `21783ff65f1a5d49192f744d4f0c615bf5ecab37`.
+- Preview: https://bakazz-bxxal8srs-rene-webs1.vercel.app
+- `pnpm build`: completado correctamente en Node 24.22.3 / pnpm 11.28.12.
+- Ocho aserciones independientes sobre las funciones puras del hilo pasaron: nombre visible por username, longitud Unicode, normalización a raíz, agrupación, participantes, búsqueda de mención, inserción de mención y renderizado de menciones validadas.
+- El repositorio no contiene actualmente un archivo `lib.test.ts` ni una suite de pruebas de comentarios; no se afirma que se hayan ejecutado las ocho pruebas unitarias descritas en el brief.
+- Chromium en Preview, viewport 390 px: la página de debate respondió HTTP 200; no existe el enlace de vuelta; el autor visible es `@ObitoUchiha`; `scrollWidth === innerWidth === 390`; el subrayado de ES es blanco; el escaneo de estilos calculados no encontró los colores rosas comprobados.
+- La captura de comentarios se realizó en modo visitante. Las interacciones autenticadas, la escritura de respuesta, la mención automática tras guardar y el comportamiento con teclado iPhone requieren validación con una sesión real.
+- El escaneo de secuencia literal `\\n` y `git diff --check` no devolvieron resultados en los archivos revisados.
+- No fusionar a estable hasta completar la prueba autenticada de respuestas, menciones y recarga.
+- Las migraciones y sus rollbacks continúan preparados y sin ejecutar.
