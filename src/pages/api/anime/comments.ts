@@ -75,6 +75,18 @@ export const GET: APIRoute = async ({ request, cookies }) => {
     }
     const rows = data ?? [];
     const mentionMap = await resolveMentions(supabase, rows.map((row) => row.content));
+    const commentIds = rows.map((row) => row.id);
+    const { data: reactions, error: reactionsError } = commentIds.length
+      ? await supabase.from("anime_comment_reactions").select("comment_id,user_id")
+          .in("comment_id", commentIds).eq("emoji", "❤️")
+      : { data: [], error: null };
+    if (reactionsError) return json({ ok: false, error: "COMMENT_LIKES_UNAVAILABLE" }, 503);
+    const likeCounts = new Map<string, number>();
+    const likedIds = new Set<string>();
+    for (const reaction of reactions ?? []) {
+      likeCounts.set(reaction.comment_id, (likeCounts.get(reaction.comment_id) ?? 0) + 1);
+      if (authData.user?.id === reaction.user_id) likedIds.add(reaction.comment_id);
+    }
     const comments = rows.map((row) => ({
       id: row.id,
       parentId: row.parent_comment_id,
@@ -86,6 +98,8 @@ export const GET: APIRoute = async ({ request, cookies }) => {
         const hit = mentionMap.get(name);
         return hit ? [hit] : [];
       }),
+      likeCount: likeCounts.get(row.id) ?? 0,
+      liked: likedIds.has(row.id),
     }));
     return json({ ok: true, comments, viewerId: authData.user?.id ?? null });
   } catch (error) {
