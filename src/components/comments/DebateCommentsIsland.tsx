@@ -62,6 +62,7 @@ export default function DebateCommentsIsland({ debateId, me, lang = "es", title,
       <div className="debate-comments-panel" role="tabpanel" hidden={activeTab !== "comments"}>
         <CommentThread
           adapter={adapter}
+        look="tiktok"
           me={me}
           locale={lang}
           maxChars={1000}
