@@ -102,7 +102,7 @@ export interface CommentThreadProps {
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 
 /* ───────────── Avatar ───────────── */
-const TINTS = ["#6d28d9", "#0e7490", "#b45309", "#047857", "#be123c", "#334155"];
+const TINTS = ["#3f3f46", "#52525b", "#27272a", "#44444b", "#334155", "#374151"]; // grises: sin color de acento
 function Avatar({ user, size }: { user: Author; size: number }) {
   const [broken, setBroken] = useState(false);
   const tint = TINTS[[...user.id].reduce((s, ch) => s + ch.charCodeAt(0), 0) % TINTS.length];
@@ -225,7 +225,7 @@ function Composer(p: ComposerProps) {
     }
     const q = mq.query.toLowerCase();
     const local = p.participants
-      .filter((u) => u.username.toLowerCase().startsWith(q) || nameOf(u).toLowerCase().startsWith(q))
+      .filter((u) => u.username.toLowerCase().startsWith(q))
       .slice(0, 5);
     setSg(local);
     setSgIdx(0);
@@ -337,7 +337,6 @@ function Composer(p: ComposerProps) {
                 onMouseDown={(e) => { e.preventDefault(); chooseMention(u); }}>
                 <Avatar user={u} size={32} />
                 <b><span>{n.slice(0, hit)}</span><s>{n.slice(hit)}</s></b>
-                <i>@{u.username}</i>
               </li>
             );
           })}

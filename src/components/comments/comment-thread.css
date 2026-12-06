@@ -6,7 +6,7 @@
   --ct-action: #9a9aa3;
   --ct-line: #2a2a31;
   --ct-hover: #17171c;
-  --ct-pink: #ec4899;
+  --ct-accent: #f2efe9; /* sin color de acento: solo blanco, negro y gris */
   --ct-off: #55555d;
   --ct-pill: #26262b;
   --ct-pill-focus: #2d2d33;
@@ -38,7 +38,7 @@ a.ct-mention:hover { text-decoration: underline; }
 /* zona táctil de 44 px alineada con el texto (sin sangría) */
 .ct-reply-btn { display: block; min-height: 44px; padding: 0; font-size: 13.5px; font-weight: 600; color: var(--ct-action); text-align: left; }
 .ct-like { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ct-muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.ct-like.is-liked { color: var(--ct-pink); } /* rosa solo cuando está marcado */
+.ct-like.is-liked { color: var(--ct-accent); } /* marcado: corazón blanco relleno */
 
 /* Respuestas: sangradas bajo el texto del padre, sin líneas */
 .ct-replies { padding-left: 52px; }
@@ -49,11 +49,12 @@ a.ct-mention:hover { text-decoration: underline; }
 /* ── Comentario nuevo (arriba): avatar + campo con línea fina ── */
 .ct-compose-root { align-items: flex-start; padding: 6px 0 14px; }
 .ct-field { border-bottom: 1px solid var(--ct-line); padding: 5px 0 9px; transition: border-color .15s; max-height: calc(4 * 22.4px + 15px); overflow-y: auto; overscroll-behavior: contain; }
-.ct-field:focus-within { border-bottom-color: var(--ct-pink); }
+.ct-field:focus-within { border-bottom-color: var(--ct-accent); }
 .ct textarea {
   display: block; width: 100%; min-height: 22.4px; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden;
-  background: transparent; color: var(--ct-strong); caret-color: var(--ct-pink);
+  background: transparent; color: var(--ct-strong); caret-color: var(--ct-accent);
   font: inherit; font-size: 16px; /* 16 px: iOS no hace zoom al enfocar */ line-height: 1.4;
+  overflow-wrap: break-word; word-break: normal;
 }
 .ct textarea::placeholder { color: #6f6f78; }
 /* el placeholder va en una sola línea y se corta con «…» si no cabe (como en TikTok) */
@@ -64,25 +65,25 @@ a.ct-mention:hover { text-decoration: underline; }
 .ct-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
 .ct-text-btn { font-size: 14px; font-weight: 600; color: var(--ct-action); min-height: 44px; }
 .ct-actions .ct-send { font-size: 15px; font-weight: 700; color: var(--ct-off); }
-.ct-actions .ct-send.is-on { color: var(--ct-pink); }
+.ct-actions .ct-send.is-on { color: var(--ct-accent); }
 .ct-actions .ct-send:disabled { cursor: default; }
 .ct-count-inline { font-size: 13px; color: var(--ct-muted); font-variant-numeric: tabular-nums; }
 
 /* ── Respuesta en línea (TikTok): píldora con @ y emoticono dentro, botón redondo de enviar y ✕ ── */
-.ct-composer-row { display: block; padding: 8px 0 4px; }
+.ct-composer-row { display: block; padding: 8px 0 4px; margin-left: -52px; } /* el campo de respuesta usa TODO el ancho (sin la sangría de las respuestas) */
 .ct-row { display: flex; align-items: flex-end; gap: 8px; }
 .ct-pill { flex: 1; min-width: 0; display: flex; align-items: flex-end; background: var(--ct-pill); border-radius: 22px; padding: 0 6px 0 16px; min-height: 44px; transition: background .15s; }
 .ct-pill:focus-within { background: var(--ct-pill-focus); }
 .ct-input { flex: 1; min-width: 0; padding: 10px 0; max-height: calc(4 * 22.4px + 20px); overflow-y: auto; overscroll-behavior: contain; /* máx. 4 líneas */ }
-.ct-pill-btn { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 4px; color: var(--ct-strong); }
-.ct-pill-btn[aria-pressed="true"] { color: var(--ct-pink); }
-.ct-send-circle { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #2a2a31; color: #75757e; transition: background .15s, color .15s; }
-.ct-send-circle.is-on { background: var(--ct-pink); color: #fff; }
+.ct-pill-btn { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 36px; margin-bottom: 4px; color: var(--ct-strong); }
+.ct-pill-btn[aria-pressed="true"] { color: var(--ct-accent); }
+.ct-send-circle { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 2px; border-radius: 50%; background: #2a2a31; color: #75757e; transition: background .15s, color .15s; }
+.ct-send-circle.is-on { background: var(--ct-accent); color: #0a0a0c; }
 .ct-send-circle:disabled { cursor: default; }
-.ct-x { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; margin-right: -8px; color: var(--ct-strong); }
+.ct-x { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 44px; margin-right: -6px; color: var(--ct-strong); }
 .ct-count { margin: 4px 4px 0; text-align: right; font-size: 13px; color: var(--ct-muted); font-variant-numeric: tabular-nums; }
-.ct-over { color: #fb7185; }
-.ct-error { margin: 6px 0 0; font-size: 13.5px; color: #fb7185; }
+.ct-over { color: var(--ct-accent); font-weight: 700; }
+.ct-error { margin: 6px 0 0; font-size: 13.5px; color: #d4d4d8; }
 
 /* Menciones: lista plana, sin caja flotante */
 .ct-suggest { list-style: none; margin: 6px 0 8px; padding: 0; }
@@ -96,12 +97,12 @@ a.ct-mention:hover { text-decoration: underline; }
 /* Emojis: a todo el ancho útil aunque el campo esté sangrado */
 .ct-emoji { margin: 8px 0 4px; }
 .ct-compose-root .ct-emoji { margin-left: -46px; width: calc(100% + 46px); }
-.ct-composer-row .ct-emoji { margin-left: -52px; width: calc(100% + 52px); }
+.ct-composer-row .ct-emoji { margin-left: 0; width: 100%; }
 .ct-emoji emoji-picker {
   width: 100%; height: 320px;
   --background: #131317; --border-color: transparent; --border-size: 0; --border-radius: 14px;
   --input-border-color: #2a2a31; --input-font-color: #f2efe9; --input-placeholder-color: #6f6f78;
-  --indicator-color: #ec4899; --category-font-color: #8b8b94; --button-hover-background: #1f1f25; --button-active-background: #26262c;
+  --indicator-color: #f2efe9; --category-font-color: #8b8b94; --button-hover-background: #1f1f25; --button-active-background: #26262c;
   --emoji-size: 1.5rem; --num-columns: 8;
 }
 
@@ -124,9 +125,7 @@ a.ct-mention:hover { text-decoration: underline; }
 .ct--tiktok .ct-reply { padding-top: 10px; gap: 10px; }
 .ct--tiktok .ct-more { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--ct-muted); }
 .ct--tiktok .ct-more::before { content: ""; width: 24px; height: 1px; background: #55555d; }
-.ct--tiktok .ct-composer-row { padding: 8px 0 4px; }
+.ct--tiktok .ct-composer-row { padding: 8px 0 4px; margin-left: -48px; }
 /* campo de comentario nuevo: píldora con avatar, fija abajo */
 .ct--tiktok .ct-compose-root { position: sticky; bottom: 0; z-index: 2; align-items: flex-start; gap: 12px; margin: 0 -20px; padding: 10px 20px calc(14px + env(safe-area-inset-bottom)); background: #0a0a0c; }
 .ct--tiktok .ct-compose-root .ct-emoji { margin-left: -48px; width: calc(100% + 48px); }
-.ct--tiktok .ct-send-circle { background: #4a1d38; color: #b8678f; }
-.ct--tiktok .ct-send-circle.is-on { background: var(--ct-pink); color: #fff; }

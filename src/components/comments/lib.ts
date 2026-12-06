@@ -27,7 +27,8 @@ export type Comment = {
 
 export type ThreadNode = { root: Comment; replies: Comment[] };
 
-export const nameOf = (a: { username: string; displayName?: string }) => a.displayName || a.username;
+/** Siempre el usuario (nunca el nombre completo): así el autor y las menciones coinciden. */
+export const nameOf = (a: { username: string; displayName?: string }) => a.username;
 
 /** Longitud en puntos de código Unicode: coincide con char_length() de Postgres. */
 export function codePointLength(s: string): number {
