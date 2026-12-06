@@ -21,6 +21,7 @@ export default function AnimeCommentsIsland({ animeId, me, lang = "es" }: {
     <>
       <CommentThread
         adapter={adapter}
+        look="tiktok"
         me={me}
         locale={lang}
         maxChars={500}
