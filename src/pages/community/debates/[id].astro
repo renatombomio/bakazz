@@ -33,7 +33,6 @@ const age=(v:string)=>{const m=Math.max(0,Math.floor((Date.now()-new Date(v).get
 ---
 <Layout title={debate?debate.title+" — BAKAZZ":"Debate no encontrado — BAKAZZ"}><Navbar/>
 <main class="conversation">
-<a class="back" href={base+"/community/debates/"}>← {en?"All debates":"Todos los debates"}</a>
 {debate&&profile?<><article class="thread">
 <header class="author"><img src={profile.avatar_url||"/images/profile-avatar-placeholder.svg"} alt=""/><div><b>@{profile.aka}</b><time>{age(debate.created_at)}</time></div></header>
 <h1>{debate.title}</h1>{debate.body&&<p class="body">{debate.body}</p>}{imageUrl&&<img class="thread-image" src={imageUrl} alt={debate.title}/>}<span class="category">{debate.category}</span>
@@ -42,5 +41,11 @@ const age=(v:string)=>{const m=Math.max(0,Math.floor((Date.now()-new Date(v).get
 </section></>:<section class="not-found"><h1>{en?"Debate not found":"Debate no encontrado"}</h1><p>{en?"This debate may have been removed or is no longer public.":"Este debate puede haberse eliminado o ya no ser público."}</p><a href={base+"/community/debates/"}>{en?"Back to debates":"Volver a Debates"}</a></section>}
 </main></Layout>
 <style>
-.conversation{width:min(100%,640px);min-height:70vh;margin:0 auto;padding:calc(var(--header-height,64px) + 22px) 16px 4rem;background:#09090b;color:#f2efe9}.back{display:inline-block;margin-bottom:20px;color:var(--color-accent);font-size:13px;text-decoration:none}.thread{padding:0 0 20px;border-bottom:1px solid rgba(255,255,255,.1)}.author{display:flex;align-items:center;gap:10px}.author img,.reply>img{width:38px;height:38px;border-radius:50%;object-fit:cover}.author div{display:grid;gap:3px}.author b,.reply b{font-size:12px}.author time,.reply time{color:#77737d;font-size:11px}.thread h1{margin:18px 0 8px;font-size:22px;line-height:1.25}.thread .body{margin:0;color:#c5c1ca;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.thread-image{display:block;width:100%;max-height:360px;object-fit:cover;margin-top:14px;border-radius:14px}.category{display:inline-block;margin-top:14px;padding:5px 11px;border-radius:999px;background:#25252a;color:#a39fa9;font-size:12px}.replies{padding-top:20px}.replies{padding-top:20px}.login{color:#77737d;font-size:13px}.login a,.not-found a{color:var(--color-accent)}.not-found{padding:36px 0}.not-found h1{font-size:22px}.not-found p{color:#a39fa9;font-size:14px}
+.conversation{width:min(100%,640px);min-height:70vh;margin:0 auto;padding:calc(var(--header-height,64px) + 22px) 16px 4rem;background:#09090b;color:#f2efe9}.thread{padding:0 0 20px;border-bottom:1px solid rgba(255,255,255,.1)}.author{display:flex;align-items:center;gap:10px}.author img,.reply>img{width:38px;height:38px;border-radius:50%;object-fit:cover}.author div{display:grid;gap:3px}.author b,.reply b{font-size:12px}.author time,.reply time{color:#77737d;font-size:11px}.thread h1{margin:18px 0 8px;font-size:22px;line-height:1.25}.thread .body{margin:0;color:#c5c1ca;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.thread-image{display:block;width:100%;max-height:360px;object-fit:cover;margin-top:14px;border-radius:14px}.category{display:inline-block;margin-top:14px;padding:5px 11px;border-radius:999px;background:#25252a;color:#a39fa9;font-size:12px}.replies{padding-top:20px}.replies{padding-top:20px}.login{color:#77737d;font-size:13px}.login a,.not-found a{color:#f5f5f5}.not-found{padding:36px 0}.not-found h1{font-size:22px}.not-found p{color:#a39fa9;font-size:14px}
+
+/* Debate detail: neutral palette scoped to this page; global accent remains unchanged. */
+:global(.site-header .language-toggle span[aria-current="true"]){color:#f5f5f5!important}
+:global(.site-header .language-toggle:hover),
+:global(.site-header .language-toggle:focus-visible){border-color:#f5f5f5!important;outline-color:#f5f5f5!important}
+:global(.site-header .desktop-nav a::after){background:#f5f5f5!important}
 </style>

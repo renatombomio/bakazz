@@ -199,7 +199,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
 
   <main class="profile-page" data-anime-base={localizedPath(Astro.locals.lang, "/anime/")}>
     <section class="profile-card">
-      <ProfileHeader name={`@${profile.aka}`} handle={profile.aka} avatar={profile.avatar_url} banner={profile.cover_url} headline={profile.headline} bio={profile.bio} location={profile.location} memberDate={memberDate} interests={profile.interests || []} instagram={profile.instagram} tiktok={profile.tiktok} isEnglish={isEnglish} stats={[{value:watched.length,label:isEnglish?"Viewed":"Vistos",href:localizedPath(lang,"/collection/")},{value:pending.length,label:isEnglish?"On my list":"En mi lista",href:localizedPath(lang,"/pending/")},{value:favoritesCount,label:isEnglish?"Favorites":"Favoritos",href:"#profile-favorites-grid"},{value:profileCommentsCount,label:isEnglish?"Comments":"Comentarios"}]}>
+      <ProfileHeader name={profile.name} handle={profile.aka} avatar={profile.avatar_url} banner={profile.cover_url} headline={profile.headline} bio={profile.bio} location={profile.location} memberDate={memberDate} interests={profile.interests || []} instagram={profile.instagram} tiktok={profile.tiktok} isEnglish={isEnglish} stats={[{value:watched.length,label:isEnglish?"Viewed":"Vistos",href:localizedPath(lang,"/collection/")},{value:pending.length,label:isEnglish?"On my list":"En mi lista",href:localizedPath(lang,"/pending/")},{value:favoritesCount,label:isEnglish?"Favorites":"Favoritos",href:"#profile-favorites-grid"},{value:profileCommentsCount,label:isEnglish?"Comments":"Comentarios"}]}>
   <button slot="cover-actions" class="media-edit cover-edit" id="choose-cover-button" type="button" hidden>{isEnglish ? "Add cover photo" : "Añadir foto de portada"}</button>
   <input slot="cover-actions" class="cover-file-input" id="cover-input" name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label={isEnglish ? "Choose cover photo" : "Elegir foto de portada"} />
   <span slot="cover-actions" id="cover-upload-feedback" class="cover-upload-feedback" role="status" aria-live="polite"></span>
@@ -935,7 +935,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
       const aka = profile.aka || (document.querySelector<HTMLInputElement>("#profile-aka")?.value || "").trim();
       const nameNode = document.querySelector<HTMLElement>("#identity-name");
       const akaNode = document.querySelector<HTMLElement>("#identity-aka");
-      if (nameNode) nameNode.textContent = "@" + aka;
+      if (nameNode) nameNode.textContent = name;
       if (akaNode) akaNode.textContent = "@" + aka;
       for (const [selector,value,tag,id] of [
         ["#profile-headline-view",(document.querySelector<HTMLInputElement>("#profile-headline")?.value || "").trim(),"h1","profile-headline-view"],
