@@ -20,6 +20,9 @@ export type Comment = {
   replyTo?: Author | null;
   /** Menciones libres escritas en el texto, ya validadas por el servidor. */
   mentions?: { id: string; username: string }[];
+  /** Opcional: solo si el contexto tiene «me gusta». */
+  likeCount?: number;
+  liked?: boolean;
 };
 
 export type ThreadNode = { root: Comment; replies: Comment[] };
