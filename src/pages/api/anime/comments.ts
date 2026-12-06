@@ -74,6 +74,18 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       return json({ ok: false, error: "COMMENTS_UNAVAILABLE" }, 503);
     }
     const rows = data ?? [];
+    const parentById = new Map(rows.map((row) => [row.id, row.parent_comment_id]));
+    const rootParentId = (parentId: string | null) => {
+      if (!parentId) return null;
+      let current = parentId;
+      const seen = new Set<string>();
+      while (parentById.has(current) && parentById.get(current)) {
+        if (seen.has(current)) return null;
+        seen.add(current);
+        current = parentById.get(current)!;
+      }
+      return parentById.has(current) ? current : null;
+    };
     const mentionMap = await resolveMentions(supabase, rows.map((row) => row.content));
     const commentIds = rows.map((row) => row.id);
     const { data: reactions, error: reactionsError } = commentIds.length
@@ -89,7 +101,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
     }
     const comments = rows.map((row) => ({
       id: row.id,
-      parentId: row.parent_comment_id,
+      parentId: rootParentId(row.parent_comment_id),
       author: authorOf(row),
       body: row.content,
       createdAt: row.created_at,
@@ -133,22 +145,44 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       const { data: parent, error: parentError } = await supabase.from("anime_comments")
         .select("id,anime_id,user_id,parent_comment_id").eq("id", parentValue).eq("anime_id", animeId).maybeSingle();
       if (parentError || !parent) return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
-      rootCommentId = parent.parent_comment_id ?? parent.id;
       parentAuthorId = parent.user_id;
-      if (parent.parent_comment_id) {
-        const { data: root, error: rootError } = await supabase.from("anime_comments")
-          .select("id,anime_id").eq("id", rootCommentId).eq("anime_id", animeId).maybeSingle();
-        if (rootError || !root) return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
+      let cursor = parent;
+      const visited = new Set<string>([parent.id]);
+      while (cursor.parent_comment_id) {
+        if (visited.has(cursor.parent_comment_id)) return json({ ok: false, error: "INVALID_COMMENT_THREAD" }, 400);
+        visited.add(cursor.parent_comment_id);
+        const { data: ancestor, error: ancestorError } = await supabase.from("anime_comments")
+          .select("id,anime_id,user_id,parent_comment_id").eq("id", cursor.parent_comment_id)
+          .eq("anime_id", animeId).maybeSingle();
+        if (ancestorError || !ancestor) return json({ ok: false, error: "PARENT_COMMENT_NOT_FOUND" }, 404);
+        cursor = ancestor;
       }
+      rootCommentId = cursor.id;
     }
 
     let recipientId = parentAuthorId;
     if (replyToUserId) {
       if (!rootCommentId) return json({ ok: false, error: "REPLY_TARGET_REQUIRES_PARENT" }, 400);
-      const { data: targetComment, error: targetError } = await supabase.from("anime_comments")
-        .select("id").eq("anime_id", animeId).eq("user_id", replyToUserId)
-        .or(`id.eq.${rootCommentId},parent_comment_id.eq.${rootCommentId}`).limit(1).maybeSingle();
-      if (targetError || !targetComment) return json({ ok: false, error: "REPLY_TARGET_NOT_IN_THREAD" }, 400);
+      const { data: targetComments, error: targetError } = await supabase.from("anime_comments")
+        .select("id,parent_comment_id").eq("anime_id", animeId).eq("user_id", replyToUserId).limit(500);
+      if (targetError) return json({ ok: false, error: "REPLY_TARGET_LOOKUP_FAILED" }, 503);
+      let targetInThread = false;
+      for (const candidate of targetComments ?? []) {
+        let cursor = candidate;
+        const visited = new Set<string>([candidate.id]);
+        while (cursor.parent_comment_id) {
+          if (cursor.parent_comment_id === rootCommentId) { targetInThread = true; break; }
+          if (visited.has(cursor.parent_comment_id)) break;
+          visited.add(cursor.parent_comment_id);
+          const { data: ancestor, error: ancestorError } = await supabase.from("anime_comments")
+            .select("id,parent_comment_id").eq("id", cursor.parent_comment_id).eq("anime_id", animeId).maybeSingle();
+          if (ancestorError) return json({ ok: false, error: "REPLY_TARGET_LOOKUP_FAILED" }, 503);
+          if (!ancestor) break;
+          cursor = ancestor;
+        }
+        if (targetInThread || cursor.id === rootCommentId) { targetInThread = true; break; }
+      }
+      if (!targetInThread) return json({ ok: false, error: "REPLY_TARGET_NOT_IN_THREAD" }, 400);
       const { data: targetProfile, error: targetProfileError } = await supabase.from("profiles")
         .select("id,aka,is_private").eq("id", replyToUserId).maybeSingle();
       if (targetProfileError || !targetProfile?.aka || targetProfile.is_private) return json({ ok: false, error: "REPLY_TARGET_UNAVAILABLE" }, 400);
