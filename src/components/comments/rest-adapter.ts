@@ -18,6 +18,8 @@ type RawComment = {
   reply_to_user_id?: string | null;
   reply_to_profile?: RawProfile | RawProfile[] | null;
   mentions?: Comment["mentions"];
+  likeCount?: number;
+  liked?: boolean;
   profiles?: RawProfile | RawProfile[] | null;
 };
 
@@ -50,6 +52,8 @@ function normalize(row: RawComment): Comment {
       },
     } : {}),
     mentions: row.mentions ?? [],
+    ...(typeof row.likeCount === "number" ? { likeCount: row.likeCount } : {}),
+    ...(typeof row.liked === "boolean" ? { liked: row.liked } : {}),
   };
 }
 
