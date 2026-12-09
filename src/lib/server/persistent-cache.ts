@@ -177,7 +177,20 @@ export async function getPersistentCache<T>(
           throw error;
         }
         const generationDurationMs = Date.now() - generationStartedAt;
-        const writeStatus = await write(key, namespace, dimensions, value, ttlSeconds);
+        const emptySeasonalResult = namespace === "season-featured" &&
+          value !== null && typeof value === "object" &&
+          "anime" in value && Array.isArray((value as { anime?: unknown }).anime) &&
+          (value as { anime: unknown[] }).anime.length === 0;
+        const writeStatus = emptySeasonalResult
+          ? "SKIPPED" as const
+          : await write(key, namespace, dimensions, value, ttlSeconds);
+        if (emptySeasonalResult) {
+          console.warn("[discovery-cache] seasonal cache write skipped:", {
+            namespace,
+            reason: "EMPTY_SEASONAL_RESULT",
+            generationDurationMs,
+          });
+        }
         if (namespace === "weekly-popular-episodes") {
           const diagnostics = value && typeof value === "object" && "diagnostics" in value
             ? (value as { diagnostics?: unknown }).diagnostics
