@@ -189,6 +189,9 @@ export async function getPersistentCache<T>(
             diagnostics,
           });
         }
+        if (namespace === "weekly-popular-episodes" && writeStatus === "FAILED") {
+          throw new Error("WEEKLY_CACHE_WRITE_FAILED");
+        }
         return { value, cache: "MISS" as const, writeStatus };
       } finally {
         if (ownsLock) await release(key, owner);
