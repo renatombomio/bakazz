@@ -1,8 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 
 type CacheStatus = "HIT" | "MISS" | "BYPASS";
+type CacheWriteStatus = "STORED" | "FAILED" | "SKIPPED" | "NOT_ATTEMPTED";
+type CacheResult<T> = { value: T; cache: CacheStatus; writeStatus: CacheWriteStatus };
 type CacheEnvelope<T> = { value: T };
-const pending = new Map<string, Promise<{ value: unknown; cache: CacheStatus }>>();
+const pending = new Map<string, Promise<CacheResult<unknown>>>();
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
@@ -30,16 +32,46 @@ async function read(key: string): Promise<unknown | null> {
   return (data as CacheEnvelope<unknown>).value;
 }
 
-async function write(key: string, namespace: string, dimensions: Record<string, unknown>, value: unknown, ttl: number) {
-  if (!client || !cacheToken) return;
-  const { data, error } = await client.rpc("anime_search_cache_put", {
-    p_cache_key: key,
-    p_query_type: "search",
-    p_filters: { namespace, ...dimensions },
-    p_payload: { value },
-    p_ttl_seconds: ttl,
-  });
-  if (error || data !== true) console.warn("[discovery-cache] write failed:", error?.message ?? "cache RPC rejected the payload");
+async function write(
+  key: string,
+  namespace: string,
+  dimensions: Record<string, unknown>,
+  value: unknown,
+  ttl: number,
+): Promise<CacheWriteStatus> {
+  if (!client || !cacheToken) return "SKIPPED";
+  const startedAt = Date.now();
+  try {
+    const { data, error } = await client.rpc("anime_search_cache_put", {
+      p_cache_key: key,
+      p_query_type: "search",
+      p_filters: { namespace, ...dimensions },
+      p_payload: { value },
+      p_ttl_seconds: ttl,
+    });
+    const status: CacheWriteStatus = error || data !== true ? "FAILED" : "STORED";
+    if (namespace === "weekly-popular-episodes") {
+      const details = {
+        namespace,
+        status,
+        durationMs: Date.now() - startedAt,
+        error: error?.message ?? (data !== true ? "CACHE_RPC_REJECTED_PAYLOAD" : undefined),
+      };
+      if (status === "FAILED") console.error("[discovery-cache] weekly cache write failed:", details);
+      else console.info("[discovery-cache] weekly cache write completed:", details);
+    }
+    return status;
+  } catch (error) {
+    if (namespace === "weekly-popular-episodes") {
+      console.error("[discovery-cache] weekly cache write threw:", {
+        namespace,
+        status: "FAILED",
+        durationMs: Date.now() - startedAt,
+        error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
+      });
+    }
+    return "FAILED";
+  }
 }
 
 async function claim(key: string, owner: string): Promise<boolean> {
@@ -77,8 +109,7 @@ export async function refreshPersistentCacheSnapshot(
   const key = await digest("discovery:" + JSON.stringify({ namespace, dimensions }));
   const value = await read(key);
   if (value === null) return false;
-  await write(key, namespace, dimensions, value, ttlSeconds);
-  return true;
+  return (await write(key, namespace, dimensions, value, ttlSeconds)) === "STORED";
 }
 
 export async function getPersistentCache<T>(
@@ -86,37 +117,79 @@ export async function getPersistentCache<T>(
   dimensions: Record<string, unknown>,
   ttlSeconds: number,
   loader: () => Promise<T>,
-): Promise<{ value: T; cache: CacheStatus }> {
-  if (!client || !cacheToken) return { value: await loader(), cache: "BYPASS" };
+): Promise<CacheResult<T>> {
+  if (!client || !cacheToken) {
+    const startedAt = Date.now();
+    const value = await loader();
+    if (namespace === "weekly-popular-episodes") {
+      console.warn("[discovery-cache] weekly cache bypassed:", {
+        reason: !client ? "SUPABASE_CLIENT_UNAVAILABLE" : "CACHE_TOKEN_MISSING",
+        generationDurationMs: Date.now() - startedAt,
+      });
+    }
+    return { value, cache: "BYPASS", writeStatus: "SKIPPED" };
+  }
 
   const key = await digest("discovery:" + JSON.stringify({ namespace, dimensions }));
-  let job = pending.get(key) as Promise<{ value: T; cache: CacheStatus }> | undefined;
+  let job = pending.get(key) as Promise<CacheResult<T>> | undefined;
   if (!job) {
     job = (async () => {
       const cached = await read(key);
-      if (cached !== null) return { value: cached as T, cache: "HIT" as const };
+      if (cached !== null) return { value: cached as T, cache: "HIT" as const, writeStatus: "NOT_ATTEMPTED" as const };
 
       const owner = crypto.randomUUID();
       let ownsLock = await claim(key, owner);
+      const lockWaitStartedAt = Date.now();
       if (!ownsLock) {
         for (let attempt = 0; attempt < 24; attempt += 1) {
           await new Promise((resolve) => setTimeout(resolve, 500));
           const shared = await read(key);
-          if (shared !== null) return { value: shared as T, cache: "HIT" as const };
+          if (shared !== null) return { value: shared as T, cache: "HIT" as const, writeStatus: "NOT_ATTEMPTED" as const };
           if (attempt === 12) ownsLock = await claim(key, owner);
           if (ownsLock) break;
         }
       }
       if (!ownsLock && namespace === "weekly-popular-episodes") {
+        console.warn("[discovery-cache] weekly generation lock remains held:", {
+          namespace,
+          waitedMs: Date.now() - lockWaitStartedAt,
+          attempts: 24,
+          retryClaimAtAttempt: 13,
+        });
         throw new Error("CACHE_REFRESH_IN_PROGRESS");
       }
 
       try {
         const secondHit = await read(key);
-        if (secondHit !== null) return { value: secondHit as T, cache: "HIT" as const };
-        const value = await loader();
-        await write(key, namespace, dimensions, value, ttlSeconds);
-        return { value, cache: "MISS" as const };
+        if (secondHit !== null) return { value: secondHit as T, cache: "HIT" as const, writeStatus: "NOT_ATTEMPTED" as const };
+        const generationStartedAt = Date.now();
+        let value: T;
+        try {
+          value = await loader();
+        } catch (error) {
+          if (namespace === "weekly-popular-episodes") {
+            console.error("[discovery-cache] weekly generation failed:", {
+              namespace,
+              generationDurationMs: Date.now() - generationStartedAt,
+              error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
+            });
+          }
+          throw error;
+        }
+        const generationDurationMs = Date.now() - generationStartedAt;
+        const writeStatus = await write(key, namespace, dimensions, value, ttlSeconds);
+        if (namespace === "weekly-popular-episodes") {
+          const diagnostics = value && typeof value === "object" && "diagnostics" in value
+            ? (value as { diagnostics?: unknown }).diagnostics
+            : undefined;
+          console.info("[discovery-cache] weekly generation finished:", {
+            namespace,
+            generationDurationMs,
+            writeStatus,
+            diagnostics,
+          });
+        }
+        return { value, cache: "MISS" as const, writeStatus };
       } finally {
         if (ownsLock) await release(key, owner);
       }
