@@ -39,7 +39,20 @@ export type WeeklySelection = {
   window: { from: string; to: string };
   generatedAt: string;
   criterion: typeof WEEKLY_EPISODES_CRITERION;
-  diagnostics: { airingEntries: number; airingPages: number; trendEntries: number; trendPages: number; candidates: number };
+  diagnostics: {
+    airingEntries: number;
+    airingPages: number;
+    trendEntries: number;
+    trendPages: number;
+    candidates: number;
+    phases?: {
+      airingMs: number;
+      candidateSelectionMs: number;
+      trendsMs: number;
+      rankingMs: number;
+      totalMs: number;
+    };
+  };
   episodes: WeeklyEpisode[];
 };
 
