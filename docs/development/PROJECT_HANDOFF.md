@@ -3,9 +3,9 @@
 **Last updated:** 2026-12-09  
 **Repository:** [renatombomio/bakazz](https://github.com/renatombomio/bakazz)  
 **Active branch:** `feature/comment-thread-unification`  
-**Current Preview:** [https://bakazz-jh0t2s47r-rene-webs1.vercel.app](https://bakazz-jh0t2s47r-rene-webs1.vercel.app)  
-**Vercel deployment:** `dpl_4NAn8HTTu3Ghp4Ep8tKghL75eKAe` — READY  
-**Deployment commit:** `dbfb8a971a2681a45d64aaa261e7efa2dea2f746`
+**Current Preview:** [https://bakazz-a2fpqvwb0-rene-webs1.vercel.app](https://bakazz-jh0t2s47r-rene-webs1.vercel.app)  
+**Vercel deployment:** `dpl_BU9BPhVb4DvJHCW9QwxaNEVBkqmr` — READY  
+**Deployment commit:** `4f106d86968a5f7271e058510720745c17b43849`
 
 This document is the continuation point for future work. Read it before changing code, database schema, UI, or deployment configuration. Update it whenever a meaningful decision, implementation, test, migration, or deployment changes the project state.
 
@@ -215,7 +215,7 @@ No migration has been executed. Production has not been modified.
 - Latest Vercel Preview deployment is **READY**:
   - Deployment: `dpl_4NAn8HTTu3Ghp4Ep8tKghL75eKAe`
   - URL: https://bakazz-jh0t2s47r-rene-webs1.vercel.app
-  - Inspector: https://vercel.com/rene-webs1/bakazz/4NAn8HTTu3Ghp4Ep8tKghL75eKAe
+  - Inspector: https://vercel.com/rene-webs1/bakazz/BU9BPhVb4DvJHCW9QwxaNEVBkqmr
   - Branch: `feature/comment-thread-unification`
   - Commit: `dbfb8a971a2681a45d64aaa261e7efa2dea2f746`
 - `pnpm build` completed successfully locally on Node 24.22.3 / pnpm 11.28.12.
@@ -277,6 +277,6 @@ Do not add these features unless the user changes scope:
 
 - Migration review: [COMMENT_THREAD_MIGRATIONS_REVIEW.md](./COMMENT_THREAD_MIGRATIONS_REVIEW.md)
 - Active implementation branch: [feature/comment-thread-unification](https://github.com/renatombomio/bakazz/tree/feature/comment-thread-unification)
-- Current deployment commit: [dbfb8a9](https://github.com/renatombomio/bakazz/commit/dbfb8a971a2681a45d64aaa261e7efa2dea2f746)
+- Current deployment commit: [dbfb8a9](https://github.com/renatombomio/bakazz/commit/4f106d86968a5f7271e058510720745c17b43849)
 
 Update this document at every meaningful handoff so a new development session can continue without reconstructing the decisions from chat history.
