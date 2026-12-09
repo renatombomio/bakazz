@@ -18,6 +18,7 @@ export interface Props {
 
 const { anime, labels } = Astro.props;
 const featured = anime;
+const shouldLoop = featured.length >= 6;
 ---
 
 {featured.length > 0 && (
@@ -27,8 +28,8 @@ const featured = anime;
       <h2 id="seasonal-featured-title">{labels.title}</h2>
     </header>
 
-    <div class="sf-marquee" role="region" aria-label={labels.ariaLabel}>
-      <div class="sf-track">
+    <div class={`sf-marquee${shouldLoop ? "" : " sf-marquee--static"}`} role="region" aria-label={labels.ariaLabel}>
+      <div class={`sf-track${shouldLoop ? " sf-track--loop" : " sf-track--static"}`}>
         <div class="sf-group">
           {featured.map((item) => (
             <figure class="sf-card" style={`--anime-tint:${item.tint};`}>
@@ -40,17 +41,19 @@ const featured = anime;
             </figure>
           ))}
         </div>
-        <div class="sf-group" aria-hidden="true">
-          {featured.map((item) => (
-            <figure class="sf-card" style={`--anime-tint:${item.tint};`}>
-              <div class="sf-poster">
-                <img src={item.cover} alt="" loading="lazy" decoding="async" />
-                <span class="sf-poster-shade"></span>
-              </div>
-              <figcaption>{item.title}</figcaption>
-            </figure>
-          ))}
-        </div>
+        {shouldLoop && (
+          <div class="sf-group" aria-hidden="true">
+            {featured.map((item) => (
+              <figure class="sf-card" style={`--anime-tint:${item.tint};`}>
+                <div class="sf-poster">
+                  <img src={item.cover} alt="" loading="lazy" decoding="async" />
+                  <span class="sf-poster-shade"></span>
+                </div>
+                <figcaption>{item.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   </section>
@@ -99,9 +102,17 @@ const featured = anime;
   .sf-track {
     display: flex;
     width: max-content;
+    animation: none;
+  }
+  .sf-track--loop {
     animation: sf-scroll 360s linear infinite;
     will-change: transform;
   }
+  .sf-marquee--static {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sf-marquee--static::-webkit-scrollbar { display: none; }
   .sf-group {
     display: flex;
     flex: 0 0 auto;
@@ -159,7 +170,7 @@ const featured = anime;
     .seasonal-featured { width: calc(100% - 2rem); padding: 2.5rem 0; }
     .sf-header h2 { font-size: 28px; }
     .sf-card { flex-basis: 142px; width: 142px; }
-    .sf-track { animation-duration: 315s; }
+    .sf-track--loop { animation-duration: 315s; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sf-track { animation: none; }
