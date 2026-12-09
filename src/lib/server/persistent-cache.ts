@@ -189,9 +189,8 @@ export async function getPersistentCache<T>(
             diagnostics,
           });
         }
-        if (namespace === "weekly-popular-episodes" && writeStatus === "FAILED") {
-          throw new Error("WEEKLY_CACHE_WRITE_FAILED");
-        }
+        // A valid generated selection is useful even when persistence fails.
+        // The caller receives the value and can serve it for this request.
         return { value, cache: "MISS" as const, writeStatus };
       } finally {
         if (ownsLock) await release(key, owner);
