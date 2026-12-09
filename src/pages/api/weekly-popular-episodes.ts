@@ -24,7 +24,42 @@ async function readLegacyFallback(lang: "es" | "en", currentWeek: string, previo
   const candidates = await Promise.all(
     dimensions.map((entry) => getPersistentCacheSnapshot<WeeklySelection>(CACHE_NAMESPACE, entry)),
   );
-  return candidates.find((value) => Boolean(value?.episodes?.length)) ?? null;
+  return candidates
+    .filter((value): value is WeeklySelection => Boolean(value?.episodes?.length))
+    .sort((a, b) => Date.parse(b.window.from) - Date.parse(a.window.from))[0] ?? null;
+}
+
+async function readLatestAvailableFallback(
+  lang: "es" | "en",
+  currentWeek: string,
+  previousWeek: string,
+  currentWeekFrom: number,
+): Promise<WeeklySelection | null> {
+  const [previous, legacy] = await Promise.all([
+    getPersistentCacheSnapshot<WeeklySelection>(
+      CACHE_NAMESPACE,
+      weeklyEpisodesCacheDimensions(previousWeek),
+    ),
+    readLegacyFallback(lang, currentWeek, previousWeek),
+  ]);
+
+  const recent = [previous, legacy]
+    .filter((value): value is WeeklySelection => Boolean(value?.episodes?.length))
+    .sort((a, b) => Date.parse(b.window.from) - Date.parse(a.window.from))[0];
+  if (recent) return recent;
+
+  // Search a bounded history of existing weekly keys. Expired entries are not
+  // resurrected here; durable retention is a separate storage/migration decision.
+  const secondsPerWeek = 7 * 24 * 60 * 60;
+  for (let weeksBack = 2; weeksBack <= 8; weeksBack += 1) {
+    const week = getIsoWeekKey(new Date((currentWeekFrom - weeksBack * secondsPerWeek) * 1000));
+    const candidate = await getPersistentCacheSnapshot<WeeklySelection>(
+      CACHE_NAMESPACE,
+      weeklyEpisodesCacheDimensions(week),
+    );
+    if (candidate?.episodes?.length) return candidate;
+  }
+  return null;
 }
 
 export const GET: APIRoute = async ({ request }) => {
@@ -57,9 +92,14 @@ export const GET: APIRoute = async ({ request }) => {
     });
     waitUntil(generation);
 
-    // Legacy keys are read only as a temporary display fallback. Their original
-    // window metadata is returned unchanged; no old ranking is relabelled.
-    const fallback = await readLegacyFallback(lang, target.week, previousWeek);
+    // Keep serving the newest still-available weekly selection while the
+    // requested week is generated. The original week/window metadata is kept.
+    const fallback = await readLatestAvailableFallback(
+      lang,
+      target.week,
+      previousWeek,
+      target.from,
+    );
     if (fallback) {
       return Response.json({
         success: true,
@@ -67,7 +107,7 @@ export const GET: APIRoute = async ({ request }) => {
         stale: true,
         requestedWeek: target.week,
       }, {
-        headers: { "Cache-Control": "no-store", "X-BAKAZZ-Cache": "STALE-LEGACY-FALLBACK" },
+        headers: { "Cache-Control": "no-store", "X-BAKAZZ-Cache": "STALE-FALLBACK" },
       });
     }
 
