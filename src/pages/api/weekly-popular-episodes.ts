@@ -138,14 +138,19 @@ export const GET: APIRoute = async ({ request }) => {
       });
       return result;
     }).catch((error) => {
-      generationCooldown.set(cooldownKey, Date.now() + FAILURE_COOLDOWN_MS);
-      console.error("[weekly-popular-episodes] Request completed:", {
-        status: "FAILED",
+      const lockContention = error instanceof Error && error.message === "CACHE_REFRESH_IN_PROGRESS";
+      if (!lockContention) {
+        generationCooldown.set(cooldownKey, Date.now() + FAILURE_COOLDOWN_MS);
+      }
+      const details = {
+        status: lockContention ? "LOCK_CONTENTION" : "FAILED",
         week: target.week,
         generationDurationMs: Date.now() - generationStartedAt,
-        cooldownMs: FAILURE_COOLDOWN_MS,
+        ...(lockContention ? {} : { cooldownMs: FAILURE_COOLDOWN_MS }),
         error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
-      });
+      };
+      if (lockContention) console.warn("[weekly-popular-episodes] Generation is owned by another instance:", details);
+      else console.error("[weekly-popular-episodes] Request completed:", details);
       throw error;
     });
 
@@ -194,9 +199,31 @@ export const GET: APIRoute = async ({ request }) => {
       headers: { "Cache-Control": "no-store", "Retry-After": "30", "X-BAKAZZ-Cache": "GENERATING" },
     });
   } catch (error) {
+    const lockContention = error instanceof Error && error.message === "CACHE_REFRESH_IN_PROGRESS";
+
+    // Another instance owns the distributed lock. Keep this request alive until
+    // the normal generation deadline and watch for that instance's cache write.
+    // Lock contention is not a generation failure and must not poison this
+    // instance with the 15-minute failure cooldown.
+    if (lockContention) {
+      while (Date.now() - startedAt < GENERATION_TIMEOUT_MS) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        const shared = await getPersistentCacheSnapshot<WeeklySelection>(CACHE_NAMESPACE, dimensions);
+        if (shared?.episodes?.length) {
+          console.info("[weekly-popular-episodes] Request completed:", {
+            status: "HIT_AFTER_LOCK_WAIT",
+            week: shared.week,
+            episodes: shared.episodes.length,
+            durationMs: Date.now() - startedAt,
+          });
+          return responseForSelection(shared, "HIT_AFTER_LOCK_WAIT");
+        }
+      }
+    }
+
     const fallback = await readLatestAvailableFallback(lang, target.week, previousWeek, target.from).catch(() => null);
     console.error("[weekly-popular-episodes] Request completed:", {
-      status: "FAILED_WITH_FALLBACK",
+      status: lockContention ? "LOCK_WAIT_TIMEOUT" : "FAILED_WITH_FALLBACK",
       week: target.week,
       fallbackEpisodes: fallback?.episodes.length ?? 0,
       durationMs: Date.now() - startedAt,
@@ -206,6 +233,17 @@ export const GET: APIRoute = async ({ request }) => {
       return responseForSelection(fallback, "STALE-FALLBACK", {
         stale: true,
         requestedWeek: target.week,
+      });
+    }
+    if (lockContention) {
+      return Response.json({
+        success: false,
+        episodes: [],
+        generating: true,
+        requestedWeek: target.week,
+      }, {
+        status: 503,
+        headers: { "Cache-Control": "no-store", "Retry-After": "30", "X-BAKAZZ-Cache": "GENERATING" },
       });
     }
     return Response.json({ success: false, error: "WEEKLY_POPULAR_EPISODES_UNAVAILABLE" }, {
