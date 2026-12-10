@@ -168,9 +168,12 @@ export async function getPersistentCache<T>(
           value = await loader();
         } catch (error) {
           if (namespace === "weekly-popular-episodes") {
+            const generationDurationMs = Date.now() - generationStartedAt;
             console.error("[discovery-cache] weekly generation failed:", {
               namespace,
-              generationDurationMs: Date.now() - generationStartedAt,
+              generationDurationMs,
+              lockLeaseMs: 25_000,
+              lockLeaseExceeded: generationDurationMs >= 25_000,
               error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
             });
           }
@@ -195,12 +198,20 @@ export async function getPersistentCache<T>(
           const diagnostics = value && typeof value === "object" && "diagnostics" in value
             ? (value as { diagnostics?: unknown }).diagnostics
             : undefined;
-          console.info("[discovery-cache] weekly generation finished:", {
+          const lockLeaseExceeded = generationDurationMs >= 25_000;
+          const details = {
             namespace,
             generationDurationMs,
+            lockLeaseMs: 25_000,
+            lockLeaseExceeded,
             writeStatus,
             diagnostics,
-          });
+          };
+          if (lockLeaseExceeded) {
+            console.warn("[discovery-cache] weekly generation exceeded lock lease:", details);
+          } else {
+            console.info("[discovery-cache] weekly generation finished:", details);
+          }
         }
         // A valid generated selection is useful even when persistence fails.
         // The caller receives the value and can serve it for this request.
