@@ -12,7 +12,6 @@ import {
 } from "../../lib/server/weekly-episodes";
 
 const CACHE_NAMESPACE = "weekly-popular-episodes";
-const GENERATION_TIMEOUT_MS = 45_000;
 const FAILURE_COOLDOWN_MS = 15 * 60 * 1000;
 
 // This cooldown is intentionally instance-local: it prevents repeated retries
@@ -156,11 +155,29 @@ export const GET: APIRoute = async ({ request }) => {
     // Vercel keeps this task alive after the response; visitors never wait for
     // the weekly generation or its distributed-lock polling.
     waitUntil(generation);
+    const fallbackPromise = readLatestAvailableFallback(lang, target.week, previousWeek, target.from).catch(() => null);
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+    const fallback = await Promise.race([
+      fallbackPromise,
+      new Promise<null>((resolve) => {
+        fallbackTimer = setTimeout(() => resolve(null), 300);
+      }),
+    ]);
+    if (fallbackTimer) clearTimeout(fallbackTimer);
+
     console.info("[weekly-popular-episodes] Request completed:", {
-      status: "GENERATION_SCHEDULED",
+      status: fallback ? "GENERATION_SCHEDULED_WITH_FALLBACK" : "GENERATION_SCHEDULED",
       week: target.week,
+      fallbackEpisodes: fallback?.episodes.length ?? 0,
       durationMs: Date.now() - startedAt,
     });
+    if (fallback) {
+      return responseForSelection(fallback, "STALE-FALLBACK", {
+        stale: true,
+        requestedWeek: target.week,
+        generating: true,
+      });
+    }
     return Response.json({
       success: true,
       episodes: [],
