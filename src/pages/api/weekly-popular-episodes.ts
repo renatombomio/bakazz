@@ -85,6 +85,13 @@ export const GET: APIRoute = async ({ request }) => {
 
   try {
     const current = await getPersistentCacheSnapshot<WeeklySelection>(CACHE_NAMESPACE, dimensions);
+    if (new URL(request.url).searchParams.get("status") === "1") {
+      if (current?.episodes?.length) return responseForSelection(current, "HIT");
+      return Response.json({ success: true, episodes: [], generating: true, requestedWeek: target.week }, {
+        status: 202,
+        headers: { "Cache-Control": "no-store", "Retry-After": "2", "X-BAKAZZ-Cache": "GENERATING" },
+      });
+    }
     if (current?.episodes?.length) {
       console.info("[weekly-popular-episodes] Request completed:", {
         status: "HIT",
