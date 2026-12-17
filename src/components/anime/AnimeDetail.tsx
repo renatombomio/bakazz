@@ -419,6 +419,7 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{en
         <span className="anime-detail-label">{t("detail.trailer")}</span>
         <div className="anime-detail-video"><iframe src={"https://www.youtube.com/embed/"+media.trailer.id+"?rel=0"} title={(lang==="en"?"Trailer for ":"Tráiler de ")+title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
        </section>}
+       {typeof media?.id === "number" && <CharacterCarousel animeId={media.id} lang={lang} />}
        {typeof media?.id === "number" && (() => {
         const recommendations = (media.recommendations?.nodes ?? [])
           .map((item) => item?.mediaRecommendation)
@@ -448,7 +449,6 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{en
           </section>
         ) : null;
        })()}
-       {typeof media?.id === "number" && <CharacterCarousel animeId={media.id} lang={lang} />}
        {typeof media?.id === "number" && <AnimeCommentsIsland animeId={String(media.id)} me={me} lang={lang} />}
   <section className="anime-detail-info">
    <div><span className="anime-detail-label">{t("detail.information")}</span><strong>{media?.studios?.nodes?.map(s=>s.name).join(" · ")||t("detail.studioUnavailable")}</strong></div>
