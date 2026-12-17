@@ -94,6 +94,7 @@ if (newsResult.status === "rejected") console.error("[home] Anime news unavailab
     />
     <WeeklyEpisodes
       episodes={weeklyEpisodes}
+      pending={weeklyResult.status === "rejected" || weeklyData?.generating === true}
       href={(animeId) => localizedPath(lang, `/anime/${animeId}/`)}
       labels={{
         eyebrow: "",
