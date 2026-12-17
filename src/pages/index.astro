@@ -39,6 +39,7 @@ const weeklyRequest = fetch(new URL(`/api/weekly-popular-episodes?lang=${lang}`,
   headers: { Accept: "application/json", ...(requestCookie ? { Cookie: requestCookie } : {}) },
   redirect: "manual",
   cache: "no-store",
+  signal: AbortSignal.timeout(2500),
 }).then(async (response) => {
   if (!response.ok) throw new Error(`Weekly episodes API returned HTTP ${response.status}`);
   const payload = await response.json();
@@ -93,6 +94,7 @@ if (newsResult.status === "rejected") console.error("[home] Anime news unavailab
     />
     <WeeklyEpisodes
       episodes={weeklyEpisodes}
+      pending={weeklyResult.status === "rejected" || weeklyData?.generating === true}
       href={(animeId) => localizedPath(lang, `/anime/${animeId}/`)}
       labels={{
         eyebrow: "",
