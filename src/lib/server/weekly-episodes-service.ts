@@ -41,7 +41,17 @@ async function loadAiringSchedules(from: number, to: number): Promise<{ schedule
   let hasNextPage = true, page = 0;
   while (hasNextPage && page < WEEKLY_AIRING_MAX_PAGES) {
     page += 1;
-    const payload = await requestAniList<unknown>(AIRING_QUERY, { page, from: from - 1, to }, { timeoutMs: 12000 });
+    const pageStartedAt = Date.now();
+    let payload: unknown;
+    try {
+      payload = await requestAniList<unknown>(AIRING_QUERY, { page, from: from - 1, to }, { timeoutMs: 12000 });
+    } catch (error) {
+      console.error("[weekly-popular-episodes] Airing page request failed:", {
+        page, durationMs: Date.now() - pageStartedAt,
+        error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
+      });
+      throw error;
+    }
     const result = parseAiringPage(payload);
     schedules.push(...result.airingSchedules);
     hasNextPage = Boolean(result.pageInfo?.hasNextPage);
@@ -57,7 +67,17 @@ async function loadMediaTrends(mediaIds: number[], from: number, to: number): Pr
   let hasNextPage = true, page = 0;
   while (hasNextPage && page < WEEKLY_TREND_MAX_PAGES) {
     page += 1;
-    const payload = await requestAniList<unknown>(TREND_QUERY, { page, mediaIds, from: from - 1, to }, { timeoutMs: 12000 });
+    const pageStartedAt = Date.now();
+    let payload: unknown;
+    try {
+      payload = await requestAniList<unknown>(TREND_QUERY, { page, mediaIds, from: from - 1, to }, { timeoutMs: 12000 });
+    } catch (error) {
+      console.error("[weekly-popular-episodes] Trend page request failed:", {
+        page, durationMs: Date.now() - pageStartedAt, candidateIds: mediaIds.length,
+        error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
+      });
+      throw error;
+    }
     const result = parseMediaTrendPage(payload);
     trends.push(...result.mediaTrends);
     hasNextPage = Boolean(result.pageInfo?.hasNextPage);
@@ -67,11 +87,34 @@ async function loadMediaTrends(mediaIds: number[], from: number, to: number): Pr
 }
 
 export async function generateWeeklyEpisodes(now = new Date()): Promise<WeeklySelection> {
+  const totalStartedAt = Date.now();
   const { from, to, week } = getLastCompleteUtcWeekRange(now);
+
+  const airingStartedAt = Date.now();
   const airing = await loadAiringSchedules(from, to);
+  const airingDurationMs = Date.now() - airingStartedAt;
+  console.info("[weekly-popular-episodes] Airing phase completed:", {
+    week, durationMs: airingDurationMs, pages: airing.pages, entries: airing.schedules.length,
+  });
+
+  const candidateStartedAt = Date.now();
   const candidates = selectWeeklyCandidates(airing.schedules, WEEKLY_CANDIDATE_LIMIT);
+  const candidateDurationMs = Date.now() - candidateStartedAt;
+  console.info("[weekly-popular-episodes] Candidate phase completed:", {
+    week, durationMs: candidateDurationMs, inputEntries: airing.schedules.length, candidates: candidates.length,
+  });
+
+  const trendStartedAt = Date.now();
   const trendData = await loadMediaTrends(candidates.map((item) => item.media.id), from, to);
+  const trendDurationMs = Date.now() - trendStartedAt;
+  console.info("[weekly-popular-episodes] Trend phase completed:", {
+    week, durationMs: trendDurationMs, pages: trendData.pages, entries: trendData.trends.length,
+    candidates: candidates.length,
+  });
+
+  const rankingStartedAt = Date.now();
   const episodes = rankWeeklyEpisodes(candidates, trendData.trends, from, to, 5);
+  const rankingDurationMs = Date.now() - rankingStartedAt;
   if (!episodes.length) throw new Error("No eligible episodes were found for the last complete UTC week.");
 
   const result: WeeklySelection = {
@@ -85,6 +128,13 @@ export async function generateWeeklyEpisodes(now = new Date()): Promise<WeeklySe
       trendEntries: trendData.trends.length,
       trendPages: trendData.pages,
       candidates: candidates.length,
+      phases: {
+        airingMs: airingDurationMs,
+        candidateSelectionMs: candidateDurationMs,
+        trendsMs: trendDurationMs,
+        rankingMs: rankingDurationMs,
+        totalMs: Date.now() - totalStartedAt,
+      },
     },
     episodes,
   };

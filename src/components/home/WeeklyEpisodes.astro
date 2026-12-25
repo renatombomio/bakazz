@@ -15,6 +15,7 @@ export interface WeeklyEpisode {
 
 export interface Props {
   episodes: WeeklyEpisode[];
+  pending?: boolean;
   href: (animeId: number) => string;
   labels: {
     eyebrow: string;
@@ -28,7 +29,7 @@ export interface Props {
   };
 }
 
-const { episodes, href, labels } = Astro.props;
+const { episodes, href, labels, pending = false } = Astro.props;
 const rows = episodes.slice(0, 5);
 const formatDateRange = (range: { from: string; to: string } | null | undefined, locale: "es" | "en" = "es") => {
   if (!range) return "";
@@ -45,8 +46,8 @@ const dateRangeLabel = formatDateRange(labels.dateRange, labels.locale);
 const rankColors = ["#ffffff", "#d8d4cc", "#d8d4cc", "#d8d4cc", "#d8d4cc"];
 ---
 
-{rows.length > 0 && (
-  <section class="weekly-episodes" aria-labelledby="weekly-episodes-title">
+{(rows.length > 0 || pending) && (
+  <section class="weekly-episodes" aria-labelledby="weekly-episodes-title" data-weekly-pending={pending && rows.length === 0 ? "true" : "false"} data-locale={labels.locale ?? "es"}>
     <header class="we-header">
       <h2 id="weekly-episodes-title" class="we-title">
         {labels.title.replace(labels.titleAccent, "").trim()} <span>{labels.titleAccent}</span>
@@ -55,6 +56,7 @@ const rankColors = ["#ffffff", "#d8d4cc", "#d8d4cc", "#d8d4cc", "#d8d4cc"];
     </header>
 
     <ol class="we-list">
+      {pending && rows.length === 0 && <li class="we-pending">{labels.locale === "en" ? "Preparing this week's selection…" : "Preparando la selección de esta semana…"}</li>}
       {rows.map((ep, i) => (
         <li>
           <a
@@ -92,6 +94,32 @@ const rankColors = ["#ffffff", "#d8d4cc", "#d8d4cc", "#d8d4cc", "#d8d4cc"];
   </section>
 )}
 
+<script>
+  const pendingSection = document.querySelector<HTMLElement>('.weekly-episodes[data-weekly-pending="true"]');
+  if (pendingSection) {
+    const locale = pendingSection.dataset.locale === "en" ? "en" : "es";
+    const endpoint = `/api/weekly-popular-episodes?lang=${locale}&status=1`;
+    let attempts = 0;
+    const pollForWeeklyEpisodes = async () => {
+      attempts += 1;
+      try {
+        const response = await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
+        if (response.ok) {
+          const payload = await response.json();
+          if (payload.success && Array.isArray(payload.episodes) && payload.episodes.length > 0) {
+            window.location.reload();
+            return;
+          }
+        }
+      } catch {
+        // A temporary network error must not interrupt the rest of the homepage.
+      }
+      if (attempts < 20) window.setTimeout(pollForWeeklyEpisodes, 2000);
+    };
+    window.setTimeout(pollForWeeklyEpisodes, 2000);
+  }
+</script>
+
 <style>
   .weekly-episodes { max-width: 900px; margin: 0 auto; padding: 56px 0; color: #f5f2ec; }
   .we-header { margin-bottom: 24px; }
@@ -99,6 +127,7 @@ const rankColors = ["#ffffff", "#d8d4cc", "#d8d4cc", "#d8d4cc", "#d8d4cc"];
   .we-title span { color: #8f8a96; }
   .we-subtitle { margin: 8px 0 0; font-size: 14px; color: #8f8a96; }
   .we-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .we-pending { padding: 24px 20px; border-radius: 18px; background: #0b0b0e; color: #929297; font-size: 14px; }
   .we-row { position: relative; isolation: isolate; display: flex; align-items: center; height: 96px; padding: 0 20px 0 12px; border-radius: 18px; overflow: hidden; background: #0b0b0e; border: 1px solid rgba(255,255,255,.08); color: inherit; text-decoration: none; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
   .we-row.is-top { height: 132px; border-color: rgba(255,255,255,.28); box-shadow: 0 14px 44px -18px rgba(0,0,0,.9); }
   .we-row:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.4); box-shadow: 0 14px 40px -16px rgba(0,0,0,.9); }

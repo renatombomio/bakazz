@@ -47,7 +47,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
           .eq("comment_id", commentId).eq("type", "comment_reaction").eq("emoji", emoji);
         if (notificationError) console.warn("Reaction notification cleanup failed:", notificationError.code);
       }
-      return json({ ok: true, active: false });
+      const { count, error: countError } = await supabase.from("anime_comment_reactions")
+        .select("id", { count: "exact", head: true }).eq("comment_id", commentId).eq("emoji", "❤️");
+      if (countError) return json({ ok: false, error: "REACTION_COUNT_FAILED" }, 503);
+      return json({ ok: true, active: false, count: count ?? 0 });
     }
 
     if (existingReactions?.length) {
@@ -75,7 +78,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       });
       if (notificationError) console.warn("Reaction notification create failed:", notificationError.code);
     }
-    return json({ ok: true, active: true });
+    const { count, error: countError } = await supabase.from("anime_comment_reactions")
+      .select("id", { count: "exact", head: true }).eq("comment_id", commentId).eq("emoji", "❤️");
+    if (countError) return json({ ok: false, error: "REACTION_COUNT_FAILED" }, 503);
+    return json({ ok: true, active: true, count: count ?? 0 });
   } catch (error) {
     console.error("Anime comment reaction failed:", error);
     return json({ ok: false, error: "REACTION_FAILED" }, 503);

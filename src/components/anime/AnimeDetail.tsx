@@ -9,7 +9,7 @@ import PersonalLibraryActions from "../personal-library/PersonalLibraryActions";
 import { fetchFallbackPoster, selectBestAnimeCandidate } from "../../lib/api/poster-fallback";
 import { fetchFallbackAnime } from "../../lib/api/anime-fallback";
 import { useT, type Lang, type TranslationKey } from "../../i18n";
-import AnimeComments from "./AnimeComments";
+import AnimeCommentsIsland from "../comments/AnimeCommentsIsland";
 import ShareAnime from "./ShareAnime";
 import CharacterCarousel from "./CharacterCarousel";
 import AnimeTop from "./AnimeTop";
@@ -275,7 +275,7 @@ function format(value:string|null|undefined,t:(key:TranslationKey)=>string){
   return key ? t(key) : t("detail.unknownFormat");
 }
 
-export default function AnimeDetail({entry,lang="es",loggedIn=false}:{entry:LibraryEntry;lang?:Lang;loggedIn?:boolean}){
+export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{entry:LibraryEntry;lang?:Lang;loggedIn?:boolean;me?:{id:string;username:string;displayName?:string;avatarUrl?:string|null}|null}){
  const t=useT(lang);
  const[media,setMedia]=useState<Media|null>(null),[loading,setLoading]=useState(true),[translatedSynopsis,setTranslatedSynopsis]=useState(""),[translating,setTranslating]=useState(false),[franchiseMedia,setFranchiseMedia]=useState<Record<string,Media|null>>({}),[likeCount,setLikeCount]=useState(0),[liked,setLiked]=useState(false),[likeBusy,setLikeBusy]=useState(false),[likeNotice,setLikeNotice]=useState("");
  const cleanSynopsis=media?.description?cleanDescription(media.description):"";
@@ -362,6 +362,7 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false}:{entry:Libr
     /* Shared content rail: keep trailer, characters and comments aligned. */
     .anime-detail > .anime-detail-trailer,
     .anime-detail > .anime-detail-characters,
+    .anime-detail > .anime-detail-recommendations,
     .anime-detail > .anime-comments {
       box-sizing: border-box;
       width: min(calc(100% - 2rem), 58rem);
@@ -420,7 +421,36 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false}:{entry:Libr
         <div className="anime-detail-video"><iframe src={"https://www.youtube.com/embed/"+media.trailer.id+"?rel=0"} title={(lang==="en"?"Trailer for ":"Tráiler de ")+title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
        </section>}
        {typeof media?.id === "number" && <CharacterCarousel animeId={media.id} lang={lang} />}
-       {typeof media?.id === "number" && <AnimeComments animeId={media.id} lang={lang} />}
+       {typeof media?.id === "number" && (() => {
+        const recommendations = (media.recommendations?.nodes ?? [])
+          .map((item) => item?.mediaRecommendation)
+          .filter((item): item is NonNullable<typeof item> => Boolean(item && item.id !== media.id))
+          .filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index)
+          .slice(0, 12);
+        return recommendations.length > 0 ? (
+          <section className="anime-detail-recommendations" aria-label={lang === "en" ? "Similar anime" : "Animes similares"}>
+            <div className="anime-detail-recommendations-head">
+              <span className="anime-detail-label">{lang === "en" ? "DISCOVER" : "DESCUBRIR"}</span>
+              <h2>{lang === "en" ? "Similar anime" : "Animes similares"}</h2>
+            </div>
+            <div className="anime-detail-recommendations-track">
+              {recommendations.map((item) => {
+                const image = item.coverImage?.extraLarge || item.coverImage?.large;
+                return (
+                  <a className="anime-detail-recommendation" href={(lang === "en" ? "/en" : "") + "/anime/" + item.id} key={item.id}>
+                    <div className="anime-detail-recommendation-poster">
+                      {image ? <img src={image} alt={getDisplayTitle(item.title)} loading="lazy" /> : <div />}
+                    </div>
+                    <strong className="anime-detail-recommendation-title">{getDisplayTitle(item.title) || t("detail.noTitle")}</strong>
+                    <span className="anime-detail-recommendation-meta">{item.format || "ANIME"}{item.startDate?.year ? " · " + item.startDate.year : ""}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        ) : null;
+       })()}
+       {typeof media?.id === "number" && <AnimeCommentsIsland animeId={String(media.id)} me={me} lang={lang} />}
   <section className="anime-detail-info">
    <div><span className="anime-detail-label">{t("detail.information")}</span><strong>{media?.studios?.nodes?.map(s=>s.name).join(" · ")||t("detail.studioUnavailable")}</strong></div>
    <div><span className="anime-detail-label">{t("detail.myStatus")}</span><strong>{personal.status==="WATCHED"?t("detail.watched"):personal.status==="PENDING"?t("detail.wantToWatch"):t("detail.archive")}</strong></div>

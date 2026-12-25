@@ -4,8 +4,15 @@ import Navbar from "../../components/layout/Navbar.astro";
 import AnimeDetail from "../../components/anime/AnimeDetail";
 import AnimeSearchDetail from "../../components/anime/AnimeSearchDetail";
 import { getLibrary } from "../../data/library";
+import { createSupabaseSsrClient } from "../../lib/supabase-ssr";
 
 const id = Astro.url.searchParams.get("id");
+let me = null;
+if (Astro.locals.bakazzUser?.id) {
+  const supabase = createSupabaseSsrClient(Astro.request, Astro.cookies);
+  const { data: profile } = await supabase.from("profiles").select("id,aka,name,avatar_url").eq("id", Astro.locals.bakazzUser.id).maybeSingle();
+  if (profile?.aka) me = { id: profile.id, username: profile.aka, displayName: profile.name ?? undefined, avatarUrl: profile.avatar_url ?? null };
+}
 const localEntry = id ? getLibrary().find((entry) => entry.animeId === id) : undefined;
 const numericId = id ? Number(id) : NaN;
 const detailEntry = localEntry ?? (id && Number.isInteger(numericId) && numericId > 0
@@ -20,7 +27,7 @@ const detailEntry = localEntry ?? (id && Number.isInteger(numericId) && numericI
   <Navbar />
   <main id="main-content" class="anime-detail-page">
     {detailEntry ? (
-      <AnimeDetail entry={detailEntry} lang={Astro.locals.lang} client:load />
+      <AnimeDetail entry={detailEntry} lang={Astro.locals.lang} me={me} client:load />
     ) : (
       <AnimeSearchDetail lang={Astro.locals.lang} client:load />
     )}
