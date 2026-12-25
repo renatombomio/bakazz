@@ -35,7 +35,7 @@ export default function MobileMenu({ lang, langHref, langLabel, showLogout = fal
   }, []);
 
   return (
-    <div className={\`mobile-nav \${open ? "is-open" : ""}\`}>
+    <div className={`mobile-nav ${open ? "is-open" : ""}`}>
       <button
         className="mobile-toggle"
         type="button"
@@ -79,7 +79,7 @@ export default function MobileMenu({ lang, langHref, langLabel, showLogout = fal
         <a className="mobile-lang" href={langHref} data-astro-reload aria-label={langLabel} tabIndex={open ? 0 : -1}>EN · ES</a>
       </div>
 
-      <style>{\`
+      <style>{`
         .mobile-nav { position: relative; z-index: 100; display: block; }
         .mobile-toggle {
           position: relative; z-index: 3; width: 42px; height: 42px;
@@ -140,7 +140,7 @@ export default function MobileMenu({ lang, langHref, langLabel, showLogout = fal
             transition-duration: .01ms !important; transition-delay: 0ms !important;
           }
         }
-      \`}</style>
+      `}</style>
     </div>
   );
 }
