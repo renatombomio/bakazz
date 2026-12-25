@@ -9,7 +9,7 @@ Before every task, read:
 Do not ask the owner to repeat information already documented. Inspect the current branch, latest commit and actual source before relying on documentation.
 
 ## Hard safety rules
-- Work exclusively on `feature/renanime-2.0-workspace`. Do not create or switch branches unless explicitly authorized.
+- Work exclusively on `bakazz`. Treat it as the single active development branch. Do not create or switch branches unless explicitly authorized. All code changes, commits and Preview deployments must target `bakazz` unless the owner explicitly approves otherwise.
 - Use Supabase Development only (`pakkdnfifrshqyqedpni`). Never test against or modify Supabase Production.
 - Never perform destructive database operations. The owner's personal “Colección de Ren” is untouchable.
 - Never read, print, commit or modify `.env.local` unless explicitly requested.
