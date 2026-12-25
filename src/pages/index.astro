@@ -79,7 +79,7 @@ if (newsResult.status === "rejected") console.error("[home] Anime news unavailab
       secondary={{ label: isEnglish ? "Debate" : "Debatir", href: localizedPath(lang, "/community/debates/") }}
     />
 
-    <section class="home-gallery-section" aria-label={isEnglish ? "Ren's collection" : "Colección de Ren"}>
+    <section class="home-gallery-section" aria-label="Ren no Sen">
       <HomeGallery entries={collectionEntries} lang={Astro.locals.lang} client:load />
     </section>
 
