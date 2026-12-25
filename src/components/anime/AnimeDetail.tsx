@@ -1,7 +1,9 @@
 import { streamingAvailability } from "../../data/streaming-providers";
 import { getRenAniListId } from "../../lib/api/ren-anime-identities";
 import { getDisplayTitle, getNativeTitle } from "../../lib/anime/display-title";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { buildFranchise, type FNode } from "../../lib/anime/franchise-normalizer";
+import FranchiseIsland from "../franchise/FranchiseIsland";
 import type { LibraryEntry } from "../../types/personal";
 import { getLibrary } from "../../data/library";
 import { getPersonalFranchiseEntries } from "../../data/franchise";
@@ -17,6 +19,7 @@ import AnimeTop from "./AnimeTop";
 interface Media {
   id: number | string;
   idMal?: number | null;
+  isAdult?: boolean | null;
   title?: { romaji?: string|null; english?: string|null; native?: string|null };
   description?: string|null;
   genres?: string[];
@@ -33,7 +36,7 @@ interface Media {
   trailer?: { id?: string|null; site?: string|null; thumbnail?: string|null }|null;
   characters?: { edges?: { role?: string|null; node?: { id:number; name?: { full?:string|null }; image?: { large?:string|null } }|null }[] }|null;
   recommendations?: { nodes?: { mediaRecommendation?: { id:number; title?: { romaji?:string|null; english?:string|null; native?:string|null }; coverImage?: { extraLarge?:string|null; large?:string|null }; format?:string|null; startDate?: { year?:number|null }|null }|null }[] }|null;
-  relations?: { edges?: { relationType?: string|null; node?: { id:number; type?:string|null; format?:string|null; title?: { romaji?:string|null; english?:string|null }; coverImage?: { extraLarge?:string|null; large?:string|null } } }[] }|null;
+  relations?: { edges?: { relationType?: string|null; node?: { id:number; type?:string|null; format?:string|null; status?:string|null; episodes?:number|null; duration?:number|null; isAdult?:boolean|null; title?: { romaji?:string|null; english?:string|null }; startDate?: { year?:number|null; month?:number|null; day?:number|null }|null; coverImage?: { large?:string|null }; relations?: { edges?: { relationType?:string|null; node?: { id:number; type?:string|null; isAdult?:boolean|null }|null }[] }|null }|null }[] }|null;
 }
 
 const ENDPOINT="https://graphql.anilist.co";
@@ -102,10 +105,45 @@ async function translateToSpanish(text:string){
 
 
 
-function getSeasonCount(media: Media|null){
-  if(!media || media.format==="MOVIE") return null;
-  const relatedTv=(media.relations?.edges??[]).filter(edge=>edge.relationType==="PREQUEL"||edge.relationType==="SEQUEL").filter(edge=>edge.node?.format==="TV").map(edge=>edge.node?.id).filter((id):id is number=>typeof id==="number");
-  return Math.max(1,new Set(relatedTv).size+1);
+function toFNodes(media: Media): FNode[] {
+  if (typeof media.id !== "number" || media.isAdult !== false) return [];
+  const mapEdges = (edges: NonNullable<Media["relations"]>["edges"]) =>
+    (edges ?? []).flatMap((edge) => {
+      const node = edge?.node;
+      if (!node || node.type !== "ANIME" || node.isAdult !== false || typeof node.id !== "number") return [];
+      return [{ type: edge.relationType || "OTHER", id: node.id }];
+    });
+  const current: FNode = {
+    id: media.id,
+    title: media.title?.english || media.title?.romaji || "Anime",
+    format: media.format ?? null,
+    status: media.status ?? null,
+    episodes: media.episodes ?? null,
+    duration: media.duration ?? null,
+    year: media.startDate?.year ?? null,
+    month: media.startDate?.month ?? null,
+    day: media.startDate?.day ?? null,
+    cover: media.coverImage?.large ?? null,
+    edges: mapEdges(media.relations?.edges),
+  };
+  const related: FNode[] = (media.relations?.edges ?? []).flatMap((edge) => {
+    const node = edge?.node;
+    if (!node || node.type !== "ANIME" || node.isAdult !== false || typeof node.id !== "number") return [];
+    return [{
+      id: node.id,
+      title: node.title?.english || node.title?.romaji || "Anime",
+      format: node.format ?? null,
+      status: node.status ?? null,
+      episodes: node.episodes ?? null,
+      duration: node.duration ?? null,
+      year: node.startDate?.year ?? null,
+      month: node.startDate?.month ?? null,
+      day: node.startDate?.day ?? null,
+      cover: node.coverImage?.large ?? null,
+      edges: mapEdges(node.relations?.edges),
+    }];
+  });
+  return [current, ...related];
 }
 
 const DETAIL_CACHE_PREFIX="bakazz:anime-detail:v2:";
@@ -130,7 +168,7 @@ async function fetchAniListWithRetry(query:string,variables:Record<string,unknow
 }
 async function resolveAnime(entry:LibraryEntry):Promise<Media|null>{
  const numericId=Number(entry.animeId);const mediaId=getRenAniListId(entry.animeId)??FRANCHISE_MEDIA_ALIASES[entry.animeId]??(Number.isInteger(numericId)&&numericId>0?numericId:undefined);
- const fields="id idMal title{romaji english native} description(asHtml:false) genres startDate{year month day} format status episodes duration averageScore seasonYear studios(isMain:true){nodes{name}} coverImage{extraLarge large} bannerImage trailer{id site thumbnail} characters(page:1,perPage:12,sort:ROLE){edges{role node{id name{full} image{large}}}} relations{edges{relationType node{id type format title{romaji english native} coverImage{extraLarge large}}}} recommendations(sort:RATING_DESC,page:1,perPage:12){nodes{mediaRecommendation{id title{romaji english native} coverImage{extraLarge large} format startDate{year}}}}";
+ const fields="id idMal isAdult title{romaji english native} description(asHtml:false) genres startDate{year month day} format status episodes duration averageScore seasonYear studios(isMain:true){nodes{name}} coverImage{extraLarge large} bannerImage trailer{id site thumbnail} characters(page:1,perPage:12,sort:ROLE){edges{role node{id name{full} image{large}}}} relations{edges{relationType(version:2) node{id type format status episodes duration isAdult title{romaji english} startDate{year month day} coverImage{large} relations{edges{relationType(version:2) node{id type isAdult}}}}}} recommendations(sort:RATING_DESC,page:1,perPage:12){nodes{mediaRecommendation{id title{romaji english native} coverImage{extraLarge large} format startDate{year}}}}";
  const query=mediaId?"query DetailById($id:Int!){Media(id:$id,type:ANIME){"+fields+"}}":"query DetailBySearch($search:String!){Page(page:1,perPage:10){media(search:$search,type:ANIME,sort:SEARCH_MATCH){"+fields+"}}}";
  const data=await fetchAniListWithRetry(query,mediaId?{id:mediaId}:{search:entry.title});
  return (mediaId?data?.Media??null:selectBestAnimeCandidate(data?.Page?.media??[],entry.title,entry.format)) as Media|null;
@@ -345,7 +383,7 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{en
  const poster=media?.coverImage?.extraLarge||media?.coverImage?.large;
  const banner=media?.bannerImage||null;
  const personal=entry.state;
- const relations=(media?.relations?.edges??[]).filter(edge=>edge?.node?.type==="ANIME"&&edge.node.id!==media?.id);
+ const franchise=useMemo(()=>media&&typeof media.id==="number"?buildFranchise(media.id,toFNodes(media)):null,[media]);
  return <div className="anime-detail">
   <style>{`
     .anime-detail .anime-detail-synopsis-wrap{max-width:42rem;margin-top:1.35rem;padding:1rem 0 1.1rem;border:0;border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -469,18 +507,5 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{en
     })}
    </div>
   </section>}
-  {relations.length>0&&<section className="anime-detail-related">
-   <div className="anime-detail-related-header"><span className="anime-detail-label">{t("detail.universe")}</span><h2>{t("detail.related")}</h2></div>
-   <div className="anime-detail-related-grid">
-    {relations.slice(0,12).map((relation,index)=>{
-      const node=relation.node;
-      if(!node) return null;
-      const label=relation.relationType==="SEQUEL"?t("detail.sequel"):relation.relationType==="PREQUEL"?t("detail.prequel"):relation.relationType==="SIDE_STORY"?t("detail.sideStory"):relation.relationType==="SPIN_OFF"?t("detail.spinOff"):relation.relationType==="ALTERNATIVE"?t("detail.alternative"):relation.relationType==="PARENT"?t("detail.main"):relation.relationType==="ADAPTATION"?t("detail.adaptation"):t("detail.relatedLabel");
-      return <a className="anime-detail-related-card" href={(lang==="en"?"/en":"") + "/anime/" + node.id} key={node.id+"-"+index}>
-        <div className="anime-detail-related-poster">{node.coverImage?.extraLarge||node.coverImage?.large?<img src={node.coverImage.extraLarge||node.coverImage.large||""} alt=""/>:<div/>}</div>
-        <div className="anime-detail-related-copy"><strong>{getDisplayTitle(node.title)||t("detail.noTitle")}</strong><span>{label} · {node.format==="MOVIE"?t("detail.film"):node.format==="OVA"?"OVA":node.format==="SPECIAL"?t("detail.special"):t("detail.series")}</span></div>
-      </a>;
-    })}
-   </div>
-  </section>} </div>;
+  {franchise&&<FranchiseIsland franchise={franchise} locale={lang} />} </div>;
 }
