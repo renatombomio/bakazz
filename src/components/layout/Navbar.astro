@@ -171,13 +171,14 @@ const otherLang = lang === "es" ? "en" : "es";
   }
 
   .site-header.is-home { background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+  .site-header.is-home:not(.is-solid) { background: transparent !important; border-bottom-color: transparent; backdrop-filter: none; }
   .site-header.is-home .desktop-nav a { color: rgba(255,255,255,.78); }
   .site-header.is-home .desktop-nav a[aria-current="page"],
   .site-header.is-home .desktop-nav a:hover,
   .site-header.is-home .desktop-nav a:focus-visible { color: #fff; }
   .site-header.is-home.is-solid { background: #0a0a0c; border-bottom-color: var(--color-border); backdrop-filter: blur(16px); }
   .site-header.is-home .language-toggle { color: #fff; }
-  :global(html.mobile-menu-open) .site-header.is-home { background: #0a0a0c; }
+  :global(html.mobile-menu-open) .site-header.is-home { background: #0a0a0c !important; border-bottom-color: var(--color-border); backdrop-filter: blur(16px); }
 
   @media (max-width: 1120px) {
     .site-header {
@@ -223,14 +224,23 @@ const otherLang = lang === "es" ? "en" : "es";
 <script>
   const setupHomeHeader = () => {
     const header = document.querySelector<HTMLElement>(".site-header.is-home");
-    const heroVideo = document.querySelector<HTMLElement>(".hh-video");
-    if (!header || !heroVideo || header.dataset.observing === "true") return;
+    const hero = document.querySelector<HTMLElement>(".hh-video");
+    if (!header || !hero || header.dataset.observing === "true") return;
     header.dataset.observing = "true";
-
-    const observer = new IntersectionObserver(([entry]) => {
-      header.classList.toggle("is-solid", !entry.isIntersecting);
-    }, { rootMargin: "-88px 0px 0px 0px" });
-    observer.observe(heroVideo);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      header.classList.toggle("is-solid", hero.getBoundingClientRect().bottom <= header.offsetHeight);
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
   };
   document.addEventListener("astro:page-load", setupHomeHeader);
   setupHomeHeader();
