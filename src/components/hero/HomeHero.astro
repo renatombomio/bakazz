@@ -73,7 +73,7 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     display: grid;
     place-items: center;
     box-sizing: border-box;
-    height: max(480px, 70svh);
+    height: 70svh;
     padding: 68px 20px 0;
     overflow: hidden;
     background: var(--hh-bg);
@@ -110,17 +110,6 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     z-index: -1;
     content: "";
     background: rgba(10,10,12,.42);
-    pointer-events: none;
-  }
-  .hh-stage::after {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    z-index: -1;
-    height: 140px;
-    content: "";
-    background: linear-gradient(to bottom, rgba(10,10,12,.6), rgba(10,10,12,0));
     pointer-events: none;
   }
   .hh-word {
