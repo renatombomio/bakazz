@@ -2,7 +2,7 @@
 
 > Status: proposal only — no code, migration, database, environment or deployment changes have been made  
 > Date: 2026-11-24  
-> Target branch: `feature/renanime-2.0-workspace`  
+> Target branch: `bakazz` (single active development branch)  
 > Database for any future approved implementation: Supabase Development only (`pakkdnfifrshqyqedpni`)
 
 ## 1. Why the previous proposal is withdrawn
