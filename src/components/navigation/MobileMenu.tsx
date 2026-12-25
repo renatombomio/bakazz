@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { localizedPath, useT, type Lang } from "../../i18n";
 
-interface Props { lang: Lang; showLogout?: boolean; }
+interface Props { lang: Lang; langHref: string; langLabel: string; showLogout?: boolean; }
 
 const links = [
   { key: "nav.home", href: "/" },
   { key: "nav.renCollection", href: "/ren-collection/" },
   { key: "nav.search", href: "/buscar/" },
-  { key: "nav.profile", href: "/profile/" },
-  { key: "nav.community", href: "/community/" }
+  { key: "nav.community", href: "/community/" },
+  { key: "nav.profile", href: "/profile/" }
 ] as const;
 
-export default function MobileMenu({ lang, showLogout = false }: Props) {
+export default function MobileMenu({ lang, langHref, langLabel, showLogout = false }: Props) {
   const t = useT(lang);
   const [open, setOpen] = useState(false);
   const [currentPath, setCurrentPath] = useState<string | null>(null);
@@ -76,6 +76,7 @@ export default function MobileMenu({ lang, showLogout = false }: Props) {
             if (response.ok) window.location.href = lang === "en" ? "/en/login/" : "/login/";
           }}>{lang === "en" ? "Log out" : "Cerrar sesión"}</button>}
         </nav>
+        <a className="mobile-lang" href={langHref} data-astro-reload aria-label={langLabel} tabIndex={open ? 0 : -1}>EN · ES</a>
       </div>
 
       <style>{`
@@ -95,60 +96,43 @@ export default function MobileMenu({ lang, showLogout = false }: Props) {
         .mobile-toggle span:last-child { transform: translateY(4px); }
         .mobile-nav.is-open .mobile-toggle span:first-child { transform: translateY(0) rotate(45deg); }
         .mobile-nav.is-open .mobile-toggle span:last-child { transform: translateY(0) rotate(-45deg); }
+        :global(html.mobile-menu-open) .mobile-toggle { color: #0a0a0c; }
 
         .mobile-backdrop {
-          position: fixed; top: 68px; right: 0; bottom: 0; left: 0; z-index: 0; width: 100%; height: auto;
-          border: 0; padding: 0; background: var(--color-backdrop);
+          position: fixed; inset: 0; z-index: 0; width: 100%; height: auto;
+          border: 0; padding: 0; background: rgba(0,0,0,.55);
           opacity: 0; visibility: hidden; pointer-events: none;
-          backdrop-filter: blur(3px);
           transition: opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
         }
-        .mobile-nav.is-open .mobile-backdrop {
-          opacity: 1; visibility: visible; pointer-events: auto;
-          transition: opacity var(--duration-base) var(--ease-out), visibility 0s;
-        }
+        .mobile-nav.is-open .mobile-backdrop { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--duration-base) var(--ease-out), visibility 0s; }
 
         .mobile-panel {
-          position: fixed; top: 68px; right: 0; left: 0; z-index: 2;
-          min-height: calc(100dvh - 68px); max-height: calc(100dvh - 68px);
-          padding: 8px 24px 28px; overflow-y: auto; overscroll-behavior: contain;
-          background: var(--color-background); color: var(--color-text-primary); opacity: 0; visibility: hidden;
-          pointer-events: none; transform: translateY(-18px);
-          transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-slow) var(--ease-out), visibility 0s linear var(--duration-slow);
-          box-shadow: 0 24px 60px rgba(0,0,0,.3);
+          position: fixed; top: 0; right: 0; bottom: 0; z-index: 2;
+          width: clamp(200px, 50vw, 360px); box-sizing: border-box;
+          display: flex; flex-direction: column;
+          padding: 84px 20px 28px; overflow-y: auto; overscroll-behavior: contain;
+          background: var(--color-brand); color: #0a0a0c;
+          transform: translateX(100%); visibility: hidden; pointer-events: none;
+          transition: transform var(--duration-slow) var(--ease-out), visibility 0s linear var(--duration-slow);
           -webkit-overflow-scrolling: touch;
         }
-        .mobile-nav.is-open .mobile-panel {
-          opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
-          transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-slow) var(--ease-out), visibility 0s;
-        }
-        .mobile-panel nav { display: flex; flex-direction: column; }
+        .mobile-nav.is-open .mobile-panel { transform: translateX(0); visibility: visible; pointer-events: auto; transition: transform var(--duration-slow) var(--ease-out), visibility 0s; }
+        .mobile-panel nav { display: flex; flex-direction: column; flex: 1; }
 
         .mobile-link {
           display: flex; align-items: center; justify-content: space-between;
-          min-height: 52px; padding: 12px 0;
-          border: 0;
-          color: var(--color-text-secondary); font-family: var(--font-body); font-size: 15px;
-          font-weight: 600; letter-spacing: .01em; line-height: 1.35;
-          text-transform: none; text-decoration: none; opacity: 0;
-          transform: translateY(14px);
+          padding: 8px 0; border: 0; border-bottom: 1px solid rgba(10,10,12,.18);
+          color: #0a0a0c; font-family: "Anton", Impact, "Arial Narrow", sans-serif; font-size: 30px; font-weight: 400;
+          line-height: 1.08; letter-spacing: .015em; text-transform: uppercase; text-decoration: none;
+          opacity: 0; transform: translateX(16px);
           transition: color var(--duration-fast) var(--ease-out), opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out);
           transition-delay: 0ms; -webkit-tap-highlight-color: transparent;
         }
-        .mobile-nav.is-open .mobile-link {
-          opacity: 1; transform: translateY(0);
-          transition-delay: calc(70ms + (var(--menu-index) * 48ms));
-        }
-        .mobile-link:active { color: var(--color-text-primary); }
-        .mobile-logout { min-height:58px; padding:14px 0; border:0; background:transparent; color:var(--color-accent); text-align:left; font:inherit; font-family:var(--font-body); font-size:14px; font-weight:600; letter-spacing:.01em; text-transform:none; cursor:pointer; }
-        .mobile-link[aria-current="page"] { color: var(--color-text-primary); }
-        .mobile-link[aria-current="page"]::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--color-accent); }
-        @media (min-width: 521px) and (max-width: 1120px) {
-          .mobile-panel {
-            top: 74px; min-height: calc(100dvh - 74px); max-height: calc(100dvh - 74px);
-            padding-left: 40px; padding-right: 40px;
-          }
-        }
+        .mobile-nav.is-open .mobile-link { opacity: 1; transform: translateX(0); transition-delay: calc(70ms + (var(--menu-index) * 48ms)); }
+        .mobile-link[aria-current="page"], .mobile-link:active { color: #fff; }
+        .mobile-link[aria-current="page"]::after { content: none; }
+        .mobile-logout { margin-top: 18px; padding: 0; border: 0; background: transparent; color: #0a0a0c; text-align: left; font: 600 14px var(--font-body); text-transform: none; cursor: pointer; }
+        .mobile-lang { margin-top: auto; align-self: flex-start; padding: 9px 14px; border: 1px solid rgba(10,10,12,.5); border-radius: 999px; color: #0a0a0c; font: 700 11px var(--font-body); letter-spacing: .08em; text-decoration: none; }
         @media (min-width: 1121px) { .mobile-nav { display: none; } }
         @media (prefers-reduced-motion: reduce) {
           .mobile-toggle span, .mobile-backdrop, .mobile-panel, .mobile-link {
