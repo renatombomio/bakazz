@@ -362,6 +362,7 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{en
     /* Shared content rail: keep trailer, characters and comments aligned. */
     .anime-detail > .anime-detail-trailer,
     .anime-detail > .anime-detail-characters,
+    .anime-detail > .anime-detail-recommendations,
     .anime-detail > .anime-comments {
       box-sizing: border-box;
       width: min(calc(100% - 2rem), 58rem);
