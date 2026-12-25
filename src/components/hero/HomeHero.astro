@@ -19,7 +19,6 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
         </video>
       )}
     </div>
-    <div class="hh-dots" aria-hidden="true"></div>
     <h1 class="hh-word" id="hh-title">BAKAZZ</h1>
     <p class="hh-sub">{subtitle}</p>
     <div class="hh-actions">
@@ -60,7 +59,9 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
   .hh {
     --hh-bg: #0a0a0c;
     width: 100%;
-    overflow: hidden;
+    position: sticky;
+    top: 0;
+    z-index: 0;
     background: var(--hh-bg);
     color: #fff;
     container-type: inline-size;
@@ -76,7 +77,7 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     gap: 16px;
     width: 100%;
     height: clamp(420px, calc(100svh - 170px), 640px);
-    padding: 68px 20px 24px;
+    padding: 68px 20px 96px;
     overflow: hidden;
     background: var(--hh-bg);
     text-align: center;
@@ -102,17 +103,7 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     inset: 0;
     z-index: -2;
     content: "";
-    background: rgba(10,10,12,.42);
-    pointer-events: none;
-  }
-  .hh-dots {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(circle at center, #000 0 1.1px, transparent 1.6px);
-    background-size: 5px 5px;
-    opacity: 0;
-    mix-blend-mode: multiply;
+    background: rgba(10,10,12,.30);
     pointer-events: none;
   }
   .hh-stage::after {
@@ -123,7 +114,7 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     z-index: -1;
     height: 140px;
     content: "";
-    background: linear-gradient(to bottom, rgba(10,10,12,.6), rgba(10,10,12,0));
+    background: linear-gradient(to bottom, rgba(10,10,12,.6), rgba(10,10,12,0) 140px), linear-gradient(to top, var(--color-background), rgba(10,10,12,0) 130px);
     pointer-events: none;
   }
   .hh-word {
@@ -182,7 +173,7 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
   @media (min-width: 900px) {
     .hh-stage {
       height: min(86svh, 800px);
-      padding: 72px 20px 40px;
+      padding: 72px 20px 110px;
       gap: 18px;
     }
     .hh-sub { font-size: 20px; }
@@ -192,6 +183,7 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     .hh-btn { padding-inline: 18px; font-size: 14px; }
   }
   @media (prefers-reduced-motion: reduce) {
+    .hh { position: relative; }
     .hh-img { animation: none !important; }
   }
 </style>

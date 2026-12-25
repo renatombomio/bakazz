@@ -19,7 +19,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: auto;
   background: var(--color-ink-950);
   color: var(--color-paper-50);
