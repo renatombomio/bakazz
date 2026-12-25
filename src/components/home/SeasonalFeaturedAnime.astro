@@ -86,7 +86,7 @@ const [titleFirst, ...titleRest] = labels.title.split(" ");
 
   .sf-marquee { width: 100%; overflow: hidden; padding-bottom: 8px; }
   .sf-track { display: flex; width: max-content; animation: none; }
-  .sf-track--loop { animation: sf-scroll 360s linear infinite; will-change: transform; }
+  .sf-track--loop { animation: sf-scroll 300s linear infinite; will-change: transform; }
   .sf-marquee--static { overflow-x: auto; scrollbar-width: none; }
   .sf-marquee--static::-webkit-scrollbar { display: none; }
   .sf-group {
@@ -155,8 +155,8 @@ const [titleFirst, ...titleRest] = labels.title.split(" ");
   }
   @media (min-width: 900px) {
     .seasonal-featured { padding-top: 96px; }
-    .sf-header { padding: 0 24px 34px; }
-    .sf-header h2 { font-size: clamp(88px, 9vw, 140px); }
+    .sf-header { max-width: none; margin: 0; padding: 0 24px 34px; }
+    .sf-header h2 { font-size: clamp(64px, 7vw, 100px); white-space: nowrap; }
     .sf-header h2 span, .sf-header h2 em { display: inline; }
     .sf-header h2 span::after { content: " "; }
     .sf-group { padding-left: 24px; }
@@ -164,7 +164,7 @@ const [titleFirst, ...titleRest] = labels.title.split(" ");
     .sf-card figcaption { margin-top: 42px; font-size: 14px; }
   }
   @media (max-width: 640px) {
-    .sf-track--loop { animation-duration: 315s; }
+    .sf-track--loop { animation-duration: 270s; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sf-track { animation: none; }
