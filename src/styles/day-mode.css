@@ -65,8 +65,6 @@ html[data-time-theme="day"] .site-header .mobile-toggle,
 html[data-time-theme="day"] .site-header .language-toggle,
 html[data-time-theme="day"] .site-header button { color: #17171c; }
 html[data-time-theme="day"] .site-header .language-toggle { border-color: rgba(25,25,35,.2); }
-html[data-time-theme="day"] .mobile-panel { background:#fff; border-color:rgba(25,25,35,.14); }
-html[data-time-theme="day"] .mobile-panel a { color:#34343d; border-bottom-color:rgba(25,25,35,.1); }
 html[data-time-theme="day"] .site-footer { background:#fff; color:#45454f; border-top-color:rgba(25,25,35,.12); }
 
 /* Profile: keep the cover artwork dramatic, but make the profile itself a light surface. */
