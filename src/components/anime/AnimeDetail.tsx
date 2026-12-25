@@ -146,7 +146,7 @@ function toFNodes(media: Media): FNode[] {
   return [current, ...related];
 }
 
-const DETAIL_CACHE_PREFIX="bakazz:anime-detail:v2:";
+const DETAIL_CACHE_PREFIX="bakazz:anime-detail:v3:";
 const DETAIL_CACHE_TTL=7*24*60*60*1000;
 const DETAIL_STALE_TTL=30*24*60*60*1000;
 const detailPending=new Map<string,Promise<Media|null>>();
@@ -179,7 +179,7 @@ async function findAnime(entry:LibraryEntry):Promise<Media|null>{
  const task=(async()=>{
   try{const media=await resolveAnime(entry);if(media){writeDetailCache(key,media);return media;}}catch{}
   const fallback=await fetchFallbackAnime(entry.title,entry.format);
-  if(fallback?.idMal){try{const mapped=await fetchAniListWithRetry("query DetailByMalId($idMal:Int!){Media(idMal:$idMal,type:ANIME){id idMal title{romaji english native} description(asHtml:false) genres startDate{year month day} format status episodes duration averageScore seasonYear studios(isMain:true){nodes{name}} coverImage{extraLarge large} bannerImage trailer{id site thumbnail}}}",{idMal:fallback.idMal},2);if(mapped?.Media){const resolved={...fallback,...mapped.Media};writeDetailCache(key,resolved);return resolved as Media;}}catch{}}
+  if(fallback?.idMal){try{const mapped=await fetchAniListWithRetry("query DetailByMalId($idMal:Int!){Media(idMal:$idMal,type:ANIME){id idMal isAdult title{romaji english native} description(asHtml:false) genres startDate{year month day} format status episodes duration averageScore seasonYear studios(isMain:true){nodes{name}} coverImage{extraLarge large} bannerImage trailer{id site thumbnail}}}",{idMal:fallback.idMal},2);if(mapped?.Media){const resolved={...fallback,...mapped.Media};writeDetailCache(key,resolved);return resolved as Media;}}catch{}}
   if(cached)return cached.media;return fallback as Media|null;
  })().finally(()=>detailPending.delete(key));detailPending.set(key,task);return task;
 }
