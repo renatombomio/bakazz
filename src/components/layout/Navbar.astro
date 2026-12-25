@@ -67,11 +67,12 @@ const otherLang = lang === "es" ? "en" : "es";
 
   .brand {
     flex: 0 0 auto;
-    color: var(--color-text-primary);
-    font-family: var(--font-heading);
-    font-size: 23px;
-    font-weight: 600;
-    letter-spacing: 0.045em;
+    color: var(--color-brand);
+    font-family: "Comico", "Anton", Impact, sans-serif;
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
     line-height: 1;
     white-space: nowrap;
     transition: opacity var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
@@ -80,7 +81,7 @@ const otherLang = lang === "es" ? "en" : "es";
 
   .brand:hover,
   .brand:focus-visible {
-    color: var(--color-paper-50);
+    color: var(--color-brand);
   }
 
 

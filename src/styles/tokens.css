@@ -60,7 +60,7 @@
   --color-text-secondary: var(--color-paper-200);
   --color-text-muted: var(--color-muted-400);
   --color-border-subtle: var(--color-border);
-  --color-brand: var(--color-accent);
+  --color-brand: #f94b24;
   --color-brand-hover: var(--color-accent-soft);
 
   /* Image treatments — kept for existing anime artwork */

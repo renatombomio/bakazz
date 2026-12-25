@@ -50,16 +50,18 @@ const { lang } = Astro.locals;
   }
 
   .footer-wordmark {
-    color: #f7f5f8;
+    color: var(--color-brand);
+    font-family: "Comico", "Anton", Impact, sans-serif;
     font-size: clamp(1.45rem, 3vw, 2rem);
-    font-weight: 850;
-    letter-spacing: -.065em;
+    font-weight: 400;
+    letter-spacing: .02em;
+    text-transform: uppercase;
     line-height: 1;
     text-decoration: none;
   }
 
   .footer-wordmark span {
-    color: #ec4899;
+    color: var(--color-brand);
   }
 
   .footer-tagline {

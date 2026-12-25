@@ -34,6 +34,7 @@ import Analytics from '@vercel/analytics/astro';
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" href="/fonts/Comico-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="generator" content={Astro.generator} />
     <ClientRouter />
     <title>{title}</title>
@@ -45,6 +46,16 @@ import Analytics from '@vercel/analytics/astro';
     <Analytics />
   </body>
 </html>
+
+<style is:global>
+  @font-face {
+    font-family: "Comico";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/Comico-Regular.woff2") format("woff2"), url("/fonts/Comico-Regular.woff") format("woff");
+  }
+</style>
 
 <style>
   .skip-link {
