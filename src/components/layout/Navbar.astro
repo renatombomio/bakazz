@@ -223,13 +223,13 @@ const otherLang = lang === "es" ? "en" : "es";
 <script>
   const setupHomeHeader = () => {
     const header = document.querySelector<HTMLElement>(".site-header.is-home");
-    const hero = document.querySelector<HTMLElement>(".hh");
-    if (!header || !hero || header.dataset.observing === "true") return;
+    const content = document.querySelector<HTMLElement>(".home-content");
+    if (!header || !content || header.dataset.observing === "true") return;
     header.dataset.observing = "true";
     const observer = new IntersectionObserver(([entry]) => {
       header.classList.toggle("is-solid", !entry.isIntersecting);
-    }, { rootMargin: "-72px 0px 0px 0px" });
-    observer.observe(hero);
+    }, { rootMargin: "-72px 0px -90% 0px" });
+    observer.observe(content);
   };
   document.addEventListener("astro:page-load", setupHomeHeader);
   setupHomeHeader();
