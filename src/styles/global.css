@@ -86,13 +86,7 @@ input::placeholder, textarea::placeholder { color: var(--color-muted-500); opaci
 .mobile-toggle { display: grid; width: 2.75rem; height: 2.75rem; place-content: center; gap: .32rem; padding: 0; border: 0; background: transparent; color: var(--color-paper-200); cursor: pointer; }
 .mobile-toggle span { display: block; width: 1.25rem; height: 1px; background: currentColor; transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out); }
 .mobile-toggle:hover { color: var(--color-paper-50); }
-.mobile-panel { position: fixed; top: 68px; right: 16px; left: 16px; z-index: var(--z-overlay); padding: 1rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background:var(--color-surface); box-shadow: var(--shadow-overlay); }
-.mobile-panel nav { display: grid; gap: 0; }
-.mobile-panel a { display: block; min-height: 44px; padding: .8rem 0; border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary); font-family: var(--font-body); font-size: .82rem; font-weight: 600; letter-spacing: .015em; text-transform: none; transition: color var(--duration-fast) var(--ease-out), padding-left var(--duration-fast) var(--ease-out); }
-.mobile-panel a:last-child { border-bottom: 0; }
-.mobile-panel a:hover, .mobile-panel a:focus-visible { padding-left: .35rem; color: var(--color-accent); }
 section[id] { scroll-margin-top: 6rem; }
-@media (min-width:521px) and (max-width:1120px) { .mobile-panel { top: 74px; } }
 
 /* Collection */
 .collection-view { width: 100%; }
@@ -424,8 +418,6 @@ html.mobile-menu-open,html.mobile-menu-open body { overflow:hidden; }
 :root[data-time-theme="day"] .site-header .desktop-nav a[aria-current="page"],
 :root[data-time-theme="day"] .site-header .desktop-nav a:hover { color: #19181b; }
 :root[data-time-theme="day"] .site-header .desktop-nav a { color: #77727d; }
-:root[data-time-theme="day"] .mobile-panel { background: #fff; border-color: rgba(25,24,27,.12); }
-:root[data-time-theme="day"] .mobile-panel a { color: #49464e; border-bottom-color: rgba(25,24,27,.10); }
 :root[data-time-theme="day"] .site-footer { background: #eeece8; color: #49464e; }
 :root[data-time-theme="day"] .anime-week-card,
 :root[data-time-theme="day"] .collection-card a,
@@ -505,7 +497,6 @@ html.mobile-menu-open,html.mobile-menu-open body { overflow:hidden; }
 :root[data-time-theme="day"] .site-header .mobile-toggle {
   color: #111;
 }
-:root[data-time-theme="day"] .mobile-panel,
 :root[data-time-theme="day"] [role="dialog"],
 :root[data-time-theme="day"] [role="menu"] {
   background: #fff;
