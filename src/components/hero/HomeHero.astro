@@ -67,16 +67,13 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     color: #fff;
     container-type: inline-size;
   }
-  @media (max-width: 520px) {
-    .hh { margin-top: -68px; }
-  }
   .hh-stage {
     position: relative;
     isolation: isolate;
     display: grid;
     place-items: center;
     box-sizing: border-box;
-    height: calc(70svh + 68px);
+    height: max(480px, 70svh);
     padding: 68px 20px 0;
     overflow: hidden;
     background: var(--hh-bg);
@@ -104,6 +101,7 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     left: 50%;
     width: 100cqh;
     height: 100cqw;
+    max-width: none; /* global.css fija video { max-width: 100% }: sin esto el vídeo se encoge a un cuadrado en móvil */
     object-fit: cover;
     filter: grayscale(1) contrast(1.08) brightness(.9);
   }
@@ -150,11 +148,9 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
   .hh-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   @media (min-width: 521px) and (max-width: 1120px) {
-    .hh { margin-top: -74px; }
-    .hh-stage { height: calc(70svh + 74px); }
+    .hh-stage { padding-top: 74px; }
   }
   @media (min-width: 900px) {
-    .hh { margin-top: 0; }
     .hh-stage { height: min(86svh, 800px); padding: 72px 20px 0; }
     .hh-sub { font-size: 20px; }
   }
