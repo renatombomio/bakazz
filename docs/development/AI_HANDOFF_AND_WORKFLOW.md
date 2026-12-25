@@ -1,8 +1,8 @@
 # BAKAZZ — handoff, development rules and incident log
 
-> Last reviewed: 2026-11-24  
+ > Last reviewed: 2026-12-25  
 > Repository: `renatombomio/bakazz`  
-> Active working branch: `feature/renanime-2.0-workspace`
+> Active working branch: `bakazz`
 
 This document is the mandatory starting point for any new ChatGPT/Codex/developer session. Read it before investigating, editing code, changing configuration or asking the project owner to repeat context. Update it whenever a significant implementation, decision, incident or operational constraint changes.
 
@@ -21,7 +21,7 @@ If a new conversation cannot access the repository, say so explicitly and reques
 ## 2. Non-negotiable operating rules
 
 ### Git and scope
-- Work only on `feature/renanime-2.0-workspace`.
+- Work only on `bakazz`. It is the single active development branch.
 - Do not create, rename, switch or delete branches unless the owner explicitly authorizes it.
 - Do not commit to `main` or deploy to Production.
 - Keep changes scoped and reviewable. Prefer one commit per screen, feature or logically independent fix.
