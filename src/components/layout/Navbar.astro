@@ -170,9 +170,14 @@ const otherLang = lang === "es" ? "en" : "es";
     flex: 0 0 auto;
   }
 
-  .site-header.is-home { background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+  .site-header.is-home {
+    position: absolute;
+    top: 0;
+    background: transparent !important;
+    border-bottom-color: transparent !important;
+    backdrop-filter: none !important;
+  }
   @media(max-width:1120px){
-    .site-header.is-home { position:absolute; top:0; background:transparent!important; border-bottom-color:transparent!important; backdrop-filter:none!important; }
     .site-header.is-home.is-solid { background:transparent!important; border-bottom-color:transparent!important; }
   }
   .site-header.is-home:not(.is-solid) { background: transparent !important; border-bottom-color: transparent; backdrop-filter: none; }
