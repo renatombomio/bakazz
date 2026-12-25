@@ -387,3 +387,43 @@ export const viaLabel = (t: string | null, locale: Locale = "es") =>
 
 export const initials = (title: string) =>
   title.replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+
+// ---------- Progreso del usuario (solo con la biblioteca existente; sin tablas nuevas) ----------
+export interface Progress {
+  seasons: { seen: number; total: number };
+  movies: { seen: number; total: number };
+  /** Primer título sin ver: primero temporadas, por orden; después películas. null = todo visto. */
+  nextUp: FItem | null;
+}
+
+export function progressOf(f: Franchise, watched: ReadonlySet<number>): Progress {
+  const count = (items: FItem[]) => ({
+    seen: items.filter((item) => watched.has(item.id)).length,
+    total: items.length,
+  });
+  const firstUnseen = (items: FItem[]) => items.find((item) => !watched.has(item.id)) ?? null;
+  return {
+    seasons: count(f.seasons),
+    movies: count(f.movies),
+    nextUp: firstUnseen(f.seasons) ?? firstUnseen(f.movies),
+  };
+}
+
+export function progressLabel(f: Franchise, progress: Progress, locale: Locale = "es"): string {
+  const es = locale === "es";
+  const seasonLabel = f.numbered ? (es ? "temporadas" : "seasons") : "series";
+  const parts: string[] = [];
+  if (progress.seasons.total) {
+    parts.push(es
+      ? `${progress.seasons.seen} de ${progress.seasons.total} ${seasonLabel}`
+      : `${progress.seasons.seen} of ${progress.seasons.total} ${seasonLabel}`);
+  }
+  if (progress.movies.total) {
+    const movieLabel = progress.movies.total === 1 ? (es ? "película" : "movie") : (es ? "películas" : "movies");
+    parts.push(es
+      ? `${progress.movies.seen} de ${progress.movies.total} ${movieLabel}`
+      : `${progress.movies.seen} of ${progress.movies.total} ${movieLabel}`);
+  }
+  return parts.length ? `${es ? "Has visto" : "You have watched"} ${parts.join(" · ")}` : "";
+}
