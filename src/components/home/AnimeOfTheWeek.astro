@@ -129,31 +129,36 @@ const availableProviders = providerConfig.flatMap((provider) => {
 });
 ---
 
-<section class="anime-week" aria-labelledby="anime-week-title">
-  <div class="anime-week-inner">
-    <div class="anime-week-heading">
-      <h2 id="anime-week-title">{isEnglish ? "Anime of the month" : "Anime del mes"}</h2>
-    </div>
+<section class="aotm" aria-labelledby="anime-week-title">
+  <div class="aotm-inner">
+    <h2 id="anime-week-title" class="aotm-title">
+      <span>Anime</span> <em>{isEnglish ? "of the month" : "del mes"}</em>
+    </h2>
 
     {anime ? (
-      <div class="anime-week-card">
-        <a class="anime-week-poster-link" href={`/anime/${anime.id}/`} aria-label={isEnglish ? `View ${title} anime details` : `Ver ficha de ${title}`}>
-          <div class="anime-week-poster">
-            {cover ? <img src={cover} alt={title} loading="lazy" /> : <div class="anime-week-poster-fallback">RENANIME</div>}
-          </div>
+      <article class="aotm-card">
+        <a class="aotm-poster" href={`/anime/${anime.id}/`} aria-label={isEnglish ? `View ${title} anime details` : `Ver ficha de ${title}`}>
+          {cover ? <img src={cover} alt={title} loading="lazy" /> : <span class="aotm-poster-fallback">BAKAZZ</span>}
         </a>
-        <div class="anime-week-content">
-          <a class="anime-week-title-link" href={`/anime/${anime.id}/`}><h3>{title}</h3></a>
-          {score !== null && <span class="anime-week-score" aria-label={isEnglish ? `AniList score ${(score / 10).toFixed(1)} out of 10` : `Puntuación AniList ${(score / 10).toFixed(1)} sobre 10`}>★ {(score / 10).toFixed(1)} / 10</span>}
-          <div class="anime-week-meta">
-            {anime.format && <span>{anime.format.replaceAll("_", " ")}</span>}
-            {anime.episodes && <span>{anime.episodes} {isEnglish ? "episodes" : "episodios"}</span>}
+
+        <div class="aotm-body">
+          <a class="aotm-title-link" href={`/anime/${anime.id}/`}><h3>{title}</h3></a>
+          <div class="aotm-facts">
+            {score !== null && (
+              <span class="aotm-score" aria-label={isEnglish ? `AniList score ${(score / 10).toFixed(1)} out of 10` : `Puntuación AniList ${(score / 10).toFixed(1)} sobre 10`}>
+                <strong>{(score / 10).toFixed(1)}</strong><small>/ 10</small>
+              </span>
+            )}
+            <span class="aotm-meta">
+              {anime.format && <span class="aotm-format">{anime.format.replaceAll("_", " ")}</span>}
+              {anime.episodes && <span>{anime.episodes} {isEnglish ? "episodes" : "episodios"}</span>}
+            </span>
           </div>
-          {anime.description && <p class="anime-week-synopsis">{anime.description.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 230)}{anime.description.length > 230 ? "…" : ""}</p>}
-          <div class="anime-week-streaming" aria-label={isEnglish ? "Streaming platform links" : `Enlaces de plataformas · región preferida ${DEFAULT_STREAMING_REGION}`}>
+          {anime.description && <p class="aotm-synopsis">{anime.description.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 230)}{anime.description.length > 230 ? "…" : ""}</p>}
+          <div class="aotm-streaming" aria-label={isEnglish ? "Streaming platform links" : `Enlaces de plataformas · región preferida ${DEFAULT_STREAMING_REGION}`}>
             {availableProviders.length > 0
               ? availableProviders.map((provider) => (
-                  <span class={`anime-week-provider provider-${provider.key}`} title={provider.label} aria-label={provider.label}>
+                  <span class={`aotm-provider provider-${provider.key}`} title={provider.label} aria-label={provider.label}>
                     {provider.key === "netflix" ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h4l6 15V2h4v20h-4L9 7v15H5z" fill="currentColor"/></svg> : null}
                     {provider.key === "hbo" ? <span class="provider-wordmark">HBO</span> : null}
                     {provider.key === "prime" ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5c5.2 3.4 12.1 3.3 17.5-.6M17.3 13.7l3.6 2.2-2.4 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> : null}
@@ -163,14 +168,18 @@ const availableProviders = providerConfig.flatMap((provider) => {
               : null}
           </div>
         </div>
+
         {anime.trailer?.site?.toLowerCase() === "youtube" && anime.trailer.id && (
-          <div class="anime-week-trailer">
-            <iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(anime.trailer.id)}`} title={isEnglish ? `${title} trailer` : `Tráiler de ${title}`} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <div class="aotm-trailer-wrap">
+            <p class="aotm-trailer-label"><span>{isEnglish ? "Trailer" : "Tráiler"}</span><small>{title}</small></p>
+            <div class="aotm-trailer">
+              <iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(anime.trailer.id)}`} title={isEnglish ? `${title} trailer` : `Tráiler de ${title}`} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
           </div>
         )}
-      </div>
+      </article>
     ) : (
-      <div class="anime-week-unavailable">
+      <div class="aotm-unavailable">
         {isEnglish ? "The monthly selection is being prepared." : "Estamos preparando la selección de este mes."}
       </div>
     )}
@@ -178,40 +187,55 @@ const availableProviders = providerConfig.flatMap((provider) => {
 </section>
 
 <style>
-  .anime-week{padding:26px 0 22px;background:transparent;color:#f5f2ec;border-top:1px solid rgba(255,255,255,.08)}
-  .anime-week-inner{width:min(calc(100% - 32px),900px);margin:0 auto}
-  .anime-week-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .anime-week-heading:after{content:"MONTHLY PICK";font:600 9px/1 ui-monospace,monospace;letter-spacing:.1em;color:#999;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 7px}
-  .anime-week-heading h2{margin:0;font:800 clamp(30px,4vw,42px)/1.05 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.035em}
-  .anime-week-card{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start;gap:18px;width:100%;max-width:900px;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#111214;color:inherit;text-decoration:none;transition:border-color .2s,background .2s}
-  .anime-week-poster{width:150px;aspect-ratio:3/4;overflow:hidden;border-radius:7px;background:#19191b}
-  .anime-week-poster img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .3s ease}
-  .anime-week-card:hover{border-color:rgba(249,168,212,.4);background:#171719}
-  .anime-week-card:hover .anime-week-poster img{transform:scale(1.025)}
-  .anime-week-poster-fallback{display:grid;place-items:center;height:100%;color:#ec4899;font-weight:800}
-  .anime-week-content{min-width:0;padding:0}
-  .anime-week-content h3{margin:0 0 8px;font:750 clamp(22px,3vw,30px)/1.12 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.025em;max-width:28ch}
-  .anime-week-title-link{color:inherit;text-decoration:none}.anime-week-score{display:inline-flex;align-items:center;gap:.25rem;padding:4px 7px;border:1px solid rgba(236,72,153,.48);border-radius:999px;color:#f9a8d4;font-size:10px;font-weight:650}
-  .anime-week-synopsis{margin:10px 0 0;color:#b7b7bd;font-size:13px;line-height:1.55;max-width:66ch}.anime-week-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px;color:#a5a5a5;font-size:10px;text-transform:capitalize}
-  .anime-week-meta span+span:before{content:"·";margin-right:7px;color:#666}
-  .anime-week-streaming{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:7px;min-height:22px}
-  .anime-week-provider{display:grid;place-items:center;width:22px;height:22px;color:#f5f2ec;opacity:.9}
-  .anime-week-provider svg{display:block;width:18px;height:18px}
-  .provider-netflix{color:#e50914}.provider-hbo{color:#a78bfa}.provider-wordmark{font-size:12px;font-weight:900;letter-spacing:-.08em}.provider-prime{color:#00a8e1}.provider-crunchyroll{color:#f47521}
-  .anime-week-trailer{grid-column:1/-1;position:relative;overflow:hidden;aspect-ratio:16/9;max-height:460px;border-radius:9px;background:#080808}.anime-week-trailer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.anime-week-unavailable{padding:10px 0;color:#999;font-size:13px}
-  @media(max-width:650px){
-    .anime-week{padding:20px 0 16px}
-    .anime-week-inner{width:calc(100% - 26px)}
-    .anime-week-heading{margin-bottom:10px}
-    .anime-week-heading h2{font-size:28px}
-    .anime-week-card{grid-template-columns:104px minmax(0,1fr);gap:12px;padding:10px;border-radius:9px}
-    .anime-week-poster{width:104px;border-radius:6px}
-    .anime-week-content h3{font-size:18px;line-height:1.2;margin-bottom:6px}
-    .anime-week-score{font-size:9px;padding:3px 6px}
-    .anime-week-synopsis{font-size:11px;line-height:1.45;margin-top:8px}.anime-week-meta{font-size:9px;gap:5px;margin-top:5px}
-    .anime-week-meta span+span:before{margin-right:5px}
-    .anime-week-streaming{gap:5px;margin-top:5px;min-height:19px}
-    .anime-week-provider{width:19px;height:19px}
-    .anime-week-provider svg{width:16px;height:16px}
-    .anime-week-heading:after{font-size:8px;padding:4px 6px}
-  }</style>
+  .aotm{--aotm-brand:var(--color-brand,#f94b24);padding:36px 0 8px;color:#f5f2ec}
+  .aotm-inner{width:100%;max-width:1200px;margin:0 auto}
+  .aotm-title{margin:0;padding:0 16px 16px;font:400 clamp(38px,11vw,64px)/.95 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em;color:#fff}
+  .aotm-title em{font-style:normal;color:var(--aotm-brand)}
+
+  .aotm-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 14px;padding:0 16px;align-items:start}
+  .aotm-poster{display:block;aspect-ratio:3/4;overflow:hidden;background:#15151a}
+  .aotm-poster img{display:block;width:100%;height:100%;max-width:none;object-fit:cover}
+  .aotm-poster-fallback{display:grid;place-items:center;height:100%;font:400 22px/1 "Anton",Impact,sans-serif;color:var(--aotm-brand)}
+  .aotm-body{display:contents}
+  .aotm-poster{grid-row:1/span 2}
+  .aotm-title-link{align-self:start}
+  .aotm-facts{align-self:start}
+  .aotm-title-link{color:inherit;text-decoration:none}
+  .aotm-body h3{margin:0;font:400 clamp(20px,5.6vw,26px)/1.05 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;color:#fff;overflow-wrap:anywhere}
+  .aotm-facts{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+  .aotm-score{display:inline-flex;align-items:baseline;gap:4px}
+  .aotm-score strong{font:400 34px/1 "Anton",Impact,sans-serif;color:var(--aotm-brand)}
+  .aotm-score small{font:600 11px/1 Inter,system-ui,sans-serif;color:#a5a5ad}
+  .aotm-meta{display:flex;flex-wrap:wrap;gap:0 6px;color:#a5a5ad;font:600 12px/1.3 Inter,system-ui,sans-serif}
+  .aotm-meta span+span::before{content:"·";margin-right:6px;color:#666}
+  .aotm-format{color:var(--aotm-brand);text-transform:capitalize}
+  .aotm-synopsis{grid-column:1/-1;margin:12px 0 0;color:#c9c9cf;font:400 13px/1.5 Inter,system-ui,sans-serif}
+  .aotm-streaming{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .aotm-streaming:empty{display:none}
+  .aotm-provider{display:grid;place-items:center;height:20px;min-width:20px;color:#fff;opacity:.9}
+  .aotm-provider svg{display:block;width:18px;height:18px}
+  .provider-wordmark{font:900 12px/1 Inter,sans-serif;letter-spacing:-.08em}
+  .aotm-poster:focus-visible,.aotm-title-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+  .aotm-trailer-wrap{grid-column:1/-1;margin:16px -16px 0}
+  .aotm-trailer-label{display:flex;align-items:baseline;gap:10px;margin:0;padding:2px 16px 10px}
+  .aotm-trailer-label span{flex:none;font:400 20px/1 "Anton",Impact,sans-serif;text-transform:uppercase;color:var(--aotm-brand)}
+  .aotm-trailer-label small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px/1 Inter,system-ui,sans-serif;color:#a5a5ad}
+  .aotm-trailer{position:relative;aspect-ratio:16/9;background:#080808;overflow:hidden}
+  .aotm-trailer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .aotm-unavailable{padding:10px 16px;color:#999;font-size:14px}
+
+  @media(min-width:900px){
+    .aotm{padding:56px 24px 8px}
+    .aotm-title{padding:0 0 22px;font-size:64px}
+    .aotm-card{grid-template-columns:200px minmax(0,1fr) minmax(0,1.15fr);gap:0 32px;padding:0;align-items:stretch}
+    .aotm-body{display:block;min-width:0;align-self:center}
+    .aotm-poster{grid-row:auto;align-self:start}
+    .aotm-body h3{font-size:34px}
+    .aotm-score strong{font-size:48px}
+    .aotm-meta{font-size:14px}
+    .aotm-synopsis{grid-column:auto;font-size:15px}
+    .aotm-trailer-wrap{grid-column:auto;margin:0;align-self:start}
+    .aotm-trailer-label{padding:0 0 10px}
+  }
+</style>
