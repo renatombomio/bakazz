@@ -12,8 +12,8 @@ const links = [
   { key: "nav.renCollection", href: "/ren-collection/" },
 
   { key: "nav.search", href: "/buscar/" },
-  { key: "nav.profile", href: "/profile/" },
-  { key: "nav.community", href: "/community/" }
+  { key: "nav.community", href: "/community/" },
+  { key: "nav.profile", href: "/profile/" }
 ] as const;
 
 const currentPath = basePath.replace(/\/$/, "") || "/";
@@ -40,7 +40,7 @@ const otherLang = lang === "es" ? "en" : "es";
     {isAuthenticated && <NotificationBell lang={lang} client:load />}
 
     <div class="mobile-menu">
-      <MobileMenu lang={lang} showLogout={isAuthenticated} client:load />
+      <MobileMenu lang={lang} langHref={localizedPath(otherLang, basePath) + Astro.url.search} langLabel={lang === "es" ? t("language.switchToEnglish") : t("language.switchToSpanish")} showLogout={isAuthenticated} client:load />
     </div>
   </div>
 </header>
@@ -195,7 +195,8 @@ const otherLang = lang === "es" ? "en" : "es";
   .site-header.is-home .desktop-nav a:focus-visible { color: #fff; }
   .site-header.is-home.is-solid { background: #0a0a0c; border-bottom-color: var(--color-border); backdrop-filter: blur(16px); }
   .site-header.is-home .language-toggle { color: #fff; }
-  :global(html.mobile-menu-open) .site-header.is-home { background: #0a0a0c !important; border-bottom-color: var(--color-border); backdrop-filter: blur(16px); }
+  @media (max-width: 1120px) { :global(html.mobile-menu-open) .language-toggle { visibility: hidden; } }
+  :global(html.mobile-menu-open) .site-header { backdrop-filter: none; }
 
   @media (max-width: 1120px) {
     .site-header {
