@@ -154,7 +154,7 @@ if (newsResult.status === "rejected") console.error("[home] Anime news unavailab
 <style>
   #main-content {
     margin: 0;
-    padding-top: 88px;
+    padding-top: 0;
   }
 
   :global(.hero) {
@@ -167,17 +167,7 @@ if (newsResult.status === "rejected") console.error("[home] Anime news unavailab
     display: none;
   }
 
-  @media (max-width: 1120px) {
-    #main-content {
-      padding-top: 74px;
-    }
-  }
 
-  @media (max-width: 520px) {
-    #main-content {
-      padding-top: 68px;
-    }
-  }
 
   .otaku-counter{display:grid;grid-template-columns:max-content;justify-items:center;gap:.35rem;width:max-content;max-width:100%;padding:3.5rem 1rem 2.5rem;margin:0 auto;text-align:center;color:#f5f2ec}
   .otaku-counter strong{font-size:clamp(5.5rem,15vw,10rem);font-weight:900;line-height:.88;letter-spacing:-.075em;font-variant-numeric:tabular-nums}

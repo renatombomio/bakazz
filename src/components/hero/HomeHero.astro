@@ -11,24 +11,14 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
 ---
 <section class="hh" aria-labelledby="hh-title">
   <div class="hh-stage">
-    {video && (
-      <video
-        class="hh-img"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="metadata"
-        aria-hidden="true"
-        tabindex="-1"
-        controlslist="nodownload noplaybackrate"
-        disablepictureinpicture
-        style={`transform: rotate(${rotate}deg)`}
-      >
-        {video.webm && <source src={video.webm} type="video/webm" />}
-        <source src={video.mp4} type="video/mp4" />
-      </video>
-    )}
+    <div class="hh-bg" aria-hidden="true">
+      {video && (
+        <video class="hh-img" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" controlslist="nodownload noplaybackrate" disablepictureinpicture style={`transform: translate(-50%, -50%) rotate(${rotate}deg)`}>
+          {video.webm && <source src={video.webm} type="video/webm" />}
+          <source src={video.mp4} type="video/mp4" />
+        </video>
+      )}
+    </div>
     <h1 class="hh-word" id="hh-title">BAKAZZ</h1>
   </div>
   <div class="hh-copy">
@@ -48,30 +38,21 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
       video.defaultMuted = true;
       video.volume = 0;
       video.removeAttribute("controls");
-
       if (reduceMotion) {
         video.autoplay = false;
         video.removeAttribute("autoplay");
         video.pause();
         if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = 0;
-        video.addEventListener("loadedmetadata", () => {
-          video.pause();
-          video.currentTime = 0;
-        }, { once: true });
+        video.addEventListener("loadedmetadata", () => { video.pause(); video.currentTime = 0; }, { once: true });
       } else {
         video.autoplay = true;
         void video.play().catch(() => {});
       }
-
       video.addEventListener("volumechange", () => {
-        if (!video.muted || video.volume !== 0) {
-          video.muted = true;
-          video.volume = 0;
-        }
+        if (!video.muted || video.volume !== 0) { video.muted = true; video.volume = 0; }
       });
     });
   };
-
   document.addEventListener("astro:page-load", configureHeroMotion);
   configureHeroMotion();
 </script>
@@ -79,7 +60,6 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
 <style>
   .hh {
     --hh-bg: #0a0a0c;
-    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
@@ -88,45 +68,60 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     color: #fff;
     container-type: inline-size;
   }
-
+  .hh-stage, .hh-copy { grid-area: 1 / 1; }
   .hh-stage {
     position: relative;
     isolation: isolate;
     display: grid;
     place-items: center;
     box-sizing: border-box;
-    height: clamp(260px, 40svh, 360px);
-    padding: 0 20px;
+    height: clamp(300px, 46svh, 400px);
+    padding: 68px 20px 0;
     overflow: hidden;
     background: var(--hh-bg);
   }
-
-  .hh-img {
+  .hh-bg {
     position: absolute;
     inset: 0;
     z-index: -2;
-    width: 100%;
-    height: 100%;
+    overflow: hidden;
+    container-type: size;
+  }
+  .hh-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100cqh;
+    height: 100cqw;
     object-fit: cover;
     filter: grayscale(1) contrast(1.08) brightness(.9);
   }
-
   .hh-stage::before {
     position: absolute;
     inset: 0;
     z-index: -1;
     content: "";
-    background: rgba(10, 10, 12, .42);
+    background: rgba(10,10,12,.42);
     pointer-events: none;
   }
-
+  .hh-stage::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: -1;
+    height: 140px;
+    content: "";
+    background: linear-gradient(to bottom, rgba(10,10,12,.6), rgba(10,10,12,0));
+    pointer-events: none;
+  }
   .hh-word {
     position: relative;
     z-index: 1;
     margin: 0;
     color: var(--color-brand);
-    font-family: "Comico", "Anton", Impact, sans-serif;
-    font-size: clamp(44px, calc((100cqw - 40px) / 3.85), 280px);
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-size: clamp(64px, 30cqw, 240px);
     font-weight: 400;
     line-height: .9;
     letter-spacing: .01em;
@@ -134,33 +129,20 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     text-transform: uppercase;
     white-space: nowrap;
   }
-
   .hh-copy {
     position: relative;
     z-index: 1;
+    align-self: start;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 16px;
+    margin-top: clamp(300px, 46svh, 400px);
     padding: 22px 20px 26px;
-    background: var(--hh-bg);
     text-align: center;
   }
-
-  .hh-sub {
-    margin: 0;
-    color: #e8e8ec;
-    font-size: 17px;
-    line-height: 1.4;
-  }
-
-  .hh-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-  }
-
+  .hh-sub { margin: 0; color: #e8e8ec; font-size: 17px; line-height: 1.4; }
+  .hh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   .hh-btn {
     display: inline-flex;
     min-height: 48px;
@@ -175,57 +157,16 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     text-decoration: none;
     cursor: pointer;
   }
-
-  .hh-btn-solid {
-    border: 1px solid #fff;
-    background: #fff;
-    color: #0a0a0c;
-  }
-
-  .hh-btn-ghost {
-    border: 1px solid rgba(255,255,255,.55);
-    background: transparent;
-    color: #fff;
-  }
-
-  .hh-btn:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 3px;
-  }
+  .hh-btn-solid { border: 0; background: #fff; color: #0a0a0c; }
+  .hh-btn-ghost { border: 1px solid rgba(255,255,255,.55); background: transparent; color: #fff; }
+  .hh-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   @media (min-width: 900px) {
-    .hh {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: 1fr;
-    }
-
-    .hh-stage,
-    .hh-copy {
-      grid-area: 1 / 1;
-    }
-
-    .hh-stage {
-      height: min(78svh, 760px);
-      padding: 0 20px 180px;
-    }
-
-    .hh-copy {
-      align-self: end;
-      padding: 0 20px 56px;
-      background: transparent;
-    }
-
-    .hh-sub {
-      color: #f2f2f5;
-      font-size: 20px;
-    }
-
-    .hh-btn-ghost {
-      background: rgba(10,10,12,.35);
-    }
+    .hh-stage { height: min(86svh, 800px); padding: 72px 20px 180px; }
+    .hh-copy { align-self: end; margin-top: 0; padding: 0 20px 56px; }
+    .hh-sub { color: #f2f2f5; font-size: 20px; }
+    .hh-btn-ghost { background: rgba(10,10,12,.35); }
   }
-
   @media (max-width: 359px) {
     .hh-copy { padding-inline: 12px; }
     .hh-btn { padding-inline: 18px; font-size: 14px; }
