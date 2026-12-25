@@ -50,9 +50,6 @@ import assert from "node:assert/strict";
 import { buildFranchise, metaOf, placementOf, summaryOf, durationLabel, viaLabel } from "../franchise-normalizer";
 
 
-import { test } from "vitest";
-import assert from "node:assert/strict";
-import { buildFranchise, metaOf, placementOf, summaryOf, durationLabel, viaLabel } from "../franchise-normalizer";
 
 
 test("JJK completo: 3 temporadas numeradas; JJK 0 separada; recopilatorio no es temporada", () => {
