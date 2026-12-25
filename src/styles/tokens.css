@@ -23,16 +23,16 @@
   --color-muted-600: #50505c;
 
   /* Renanime signature accent */
-  --color-accent: #ec4899;
-  --color-accent-soft: #f472b6;
-  --color-accent-strong: #db2777;
-  --color-accent-subtle: rgba(236, 72, 153, 0.12);
-  --color-accent-glow: rgba(236, 72, 153, 0.28);
+  --color-accent: #f94b24;
+  --color-accent-soft: #ff7a55;
+  --color-accent-strong: #d93a14;
+  --color-accent-subtle: rgba(249, 75, 36, 0.12);
+  --color-accent-glow: transparent;
 
   --color-border: rgba(244, 244, 248, 0.10);
   --color-border-strong: rgba(244, 244, 248, 0.20);
-  --color-border-accent: rgba(236, 72, 153, 0.48);
-  --color-focus: #f472b6;
+  --color-border-accent: rgba(249, 75, 36, 0.48);
+  --color-focus: #ffffff;
   --color-overlay: rgba(9, 9, 11, 0.78);
   --color-backdrop: rgba(0, 0, 0, 0.42);
   --color-border-card: rgba(244, 244, 248, 0.13);
@@ -152,7 +152,7 @@
   --shadow-card-hover: 0 18px 42px rgba(0, 0, 0, 0.30);
   --shadow-detail: 0 20px 55px rgba(0, 0, 0, 0.34);
   --shadow-detail-soft: 0 12px 34px rgba(0, 0, 0, 0.16);
-  --shadow-accent: 0 8px 28px rgba(236, 72, 153, 0.18);
+  --shadow-accent: none;
 
   /* Opacity */
   --opacity-disabled: 0.42;
