@@ -241,7 +241,7 @@ const otherLang = lang === "es" ? "en" : "es";
 <script>
   const setupHomeHeader = () => {
     const header = document.querySelector<HTMLElement>(".site-header.is-home");
-    const hero = document.querySelector<HTMLElement>(".hh-video");
+    const hero = document.querySelector<HTMLElement>(".hh-stage");
     if (!header || !hero || header.dataset.observing === "true") return;
     header.dataset.observing = "true";
     let ticking = false;
