@@ -521,3 +521,17 @@ html.mobile-menu-open,html.mobile-menu-open body { overflow:hidden; }
   background: var(--color-accent);
   color: #fff;
 }
+
+
+/* Saga dentro del mismo contenedor y sistema de separadores de Información. */
+.anime-detail-info > .anime-detail-info-franchise {
+  grid-column: 1 / -1;
+  display: block;
+  min-width: 0;
+  padding: 1.5rem;
+  background: var(--color-ink-950);
+}
+.anime-detail-info-franchise .fr { width: 100%; min-width: 0; }
+@media (max-width: 390px) {
+  .anime-detail-info > .anime-detail-info-franchise { padding: 1.25rem 1rem; }
+}

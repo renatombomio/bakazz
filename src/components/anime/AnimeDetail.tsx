@@ -492,6 +492,7 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{en
   <section className="anime-detail-info">
    <div><span className="anime-detail-label">{t("detail.information")}</span><strong>{media?.studios?.nodes?.map(s=>s.name).join(" · ")||t("detail.studioUnavailable")}</strong></div>
    <div><span className="anime-detail-label">{t("detail.myStatus")}</span><strong>{personal.status==="WATCHED"?t("detail.watched"):personal.status==="PENDING"?t("detail.wantToWatch"):t("detail.archive")}</strong></div>
+   {franchise&&<div className="anime-detail-info-franchise"><FranchiseIsland franchise={franchise} locale={lang}/></div>}
   </section>
   {franchiseEntries.filter((candidate)=>candidate.animeId!==entry.animeId).length>0&&<section className="anime-detail-franchise">
    <div className="anime-detail-related-header"><span className="anime-detail-label">{t("detail.myCollection")}</span><h2>{t("detail.movies")}</h2></div>
@@ -507,5 +508,5 @@ export default function AnimeDetail({entry,lang="es",loggedIn=false,me=null}:{en
     })}
    </div>
   </section>}
-  {franchise&&<FranchiseIsland franchise={franchise} locale={lang} />} </div>;
+ </div>;
 }
