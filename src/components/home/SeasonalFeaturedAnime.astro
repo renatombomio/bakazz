@@ -19,13 +19,17 @@ export interface Props {
 const { anime, labels } = Astro.props;
 const featured = anime;
 const shouldLoop = featured.length >= 6;
+// Visual only: split the title in two lines (first word / rest).
+const [titleFirst, ...titleRest] = labels.title.split(" ");
 ---
 
 {featured.length > 0 && (
   <section class="seasonal-featured" aria-labelledby="seasonal-featured-title">
     <header class="sf-header">
-      <p class="sf-eyebrow"><span class="sf-dot" aria-hidden="true"></span>{labels.eyebrow}</p>
-      <h2 id="seasonal-featured-title">{labels.title}</h2>
+      <h2 id="seasonal-featured-title">
+        <span>{titleFirst}</span>
+        {titleRest.length > 0 && <em>{titleRest.join(" ")}</em>}
+      </h2>
     </header>
 
     <div class={`sf-marquee${shouldLoop ? "" : " sf-marquee--static"}`} role="region" aria-label={labels.ariaLabel}>
@@ -61,102 +65,86 @@ const shouldLoop = featured.length >= 6;
 
 <style>
   .seasonal-featured {
-    width: min(calc(100% - (var(--gutter) * 2)), 1120px);
-    margin: 0 auto;
-    padding: 3.5rem 0;
+    --sf-brand: var(--color-brand, #f94b24);
+    --sf-gap: clamp(14px, 2vw, 24px);
+    width: 100%;
+    margin: 0;
+    padding: 72px 0 24px;
     overflow: hidden;
     color: #f5f2ec;
   }
-  .sf-header { margin-bottom: 1.5rem; }
-  .sf-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 12px;
-    padding: 6px 12px;
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: 999px;
-    background: rgba(255,255,255,.06);
-    color: #cfcbd3;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .02em;
-  }
-  .sf-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #cfcbd3;
-    box-shadow: none;
-  }
+  .sf-header { max-width: 1200px; margin: 0 auto; padding: 0 20px 26px; }
   .sf-header h2 {
     margin: 0;
     color: #fff;
-    font-size: clamp(28px, 4.4vw, 40px);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -.02em;
+    font: 400 clamp(40px, 14vw, 120px)/.92 "Anton", Impact, "Arial Narrow", sans-serif;
+    letter-spacing: .005em;
+    text-transform: uppercase;
   }
-  .sf-marquee { width: 100%; overflow: hidden; }
-  .sf-track {
-    display: flex;
-    width: max-content;
-    animation: none;
-  }
-  .sf-track--loop {
-    animation: sf-scroll 360s linear infinite;
-    will-change: transform;
-  }
-  .sf-marquee--static {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+  .sf-header h2 span, .sf-header h2 em { display: block; }
+  .sf-header h2 em { font-style: normal; color: var(--sf-brand); }
+
+  .sf-marquee { width: 100%; overflow: hidden; padding-bottom: 8px; }
+  .sf-track { display: flex; width: max-content; animation: none; }
+  .sf-track--loop { animation: sf-scroll 360s linear infinite; will-change: transform; }
+  .sf-marquee--static { overflow-x: auto; scrollbar-width: none; }
   .sf-marquee--static::-webkit-scrollbar { display: none; }
   .sf-group {
     display: flex;
     flex: 0 0 auto;
-    gap: clamp(12px, 2vw, 22px);
-    padding-right: clamp(12px, 2vw, 22px);
+    align-items: flex-start;
+    gap: var(--sf-gap);
+    padding: 0 var(--sf-gap) 0 20px;
+    counter-reset: sf;
   }
   .sf-card {
     position: relative;
-    flex: 0 0 clamp(142px, 18vw, 210px);
-    width: clamp(142px, 18vw, 210px);
+    flex: 0 0 clamp(150px, 18vw, 220px);
+    width: clamp(150px, 18vw, 220px);
     margin: 0;
+    counter-increment: sf;
   }
+  .sf-card:nth-child(even) { margin-top: 34px; }
   .sf-poster {
     position: relative;
     aspect-ratio: 2 / 3;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 15px;
     background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--anime-tint) 35%, #15151a), #09090c 75%);
-    box-shadow: 0 12px 34px rgba(0,0,0,.24);
   }
   .sf-poster img {
     display: block;
     width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: cover;
+    clip-path: inset(0);
     transition: transform .5s ease;
   }
   .sf-card:hover .sf-poster img { transform: scale(1.035); }
   .sf-poster-shade {
     position: absolute;
-    inset: 35% 0 0;
-    background: linear-gradient(0deg, rgba(0,0,0,.28), transparent);
+    inset: 40% 0 0;
+    background: linear-gradient(0deg, rgba(0,0,0,.45), transparent);
+    pointer-events: none;
+  }
+  .sf-poster::after {
+    content: counter(sf, decimal-leading-zero);
+    position: absolute;
+    left: -8px;
+    bottom: -26px;
+    z-index: 2;
+    font: 400 84px/.8 "Anton", Impact, sans-serif;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--sf-brand);
     pointer-events: none;
   }
   .sf-card figcaption {
     display: -webkit-box;
     min-height: 2.6em;
-    margin-top: 10px;
+    margin-top: 34px;
     overflow: hidden;
-    color: #f5f2ec;
-    font-size: 13px;
-    font-weight: 650;
-    line-height: 1.3;
-    text-align: center;
+    color: #fff;
+    font: 700 13px/1.3 Inter, system-ui, sans-serif;
+    text-align: left;
     text-overflow: ellipsis;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -165,13 +153,21 @@ const shouldLoop = featured.length >= 6;
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
+  @media (min-width: 900px) {
+    .seasonal-featured { padding-top: 96px; }
+    .sf-header { padding: 0 24px 34px; }
+    .sf-header h2 { font-size: clamp(88px, 9vw, 140px); }
+    .sf-header h2 span, .sf-header h2 em { display: inline; }
+    .sf-header h2 span::after { content: " "; }
+    .sf-group { padding-left: 24px; }
+    .sf-poster::after { font-size: 110px; bottom: -34px; }
+    .sf-card figcaption { margin-top: 42px; font-size: 14px; }
+  }
   @media (max-width: 640px) {
-    .seasonal-featured { width: calc(100% - 2rem); padding: 2.5rem 0; }
-    .sf-header h2 { font-size: 28px; }
-    .sf-card { flex-basis: 142px; width: 142px; }
     .sf-track--loop { animation-duration: 315s; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sf-track { animation: none; }
+    .sf-marquee { overflow-x: auto; }
   }
 </style>
