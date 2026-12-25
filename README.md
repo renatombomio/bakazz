@@ -4,9 +4,9 @@ BAKAZZ es una plataforma y comunidad de anime independiente. Su objetivo es reun
 
 - Sitio oficial: https://www.bakazz.com
 - Repositorio: https://github.com/renatombomio/bakazz
-- Rama de trabajo autorizada: `feature/renanime-2.0-workspace`
+- Rama de trabajo autorizada: `bakazz`
 
- > **Estado operativo (30-11-2026):** `feature/renanime-2.0-workspace` es la única rama autorizada para el desarrollo diario. `development` se conserva como entorno de desarrollo y `main` como rama principal. Las demás ramas antiguas se consideran prescindibles. No modificar ni desplegar producción sin aprobación explícita.
+ > **Estado operativo (25-12-2026):** `bakazz` es la única rama autorizada para el desarrollo diario. No usar `development` ni ramas `feature/*` o `fix/*` como destino de trabajo. `main` permanece fuera de alcance. No modificar ni desplegar producción sin aprobación explícita.
 
 
 ## Progreso y prioridades actuales
@@ -34,14 +34,14 @@ Estos avances no significan que todos los cambios estén ya integrados en esta r
 
 ### Flujo de ramas
 
-- `feature/renanime-2.0-workspace`: rama de trabajo autorizada y referencia para el desarrollo.
-- `development`: se conserva para desarrollo.
-- `main`: rama principal; no realizar cambios ni despliegues de producción sin autorización explícita.
+- `bakazz`: única rama activa de desarrollo y referencia para todo el trabajo nuevo.
+- `main`: rama principal protegida por las reglas del proyecto; no realizar cambios ni despliegues de producción sin autorización explícita.
+- Las demás ramas son referencias históricas o ramas de PR; no continuar trabajo en ellas.
 - No crear ramas de trabajo adicionales salvo necesidad técnica justificada y autorización. Las ramas antiguas no forman parte del flujo activo.
 
 ### Pull requests en curso
 
-Los PR #15 (carga centralizada y caché de fichas AniList), #16 (biblioteca y sesiones de visitantes) y #17 (hoja de acceso contextual desde una ficha) son trabajo pendiente de revisión e integración. No deben considerarse incorporados a `feature/renanime-2.0-workspace` hasta que se comprueben sus diferencias, dependencias y Preview y se integren expresamente.
+Los PR #23 (recomendaciones de anime similares) y #24 (normalizador de franquicias y pruebas) están incorporados en el historial consolidado de `bakazz` (HEAD `159ced4c7ebe2ae754b1269d06822dff2868a194`); no volver a integrarlos ni continuar su desarrollo en sus ramas antiguas. Los PR #15, #16 y #17 siguen siendo trabajo separado pendiente de revisión; no se consideran incorporados. Cualquier integración futura debe hacerse directamente en `bakazz`, tras revisar dependencias y Preview.
 
 ## Antes de trabajar en el proyecto
 
