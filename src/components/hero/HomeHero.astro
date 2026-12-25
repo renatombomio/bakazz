@@ -10,7 +10,7 @@ interface Props {
 const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props;
 ---
 <section class="hh" aria-labelledby="hh-title">
-  <div class="hh-video">
+  <div class="hh-stage">
     <div class="hh-bg" aria-hidden="true">
       {video && (
         <video class="hh-img" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" controlslist="nodownload noplaybackrate" disablepictureinpicture style={`transform: translate(-50%, -50%) rotate(${rotate}deg)`}>
@@ -19,13 +19,13 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
         </video>
       )}
     </div>
-    <div class="hh-title">
-      <h1 class="hh-word" id="hh-title">BAKAZZ</h1>
-      <p class="hh-sub">{subtitle}</p>
-      <div class="hh-actions">
-        <a class="hh-btn hh-btn-solid" href={primary.href}>{primary.label}</a>
-        {secondary && <a class="hh-btn hh-btn-ghost" href={secondary.href}>{secondary.label}</a>}
-      </div>
+    <h1 class="hh-word" id="hh-title">BAKAZZ</h1>
+  </div>
+  <div class="hh-copy">
+    <p class="hh-sub">{subtitle}</p>
+    <div class="hh-actions">
+      <a class="hh-btn hh-btn-solid" href={primary.href}>{primary.label}</a>
+      {secondary && <a class="hh-btn hh-btn-ghost" href={secondary.href}>{secondary.label}</a>}
     </div>
   </div>
 </section>
@@ -58,22 +58,117 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
 </script>
 
 <style>
-.hh{container-type:inline-size;position:relative;background:var(--color-background)}
-.hh-video{width:100%;box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;height:72svh;min-height:480px;display:grid;place-items:center}
-.hh-bg{position:absolute;inset:0;z-index:-3;overflow:hidden;container-type:size}
-.hh-img{position:absolute;top:50%;left:50%;width:100cqh;height:100cqw;object-fit:cover;filter:none}
-.hh-video::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:transparent}
-.hh-video::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,var(--color-background),rgba(10,10,12,0) 28px)}
-.hh-title{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;width:100%;padding:64px 20px 30px;text-align:center}
-.hh-word{margin:0;color:var(--color-brand);font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:clamp(56px,26cqw,220px);line-height:.9;text-transform:uppercase;white-space:nowrap}
-.hh-sub{margin:0;font-size:15px;font-weight:600;color:#111;text-shadow:0 0 12px rgba(255,255,255,.7)}
-.hh-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
-.hh-btn{display:inline-flex;min-height:48px;align-items:center;justify-content:center;box-sizing:border-box;padding:0 24px;border-radius:999px;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
-.hh-btn-solid{border:0;background:#0a0a0c;color:#fff}
-.hh-btn-ghost{border:1px solid #111;background:rgba(255,255,255,.55);color:#111}
-.hh-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(min-width:900px){.hh-video{height:auto;aspect-ratio:16/9;min-height:0;max-height:70svh}.hh-word{font-size:clamp(120px,20cqw,300px)}.hh-sub{font-size:20px}.hh-title{padding:48px 20px 30px}}
-@media(max-width:1120px){.hh{margin-top:0}.hh-video{height:72svh;min-height:480px}}
-@media(max-width:359px){.hh-title{padding-inline:12px}.hh-btn{padding-inline:18px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){.hh-img{animation:none!important}}
+  .hh {
+    --hh-bg: #0a0a0c;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    overflow: hidden;
+    background: var(--hh-bg);
+    color: #fff;
+    container-type: inline-size;
+  }
+  .hh-stage, .hh-copy { grid-area: 1 / 1; }
+  .hh-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    height: clamp(300px, 46svh, 400px);
+    padding: 68px 20px 0;
+    overflow: hidden;
+    background: var(--hh-bg);
+  }
+  .hh-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    container-type: size;
+  }
+  .hh-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100cqh;
+    height: 100cqw;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.08) brightness(.9);
+  }
+  .hh-stage::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    background: rgba(10,10,12,.42);
+    pointer-events: none;
+  }
+  .hh-stage::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: -1;
+    height: 140px;
+    content: "";
+    background: linear-gradient(to bottom, rgba(10,10,12,.6), rgba(10,10,12,0));
+    pointer-events: none;
+  }
+  .hh-word {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--color-brand);
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-size: clamp(64px, 30cqw, 240px);
+    font-weight: 400;
+    line-height: .9;
+    letter-spacing: .01em;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .hh-copy {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-top: clamp(300px, 46svh, 400px);
+    padding: 22px 20px 26px;
+    text-align: center;
+  }
+  .hh-sub { margin: 0; color: #e8e8ec; font-size: 17px; line-height: 1.4; }
+  .hh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .hh-btn {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 0 24px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .hh-btn-solid { border: 0; background: #fff; color: #0a0a0c; }
+  .hh-btn-ghost { border: 1px solid rgba(255,255,255,.55); background: transparent; color: #fff; }
+  .hh-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  @media (min-width: 900px) {
+    .hh-stage { height: min(86svh, 800px); padding: 72px 20px 180px; }
+    .hh-copy { align-self: end; margin-top: 0; padding: 0 20px 56px; }
+    .hh-sub { color: #f2f2f5; font-size: 20px; }
+    .hh-btn-ghost { background: rgba(10,10,12,.35); }
+  }
+  @media (max-width: 359px) {
+    .hh-copy { padding-inline: 12px; }
+    .hh-btn { padding-inline: 18px; font-size: 14px; }
+  }
 </style>
