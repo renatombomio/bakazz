@@ -171,6 +171,10 @@ const otherLang = lang === "es" ? "en" : "es";
   }
 
   .site-header.is-home { background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+  @media(max-width:1120px){
+    .site-header.is-home { position:absolute; top:0; background:transparent!important; border-bottom-color:transparent!important; backdrop-filter:none!important; }
+    .site-header.is-home.is-solid { background:transparent!important; border-bottom-color:transparent!important; }
+  }
   .site-header.is-home:not(.is-solid) { background: transparent !important; border-bottom-color: transparent; backdrop-filter: none; }
   .site-header.is-home:not(.is-solid) .brand,
   .site-header.is-home:not(.is-solid) .desktop-nav a { text-shadow: 0 1px 8px rgba(0,0,0,.65); }
