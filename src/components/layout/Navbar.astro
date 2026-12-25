@@ -224,12 +224,25 @@ const otherLang = lang === "es" ? "en" : "es";
   const setupHomeHeader = () => {
     const header = document.querySelector<HTMLElement>(".site-header.is-home");
     const content = document.querySelector<HTMLElement>(".home-content");
-    if (!header || !content || header.dataset.observing === "true") return;
-    header.dataset.observing = "true";
-    const observer = new IntersectionObserver(([entry]) => {
-      header.classList.toggle("is-solid", !entry.isIntersecting);
-    }, { rootMargin: "-72px 0px -90% 0px" });
-    observer.observe(content);
+    if (!header || !content || header.dataset.scrollBound === "true") return;
+    header.dataset.scrollBound = "true";
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const top = content.getBoundingClientRect().top;
+      header.classList.toggle("is-solid", top + 110 <= header.offsetHeight);
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
   };
   document.addEventListener("astro:page-load", setupHomeHeader);
   setupHomeHeader();
