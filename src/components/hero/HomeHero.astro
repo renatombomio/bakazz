@@ -61,8 +61,8 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
 .hh{container-type:inline-size;position:relative;background:var(--color-background)}
 .hh-video{width:100%;box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;height:72svh;min-height:480px;display:grid;place-items:center}
 .hh-bg{position:absolute;inset:0;z-index:-3;overflow:hidden;container-type:size}
-.hh-img{position:absolute;top:50%;left:50%;width:100cqh;height:100cqw;object-fit:cover;filter:grayscale(1) contrast(1.22) brightness(.82)}
-.hh-video::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:rgba(0,0,0,.12)}
+.hh-img{position:absolute;top:50%;left:50%;width:100cqh;height:100cqw;object-fit:cover;filter:none}
+.hh-video::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:transparent}
 .hh-video::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,var(--color-background),rgba(10,10,12,0) 28px)}
 .hh-title{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;width:100%;padding:64px 20px 30px;text-align:center}
 .hh-word{margin:0;color:var(--color-brand);font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:clamp(56px,26cqw,220px);line-height:.9;text-transform:uppercase;white-space:nowrap}
@@ -73,8 +73,7 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
 .hh-btn-ghost{border:1px solid #111;background:rgba(255,255,255,.55);color:#111}
 .hh-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(min-width:900px){.hh-video{height:auto;aspect-ratio:16/9;min-height:0;max-height:70svh}.hh-word{font-size:clamp(120px,20cqw,300px)}.hh-sub{font-size:20px}.hh-title{padding:48px 20px 30px}}
-@media(max-width:1120px){.hh{margin-top:-74px}.hh-video{height:calc(72svh + 74px)}}
-@media(max-width:520px){.hh{margin-top:-68px}.hh-video{height:calc(72svh + 68px)}}
+@media(max-width:1120px){.hh{margin-top:0}.hh-video{height:72svh;min-height:480px}}
 @media(max-width:359px){.hh-title{padding-inline:12px}.hh-btn{padding-inline:18px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.hh-img{animation:none!important}}
 </style>
