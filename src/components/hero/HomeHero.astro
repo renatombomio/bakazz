@@ -19,13 +19,13 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
         </video>
       )}
     </div>
-    <h1 class="hh-word" id="hh-title">BAKAZZ</h1>
-  </div>
-  <div class="hh-copy">
-    <p class="hh-sub">{subtitle}</p>
-    <div class="hh-actions">
-      <a class="hh-btn hh-btn-solid" href={primary.href}>{primary.label}</a>
-      {secondary && <a class="hh-btn hh-btn-ghost" href={secondary.href}>{secondary.label}</a>}
+    <div class="hh-content">
+      <h1 class="hh-word" id="hh-title">BAKAZZ</h1>
+      <p class="hh-sub">{subtitle}</p>
+      <div class="hh-actions">
+        <a class="hh-btn hh-btn-solid" href={primary.href}>{primary.label}</a>
+        {secondary && <a class="hh-btn hh-btn-ghost" href={secondary.href}>{secondary.label}</a>}
+      </div>
     </div>
   </div>
 </section>
@@ -60,25 +60,33 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
 <style>
   .hh {
     --hh-bg: #0a0a0c;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
     width: 100%;
     overflow: hidden;
     background: var(--hh-bg);
     color: #fff;
     container-type: inline-size;
   }
-  .hh-stage, .hh-copy { grid-area: 1 / 1; }
   .hh-stage {
     position: relative;
     isolation: isolate;
     display: grid;
     place-items: center;
     box-sizing: border-box;
-    height: clamp(300px, 46svh, 400px);
+    height: max(480px, 70svh);
     padding: 68px 20px 0;
     overflow: hidden;
     background: var(--hh-bg);
+  }
+  .hh-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    text-align: center;
   }
   .hh-bg {
     position: absolute;
@@ -129,20 +137,8 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     text-transform: uppercase;
     white-space: nowrap;
   }
-  .hh-copy {
-    position: relative;
-    z-index: 1;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    margin-top: clamp(300px, 46svh, 400px);
-    padding: 22px 20px 26px;
-    text-align: center;
-  }
-  .hh-sub { margin: 0; color: #e8e8ec; font-size: 17px; line-height: 1.4; }
-  .hh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .hh-sub { margin: 0; color: #f2f2f5; font-size: 17px; line-height: 1.4; }
+  .hh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
   .hh-btn {
     display: inline-flex;
     min-height: 48px;
@@ -158,17 +154,15 @@ const { video = null, rotate = 270, subtitle, primary, secondary } = Astro.props
     cursor: pointer;
   }
   .hh-btn-solid { border: 0; background: #fff; color: #0a0a0c; }
-  .hh-btn-ghost { border: 1px solid rgba(255,255,255,.55); background: transparent; color: #fff; }
+  .hh-btn-ghost { border: 1px solid rgba(255,255,255,.55); background: rgba(10,10,12,.35); color: #fff; }
   .hh-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   @media (min-width: 900px) {
-    .hh-stage { height: min(86svh, 800px); padding: 72px 20px 180px; }
-    .hh-copy { align-self: end; margin-top: 0; padding: 0 20px 56px; }
-    .hh-sub { color: #f2f2f5; font-size: 20px; }
-    .hh-btn-ghost { background: rgba(10,10,12,.35); }
+    .hh-stage { height: min(86svh, 800px); padding: 72px 20px 0; }
+    .hh-sub { font-size: 20px; }
   }
   @media (max-width: 359px) {
-    .hh-copy { padding-inline: 12px; }
+    .hh-stage { padding-inline: 12px; }
     .hh-btn { padding-inline: 18px; font-size: 14px; }
   }
 </style>
