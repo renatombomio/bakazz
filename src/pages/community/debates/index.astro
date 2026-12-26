@@ -132,6 +132,7 @@ const publicImage=(path:string|null,status:string|null)=>{
       <div class="sheet-grab" aria-hidden="true"></div>
       <div class="sheet-top">
         <button class="cancel" type="button" id="cancel-composer">{en?"Cancel":"Cancelar"}</button>
+        <span class="sheet-heading" aria-hidden="true">{en?"New debate":"Nuevo debate"}</span>
         <button class="publish" type="submit" disabled>{en?"Publish":"Publicar"}</button>
       </div>
       {auth.user ? <>
@@ -140,7 +141,7 @@ const publicImage=(path:string|null,status:string|null)=>{
           <div class="composer-fields">
             <textarea name="title" id="debate-title" minlength="8" maxlength="120" required rows="1" autofocus placeholder={en?"What would you like to debate?":"¿Qué quieres debatir?"}></textarea>
             <textarea name="body" id="debate-body" maxlength="500" rows="1" placeholder={en?"Add your argument (optional)":"Añade tu argumento (opcional)"}></textarea><span class="body-count" id="body-count" hidden></span>
-            <div class="image-preview" id="image-preview" hidden><img id="preview-img" alt=""/><button type="button" id="remove-image" aria-label={en?"Remove image":"Quitar imagen"}>×</button></div>
+            <div class="image-preview" id="image-preview" hidden><img id="preview-img" alt=""/><button type="button" id="remove-image" aria-label={en?"Remove image":"Quitar imagen"}>×</button><span class="frame-hint">{en?"Drag to frame · pinch or double-tap to zoom":"Arrastra para encuadrar · pellizca o toca dos veces para ampliar"}</span><input class="zoom-range" id="zoom-range" type="range" min="1" max="2.5" step="0.01" value="1" aria-label={en?"Zoom":"Ampliar"}/></div>
 
             <div class="anime-field">
               <label class="anime-label" for="anime-title">{en?"Related anime · optional":"Anime relacionado · opcional"}</label>
@@ -194,91 +195,122 @@ document.querySelectorAll<HTMLButtonElement>("[data-category]").forEach(button=>
 const imageInput=document.querySelector<HTMLInputElement>("#debate-image");
 const preview=document.querySelector<HTMLElement>("#image-preview");
 const previewImage=document.querySelector<HTMLImageElement>("#preview-img");
-const imageZoomField=document.createElement("input");
-imageZoomField.type="hidden";imageZoomField.name="imageZoom";imageZoomField.value="1";
-const imagePositionField=document.createElement("input");
-imagePositionField.type="hidden";imagePositionField.name="imagePositionY";imagePositionField.value="50";
-document.querySelector<HTMLFormElement>("#debate-form")?.append(imageZoomField,imagePositionField);
+const FRAME_RATIO=4/3; // must match the 4:3 crop in /api/community/debates
+const hiddenField=(name:string,value:string)=>{const f=document.createElement("input");f.type="hidden";f.name=name;f.value=value;return f;};
+const imageZoomField=hiddenField("imageZoom","1");
+const imagePositionField=hiddenField("imagePositionY","50");
+const imagePositionXField=hiddenField("imagePositionX","50");
+const imageFrameField=hiddenField("imageFrame","4:3");
+document.querySelector<HTMLFormElement>("#debate-form")?.append(imageZoomField,imagePositionField,imagePositionXField,imageFrameField);
+const zoomRange=document.querySelector<HTMLInputElement>("#zoom-range");
 let previewUrl:string|undefined;
 let previewDimensions:{width:number;height:number}|null=null;
 let imageZoom=1;
 let imagePositionY=50;
+let imagePositionX=50;
 const activePointers=new Map<number,{x:number;y:number}>();
-let gestureStart:{zoom:number;position:number;y:number;distance:number;centerY:number}|null=null;
+let gestureStart:{zoom:number;left:number;top:number;x:number;y:number;distance:number}|null=null;
+let tapMoved=false;let lastTapAt=0;
 const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
-const fitImagePreview=()=>{
- if(!preview||!previewDimensions)return;
- const width=preview.parentElement?.clientWidth??320;
- const height=width*previewDimensions.height/previewDimensions.width;
- preview.style.width="100%";
- preview.style.height=Math.round(height)+"px";
+// Visible region of the source image, in source pixels, for the current zoom/position.
+const frameRegion=()=>{
+ if(!previewDimensions)return null;
+ const {width:iw,height:ih}=previewDimensions;
+ const baseWidth=Math.min(iw,ih*FRAME_RATIO);
+ const cw=Math.min(iw,baseWidth/imageZoom);
+ const ch=Math.min(ih,baseWidth/FRAME_RATIO/imageZoom);
+ return {iw,ih,cw,ch,left:(iw-cw)*imagePositionX/100,top:(ih-ch)*imagePositionY/100};
 };
 const updateImageAdjustments=()=>{
- if(!previewImage||!preview)return;
- const maxTravel=(imageZoom-1)*preview.clientHeight/2;
- const translateY=((50-imagePositionY)/50)*maxTravel;
- previewImage.style.transform="translate3d(0,"+translateY+"px,0) scale("+imageZoom+")";
  imageZoomField.value=String(imageZoom);
  imagePositionField.value=String(imagePositionY);
+ imagePositionXField.value=String(imagePositionX);
+ if(zoomRange)zoomRange.value=String(imageZoom);
+ const region=frameRegion();
+ if(!region||!previewImage||!preview)return;
+ const sx=preview.clientWidth/region.cw,sy=preview.clientHeight/region.ch;
+ previewImage.style.width=region.iw*sx+"px";
+ previewImage.style.height=region.ih*sy+"px";
+ previewImage.style.transform="translate3d("+(-region.left*sx)+"px,"+(-region.top*sy)+"px,0)";
 };
-const resetImageAdjustments=()=>{imageZoom=1;imagePositionY=50;updateImageAdjustments();};
+const fitImagePreview=updateImageAdjustments;
+const resetImageAdjustments=()=>{imageZoom=1;imagePositionY=50;imagePositionX=50;updateImageAdjustments();};
+// Zoom around the centre of the visible area.
+const setZoom=(value:number)=>{
+ const region=frameRegion();if(!region)return;
+ const cx=region.left+region.cw/2,cy=region.top+region.ch/2;
+ imageZoom=clamp(value,1,2.5);
+ const next=frameRegion()!;
+ const rangeX=next.iw-next.cw,rangeY=next.ih-next.ch;
+ imagePositionX=rangeX>0.5?clamp((cx-next.cw/2)/rangeX*100,0,100):50;
+ imagePositionY=rangeY>0.5?clamp((cy-next.ch/2)/rangeY*100,0,100):50;
+ updateImageAdjustments();
+};
 const pointerDistance=(points:{x:number;y:number}[])=>Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
-const pointerCenterY=(points:{x:number;y:number}[])=> (points[0].y+points[1].y)/2;
 preview?.addEventListener("pointerdown",(event)=>{
- if((event.target as HTMLElement).closest("button")||!previewImage||!previewDimensions)return;
+ if((event.target as HTMLElement).closest("button,input")||!previewImage||!previewDimensions)return;
  event.preventDefault();
  preview.setPointerCapture(event.pointerId);
  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
  const points=[...activePointers.values()];
- gestureStart={zoom:imageZoom,position:imagePositionY,y:event.clientY,distance:points.length>1?pointerDistance(points):0,centerY:points.length>1?pointerCenterY(points):event.clientY};
+ const region=frameRegion();
+ preview.classList.add("is-touched");
+ tapMoved=activePointers.size>1;
+ gestureStart={zoom:imageZoom,left:region?.left??0,top:region?.top??0,x:points[0].x,y:points[0].y,distance:points.length>1?pointerDistance(points):0};
 });
 preview?.addEventListener("pointermove",(event)=>{
  if(!activePointers.has(event.pointerId)||!gestureStart||!preview)return;
  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
  const points=[...activePointers.values()];
  if(points.length>=2&&gestureStart.distance>0){
-  const distance=pointerDistance(points);
-  imageZoom=clamp(gestureStart.zoom*(distance/gestureStart.distance),1,2.5);
-  const centerDelta=pointerCenterY(points)-gestureStart.centerY;
-  const maxTravel=Math.max(1,(imageZoom-1)*preview.clientHeight/2);
-  imagePositionY=clamp(gestureStart.position-(centerDelta/maxTravel)*50,0,100);
- }else if(points.length===1){
-  const delta=event.clientY-gestureStart.y;
-  const maxTravel=Math.max(1,(imageZoom-1)*preview.clientHeight/2);
-  imagePositionY=clamp(gestureStart.position-(delta/maxTravel)*50,0,100);
+  setZoom(gestureStart.zoom*(pointerDistance(points)/gestureStart.distance));
+  return;
  }
+ if(Math.hypot(event.clientX-gestureStart.x,event.clientY-gestureStart.y)>8)tapMoved=true;
+ const region=frameRegion();if(!region)return;
+ const sx=preview.clientWidth/region.cw,sy=preview.clientHeight/region.ch;
+ const rangeX=region.iw-region.cw,rangeY=region.ih-region.ch;
+ const left=clamp(gestureStart.left-(event.clientX-gestureStart.x)/sx,0,Math.max(0,rangeX));
+ const top=clamp(gestureStart.top-(event.clientY-gestureStart.y)/sy,0,Math.max(0,rangeY));
+ imagePositionX=rangeX>0.5?left/rangeX*100:50;
+ imagePositionY=rangeY>0.5?top/rangeY*100:50;
  updateImageAdjustments();
 });
 const finishImageGesture=(event:PointerEvent)=>{
+ if(event.type==="pointerup"&&!tapMoved&&activePointers.size===1){
+  const now=Date.now();
+  if(now-lastTapAt<320){setZoom(imageZoom>1.05?1:2);lastTapAt=0;}else lastTapAt=now;
+ }
  activePointers.delete(event.pointerId);
  if(activePointers.size===0)gestureStart=null;
  else{
-  const points=[...activePointers.values()];
-  gestureStart={zoom:imageZoom,position:imagePositionY,y:points[0].y,distance:points.length>1?pointerDistance(points):0,centerY:points.length>1?pointerCenterY(points):points[0].y};
+  const points=[...activePointers.values()];const region=frameRegion();
+  gestureStart={zoom:imageZoom,left:region?.left??0,top:region?.top??0,x:points[0].x,y:points[0].y,distance:points.length>1?pointerDistance(points):0};
  }
 };
 preview?.addEventListener("pointerup",finishImageGesture);
 preview?.addEventListener("pointercancel",finishImageGesture);
 preview?.addEventListener("lostpointercapture",finishImageGesture);
+preview?.addEventListener("wheel",(event)=>{if(!previewDimensions)return;event.preventDefault();setZoom(imageZoom-event.deltaY*0.002);},{passive:false});
+zoomRange?.addEventListener("input",()=>setZoom(Number(zoomRange.value)));
 window.addEventListener("resize",fitImagePreview);
 imageInput?.addEventListener("change",()=>{
  const file=imageInput.files?.[0];if(!file)return;
  if(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)){imageInput.value="";return;}
  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);
+ if(preview){preview.hidden=false;preview.classList.remove("is-touched");}
  if(previewImage){
   previewImage.onload=()=>{
    previewDimensions={width:previewImage.naturalWidth,height:previewImage.naturalHeight};
-   fitImagePreview();
    resetImageAdjustments();
   };
   previewImage.src=previewUrl;
  }
- if(preview)preview.hidden=false;
 });
 document.querySelector("#remove-image")?.addEventListener("click",()=>{
  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=undefined;if(imageInput)imageInput.value="";
- if(preview){preview.hidden=true;preview.style.width="";preview.style.height="";}
- if(previewImage){previewImage.removeAttribute("src");previewImage.style.transform="";}
+ if(preview){preview.hidden=true;}
+ if(previewImage){previewImage.removeAttribute("src");previewImage.removeAttribute("style");}
  previewDimensions=null;activePointers.clear();resetImageAdjustments();
 });
 const titleInput=document.querySelector<HTMLTextAreaElement>("#debate-title");
@@ -540,7 +572,7 @@ searchInput?.addEventListener("input",()=>{const query=searchInput.value.trim().
 .post-menu{border-radius:14px}
 .post-menu button.danger{color:var(--db)}
 .report-actions button[type=submit]{background:#fff;color:#0a0a0c}
-#report-error,.form-error{color:var(--db)}
+#report-error{color:var(--color-brand,#f94b24)}
 .sheet-top button:focus-visible{outline:2px solid #fff}
 .sheet-top .publish{background:#fff;color:#0a0a0c}
 .anime-label{color:#a5a5ad;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
@@ -563,6 +595,81 @@ searchInput?.addEventListener("input",()=>{const query=searchInput.value.trim().
  .feed{padding-top:0}
  .post{padding-inline:0}
  .post:first-child{border-top:0}
- .image-link{aspect-ratio:16/9}
+ .image-link{aspect-ratio:4/3}
 }
+
+/* ---- Composer sheet: full orange, big Anton title, black controls. ---- */
+.composer-sheet{border-radius:28px 28px 0 0;background:var(--color-brand,#f94b24);color:#0a0a0c;max-width:680px}
+.composer-sheet::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(3px)}
+.composer-sheet[open]{animation:sheet-pop .32s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes sheet-pop{from{transform:translateY(46px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet-panel{border:0;border-radius:28px 28px 0 0;background:var(--color-brand,#f94b24);padding:12px 20px calc(22px + env(safe-area-inset-bottom))}
+.sheet-grab{width:44px;height:5px;background:rgba(10,10,12,.28);margin-bottom:14px}
+.sheet-top{margin-bottom:20px}
+.sheet-top button:focus-visible{outline:2px solid #0a0a0c}
+.cancel{color:#0a0a0c;font-weight:700}.cancel:hover{text-decoration:underline;text-underline-offset:4px}
+.sheet-heading{padding:7px 14px 5px;border-radius:8px;background:#0a0a0c;color:#fff;font:400 20px/1 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;transform:rotate(-2.5deg)}
+.sheet-top .publish{padding:11px 24px;background:#0a0a0c;color:#fff;font-size:15px}
+.sheet-top .publish:not(:disabled):hover{background:#fff;color:#0a0a0c}
+.sheet-top .publish:disabled{opacity:.32}
+.composer-content{gap:14px}
+.composer-avatar{width:46px;height:46px;flex-basis:46px;margin-top:4px;border:2px solid #0a0a0c}
+#debate-title{min-height:44px;color:#0a0a0c;font:400 clamp(30px,8.5vw,44px)/1 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em}
+#debate-title::placeholder{color:rgba(10,10,12,.42)}
+#debate-body{margin-top:10px;color:#0a0a0c;font-size:16px;font-weight:500;line-height:1.45}
+#debate-body::placeholder{color:rgba(10,10,12,.55)}
+.body-count{color:rgba(10,10,12,.6)}
+.image-preview{margin-top:14px;border:2px solid #0a0a0c;border-radius:18px}
+.image-preview img{border-radius:16px}
+.image-preview button{background:#0a0a0c;color:#fff}
+.anime-field{margin-top:18px}
+.anime-label{color:#0a0a0c;font-size:13px;font-weight:700}
+.anime-control{min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#fff}
+.anime-control:focus-within{outline:2px solid #0a0a0c;outline-offset:2px}
+.anime-control input{color:#0a0a0c;font-size:15px;font-weight:500}
+.anime-control input::placeholder{color:#6b6b73}
+.anime-control button{color:#0a0a0c}
+.composer-cats{flex-wrap:wrap;overflow:visible;gap:8px;margin-top:18px;padding:0}
+.composer-cats .cat-choice{min-height:40px;padding:0 16px;border:2px solid #0a0a0c;border-radius:999px;background:transparent;color:#0a0a0c;font:700 14px/1 Inter,system-ui,sans-serif;text-decoration:none;transition:transform .15s,background .15s,color .15s}
+.composer-cats .cat-choice+.cat-choice::before{display:none}
+.composer-cats .cat-choice:hover{background:rgba(10,10,12,.1);color:#0a0a0c}
+.composer-cats .cat-choice.active{border-color:#0a0a0c;background:#0a0a0c;color:#fff;text-decoration:none;transform:rotate(-2deg) scale(1.04)}
+.composer-cats .cat-choice:focus-visible{outline:2px solid #0a0a0c;outline-offset:3px}
+.composer-bottom{margin-top:20px;padding-top:16px;border-top:2px solid rgba(10,10,12,.22)}
+.image-picker{width:48px;height:48px;border-radius:50%;background:#0a0a0c;color:#fff;transition:transform .15s,background .15s}
+.image-picker:hover{background:#fff;color:#0a0a0c;transform:rotate(-8deg)}
+.image-picker:focus-within{outline:2px solid #0a0a0c;outline-offset:3px}
+.composer-bottom>span{color:rgba(10,10,12,.7);font:400 20px/1 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.03em}
+.form-error{padding:9px 14px;border-radius:12px;background:#0a0a0c;color:#fff;font-weight:600}
+.login-prompt{color:#0a0a0c;font-weight:600}.login-prompt a{color:#0a0a0c}
+@media(min-width:641px){.composer-sheet{border-radius:28px 28px 0 0}.sheet-panel{padding-inline:28px}}
+
+/* ---- Image framing + single-row categories ---- */
+.image-preview{width:min(100%,440px);height:auto;aspect-ratio:4/3;margin-top:14px;cursor:grab;border-radius:20px}
+.image-preview img{inset:auto;top:0;left:0;width:auto;height:auto;max-width:none;max-height:none;border-radius:0;object-fit:fill;transform-origin:0 0}
+.image-preview button{z-index:3;top:10px;right:10px;width:34px;height:34px;font-size:22px}
+.frame-hint{position:absolute;z-index:2;left:10px;top:10px;max-width:calc(100% - 64px);padding:7px 12px;border-radius:999px;background:rgba(10,10,12,.82);color:#fff;font:600 11.5px/1.25 Inter,system-ui,sans-serif;pointer-events:none;transition:opacity .35s}
+.image-preview.is-touched .frame-hint{opacity:0}
+.zoom-range{position:absolute;z-index:3;left:12px;right:12px;bottom:10px;width:auto;height:30px;margin:0;padding:0 12px;border-radius:999px;background:rgba(10,10,12,.78);accent-color:var(--color-brand,#f94b24);cursor:pointer}
+.composer-cats{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:-4px;padding:8px 24px 8px 4px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.composer-cats::-webkit-scrollbar{display:none}
+.composer-cats .cat-choice{flex:0 0 auto;white-space:nowrap}
+@media(min-width:641px){.post-content{max-width:640px}.image-link{aspect-ratio:4/3}}
+
+/* ---- Touch first: 44px targets, no wheel/slider on phones ---- */
+@media(pointer:coarse){.zoom-range{display:none}.image-preview{touch-action:none}}
+.sheet-top button{min-height:44px}
+.cancel{padding:0 6px}
+.sheet-top .publish{min-height:46px}
+.image-preview button{width:44px;height:44px;top:6px;right:6px}
+.frame-hint{max-width:calc(100% - 70px)}
+.composer-cats{touch-action:pan-x;overscroll-behavior-x:contain}
+.composer-cats .cat-choice{min-height:44px;padding:0 18px}
+.anime-control{min-height:52px}
+.sort a{padding:12px 0 12px}
+.sort a.active::after{bottom:-1px}
+.cats a{min-height:44px;align-items:center}
+.act{min-width:44px;min-height:44px}
+.more{width:44px;height:44px}
+.search-toggle{width:48px;height:48px}
 </style>
