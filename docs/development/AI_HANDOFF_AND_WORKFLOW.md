@@ -292,3 +292,13 @@ The current proposal for the anime request cache, internal APIs, AniList gateway
 - Duplicate anime are removed across the discovery, popular, hidden-gem, and genre rails using anime IDs and normalized display titles.
 - Each genre rail links to the existing localized Search route with its genre query parameter. Spanish and English dictionaries must both contain `search.categoryAction`, `search.categoryComedy`, `search.categoryThriller`, `search.categorySports`, `search.categorySliceOfLife`, and `search.seeAll` because the English dictionary is type-checked against the Spanish dictionary.
 - Preview verification still required against real AniList-backed data: confirm all five rails, section order, duplicate suppression, localized “See all” links, mobile/desktop overflow, and initial load latency. Do not treat compilation alone as runtime verification.
+
+
+### Preview verification — Search genre rails (2026-12-26)
+
+- Preview deployment: `dpl_ESa2RCFJxW7w7AMY6AYQbA6WFmLY`, URL `https://bakazz-h5bdc5wog-rene-webs1.vercel.app`, branch `feature/renanime-2.0-workspace`, commit `ca7352f778346e1a2441838cfb29d9f6b4517435`; Vercel reported `READY`.
+- Both `/buscar/` and `/en/buscar/` returned HTTP 200 with the expected ES/EN document language and page title. `/en/search/` also resolved successfully through the localized redirect.
+- Live AniList-backed API checks returned HTTP 200 and `success: true` for discovery, popular, hidden gems, and all five genres (Action, Comedy, Thriller, Sports, Slice of Life). All responses identified `source: anilist`.
+- Applying the component's ID/title deduplication order to the live first-page payloads produced 24 discovery, 24 popular, 24 hidden-gem, 5 Action, 13 Comedy, 21 Thriller, 23 Sports, and 17 Slice of Life items. No category request failed in this check.
+- Confirmed all six new translation keys exist in both dictionaries, with ES/EN values. The Astro/Vercel Preview build reached READY, which confirms the build completed.
+- Verification boundary: the HTTP fetch confirmed page routes and API payloads, not browser-side React hydration or the final rendered layout. The 390px/1440px no-overflow checks remain based on the supplied test-page evidence and should be repeated in the real Preview after client hydration. Search load latency under a real browser session was not measured. No Production deployment, Supabase change, migration, or API-mode change was made.
