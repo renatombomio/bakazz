@@ -1,6 +1,10 @@
 /* Display-only components for Search. Data and filtering stay in SearchView. */
 .sd-sec { --sd-brand: var(--color-brand, #f94b24); margin-top: 64px; color: #f2efe9; }
 .sd-title { margin: 0; color: #fff; font: 400 clamp(38px, 11.5vw, 72px)/.95 "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .005em; text-transform: uppercase; }
+.sd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.sd-more { flex: none; margin-bottom: 6px; padding: 9px 18px; border-radius: 999px; background: #fff; color: #0a0a0c; font: 700 13px/1.2 Inter, system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.sd-more:hover { background: var(--sd-brand); color: #0a0a0c; }
+.sd-more:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .sd-title span, .sd-title em { display: block; }
 .sd-title em { font-style: normal; color: var(--sd-brand); }
 .sd-sub { margin: 12px 0 0; max-width: 46ch; font: 400 14px/1.5 Inter, system-ui, sans-serif; color: #a5a5ad; }
