@@ -199,7 +199,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
 
   <main class="profile-page" data-anime-base={localizedPath(Astro.locals.lang, "/anime/")}>
     <section class="profile-card">
-      <ProfileHeader name={`@${profile.aka}`} handle={profile.aka} avatar={profile.avatar_url} banner={profile.cover_url} headline={profile.headline} bio={profile.bio} location={profile.location} memberDate={memberDate} interests={profile.interests || []} instagram={profile.instagram} tiktok={profile.tiktok} isEnglish={isEnglish} stats={[{value:watched.length,label:isEnglish?"Viewed":"Vistos",href:localizedPath(lang,"/collection/")},{value:pending.length,label:isEnglish?"On my list":"En mi lista",href:localizedPath(lang,"/pending/")},{value:favoritesCount,label:isEnglish?"Favorites":"Favoritos",href:"#profile-favorites-grid"},{value:profileCommentsCount,label:isEnglish?"Comments":"Comentarios"}]}>
+      <ProfileHeader name={profile.name || `@${profile.aka}`} handle={profile.aka} avatar={profile.avatar_url} banner={profile.cover_url} headline={profile.headline} bio={profile.bio} location={profile.location} memberDate={memberDate} interests={profile.interests || []} instagram={profile.instagram} tiktok={profile.tiktok} isEnglish={isEnglish} stats={[{value:watched.length,label:isEnglish?"Viewed":"Vistos",href:localizedPath(lang,"/collection/")},{value:pending.length,label:isEnglish?"On my list":"En mi lista",href:localizedPath(lang,"/pending/")},{value:favoritesCount,label:isEnglish?"Favorites":"Favoritos",href:"#profile-favorites-grid"},{value:profileCommentsCount,label:isEnglish?"Comments":"Comentarios"}]}>
   <button slot="cover-actions" class="media-edit cover-edit" id="choose-cover-button" type="button" hidden>{isEnglish ? "Add cover photo" : "Añadir foto de portada"}</button>
   <input slot="cover-actions" class="cover-file-input" id="cover-input" name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label={isEnglish ? "Choose cover photo" : "Elegir foto de portada"} />
   <span slot="cover-actions" id="cover-upload-feedback" class="cover-upload-feedback" role="status" aria-live="polite"></span>
@@ -312,7 +312,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
 </Layout>
 
 <style>
-  .profile-character-see-all{display:inline-flex;margin:0 0 20px;color:#ec4899;font-size:.78rem;text-decoration:none}
+  .profile-character-see-all{display:inline-flex;margin:0 0 20px;color:var(--color-brand,#f94b24);font-size:.78rem;text-decoration:none}
   .profile main .profile-character-grid,.profile-character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px;margin:12px 0 24px}
   .profile-character-card{display:grid;grid-template-rows:auto 1fr;gap:9px;min-width:0;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:#101012}
   .profile-character-card>img{display:block;width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:center 25%;border-radius:9px;background:#222}
@@ -331,7 +331,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .cropper-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .cropper-actions button{min-width:112px;padding:12px 20px;border:0;border-radius:999px;font:inherit;font-size:.85rem;font-weight:650;cursor:pointer}
   .cropper-cancel{background:transparent!important;color:#ddd;border:1px solid rgba(255,255,255,.14)!important}
-  .cropper-apply{background:#ec4899;color:#fff}
+  .cropper-apply{background:var(--color-brand,#f94b24);color:#0a0a0c}
   @media(max-width:520px){.image-cropper{padding:12px}.cropper-panel{padding:16px;gap:16px}.cropper-stage{max-height:68vh}#cropper-canvas{max-height:68vh}}
   .profile-editor { margin: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; }
   .cover-preview { position: relative; width: 100%; height: clamp(210px, 34vw, 340px); background: linear-gradient(135deg,#24202a,#111); background-size: cover; background-position: center; isolation: isolate; }
@@ -350,7 +350,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .identity-editor a, .identity-editor button, .identity-editor label { pointer-events: auto; }
   .avatar-wrap { position: relative; flex: 0 0 auto; }
   .avatar-preview { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 4px solid #090909; background: #242424; }
-  .avatar-edit { display: none; place-items: center; position: absolute; right: -2px; bottom: 5px; width: 36px; height: 36px; border: 2px solid #090909; border-radius: 50%; background: #ec4899; color: white; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.4); }
+  .avatar-edit { display: none; place-items: center; position: absolute; right: -2px; bottom: 5px; width: 36px; height: 36px; border: 2px solid #090909; border-radius: 50%; background: var(--color-brand,#f94b24); color: white; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.4); }
   .avatar-edit svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .identity-copy { padding-bottom: .45rem; min-width: 0; flex: 1; }
   .profile-edit-toggle { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; margin: 0 0 .55rem auto; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; background: rgba(255,255,255,.06); color: #fff; cursor: pointer; }
@@ -375,11 +375,11 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .profile-social-links{display:flex;gap:10px;padding-top:14px}
   .profile-social-button{width:40px;height:40px;border-radius:50%;background:#1c1c22;color:#f2efe9;display:grid;place-items:center}
   .profile-social-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
-  .profile-social-button:focus-visible{outline:2px solid #f472b6;outline-offset:3px}
+  .profile-social-button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   @media(max-width:520px){.social-edit-fields{grid-template-columns:1fr}}
 
   .editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
-  .save-profile { border: 0; border-radius: 999px; padding: .8rem 1.2rem; background: #ec4899; color: white; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; }
+  .save-profile { border: 0; border-radius: 999px; padding: .8rem 1.2rem; background: var(--color-brand,#f94b24); color: #0a0a0c; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; }
   .save-profile:disabled { opacity: .55; cursor: wait; }
   #profile-feedback { margin: 0; color: #9ed9b0; font-size: .8rem; }
   :global(#profile-saved-toast){position:fixed;left:50%;bottom:28px;z-index:1200;transform:translate(-50%,12px);padding:11px 18px;border-radius:999px;background:#24242a;color:#f2efe9;font-size:.82rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -396,7 +396,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
     background: #000;
   }
 
-  .profile-card { width: min(100%, 860px); margin: 0 auto; background: #000; }
+  .profile-card { width: min(100%, 1180px); margin: 0 auto; background: #000; }
   .profile-about { padding: 1.25rem 1.5rem .5rem; }
   .profile-about h1 { margin: 0 0 .55rem; font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.15; letter-spacing: -.025em; }
   .profile-about p { margin: .4rem 0; color: #c5c5c5; font-size: .92rem; line-height: 1.55; }
@@ -410,7 +410,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .profile-library-links { padding: .5rem 1.5rem 2rem; }
   .profile-library-heading { display:flex; align-items:center; justify-content:space-between; margin-top:1.25rem; }
   .profile-library-heading h2 { margin:0; font-size:1.05rem; }
-  .profile-library-heading a { color:#ec4899; font-size:.72rem; text-decoration:none; }
+  .profile-library-heading a { color:var(--color-brand,#f94b24); font-size:.72rem; text-decoration:none; }
   .profile-comments-total { color:#888; font-size:.72rem; }
 
   .profile-anime-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1rem; row-gap:1rem; margin-top:.75rem; }
@@ -425,13 +425,13 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   :global(.profile-anime-card-meta .like-count) { grid-area:likes; }
   :global(.profile-anime-card-meta svg) { display:block; width:13px; height:13px; flex:0 0 13px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   :global(.profile-anime-card-meta .like-count svg) { color:#f2efe9; }
-  :global(.profile-anime-card-meta .like-count.is-liked svg) { color:#ec4899; }
+  :global(.profile-anime-card-meta .like-count.is-liked svg) { color:var(--color-brand,#f94b24); }
   :global(.profile-anime-empty) { grid-column:1/-1; padding:.8rem 0; color:#777; font-size:.75rem; }
   @media(max-width:380px) { .profile-anime-grid { column-gap:.6rem; } :global(.profile-anime-card) { grid-template-columns:56px minmax(0,1fr); column-gap:.5rem; } :global(.profile-anime-card img) { width:56px; height:56px; } :global(.profile-anime-card-title) { font-size:.74rem; } }
   .profile-anime-empty { grid-column:1/-1; padding:.8rem 0; color:#777; font-size:.75rem; }
   .field-hint { color:#777; font-size:.68rem; }
   .privacy-setting{display:flex!important;align-items:flex-start;gap:.75rem;padding:.9rem 1rem;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.025)}
-  .privacy-setting input{width:17px!important;height:17px;flex:0 0 auto;margin:.15rem 0 0;accent-color:#ec4899}
+  .privacy-setting input{width:17px!important;height:17px;flex:0 0 auto;margin:.15rem 0 0;accent-color:var(--color-brand,#f94b24)}
   .privacy-setting span{display:grid;gap:.3rem}
   .privacy-setting strong{color:#eee;font-size:.8rem;font-weight:600}
   .privacy-setting small{color:#888;font-size:.7rem;line-height:1.45}
@@ -610,13 +610,14 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
 
   /* Profile 2.0 — editorial hierarchy and rank progress. */
   .profile-member-line{margin:.55rem 0 0!important;color:#85818b!important;font-size:.76rem!important}
-  .profile-rank-identity{display:inline-flex;align-items:center;gap:6px;margin-top:5px;color:#c8c2d0;font-size:.72rem;font-weight:650}
-  .profile-rank-progress{margin:10px 1.5rem 8px;padding:0}
-  .profile-rank-summary{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0;color:#a7a3ad;font-size:.72rem;line-height:1.4}
-  .profile-rank-summary strong{color:#f2efe9;font-size:.74rem;font-weight:700}
+  .profile-rank-identity{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:4px 12px 4px 6px;border-radius:999px;background:#fff;color:#0a0a0c;font-size:.78rem;font-weight:700}
+  .profile-rank-progress{margin:22px 1.5rem 8px;padding:0}
+  @media(min-width:900px){.profile-rank-progress{max-width:780px;margin-inline:2rem}}
+  .profile-rank-summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;color:#a5a5ad;font-size:.82rem;line-height:1.4}
+  .profile-rank-summary strong{color:#fff;font-size:.86rem;font-weight:700}
   .profile-rank-summary>span[aria-hidden="true"]{color:#77717e}
-  .profile-rank-track{height:4px;margin-top:8px;overflow:hidden;border-radius:999px;background:#1c1c22}
-  .profile-rank-track span{display:block;height:100%;border-radius:inherit;background:#f5f2ec;transition:width .25s ease}
+  .profile-rank-track{height:8px;margin-top:10px;overflow:hidden;border-radius:999px;background:#1c1c22}
+  .profile-rank-track span{display:block;height:100%;border-radius:inherit;background:var(--color-brand,#f94b24);transition:width .25s ease}
   .profile-social-links{padding-top:12px}
   .profile-social-button{width:38px;height:38px}
   .genre-tags span{border:0;background:#1c1c22;padding:7px 12px;color:#d8d4de}
@@ -935,7 +936,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
       const aka = profile.aka || (document.querySelector<HTMLInputElement>("#profile-aka")?.value || "").trim();
       const nameNode = document.querySelector<HTMLElement>("#identity-name");
       const akaNode = document.querySelector<HTMLElement>("#identity-aka");
-      if (nameNode) nameNode.textContent = "@" + aka;
+      if (nameNode) nameNode.textContent = name || "@" + aka;
       if (akaNode) akaNode.textContent = "@" + aka;
       for (const [selector,value,tag,id] of [
         ["#profile-headline-view",(document.querySelector<HTMLInputElement>("#profile-headline")?.value || "").trim(),"h1","profile-headline-view"],
