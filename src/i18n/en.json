@@ -227,5 +227,11 @@
   "community.search.similar": "Similar users",
   "community.search.emptyHint": "Try another name or fewer letters.",
   "weeklyEpisodes.title": "Popular episodes last week",
-  "weeklyEpisodes.accent": "last week"
+  "weeklyEpisodes.accent": "last week",
+  "search.categoryAction": "Action",
+  "search.categoryComedy": "Comedy",
+  "search.categoryThriller": "Thriller",
+  "search.categorySports": "Sports",
+  "search.categorySliceOfLife": "Slice of life",
+  "search.seeAll": "See all"
 }
