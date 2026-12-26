@@ -283,3 +283,17 @@ The current proposal for the anime request cache, internal APIs, AniList gateway
 - Preview homepage returned HTTP 200 and rendered the title `Episodios populares de la última semana` plus the actual date range `23 de noviembre – 29 de noviembre`.
 - Regression proof: ran the full test suite on the untouched base commit `7019cfee3f5ed32dfed411b634a63839cd677408`. It produced the same four failures as the current branch: one `poster-fallback.test.ts` assertion and three `ranks.test.ts` threshold assertions. Current weekly suite passes 15/15 and `pnpm build` succeeds; the full suite still reports 4 failures / 64 passes.
 - No Supabase schema, RPC, auth, design, or Production changes were made. No cron secret or credential value is documented here.
+
+
+## Homepage visual updates and next-session handoff — 2026-12-26
+
+The detailed record of the homepage redesign, exact file scope, commits, Preview URLs/statuses, outstanding QA and ready-to-paste next-conversation prompt is maintained in [HOMEPAGE_VISUAL_UPDATES_2026-12-26.md](./HOMEPAGE_VISUAL_UPDATES_2026-12-26.md).
+
+Latest changes recorded:
+- `UpcomingReleases.astro`: supplied dark/orange Anton design (`e2d1ce4`).
+- `AnimeNews.astro`: full-width orange news section (`722e6f2`).
+- `index.astro`: removed homepage community carousel and its 18-profile query; retained exact public Nakamas count (`94ba0d5`).
+- `index.astro`: enlarged orange count and reduced white “NAKAMAS” label (`b8e6466`).
+- `Navbar.astro`: fixed homepage header, transparent over hero and solid after scrolling (`5c77243`).
+
+At handoff, the latest navbar Preview (`dpl_6hd8tC5RSAmNYTa4xPCzeAGhzVZU`) was still BUILDING. No local `pnpm build` or `pnpm test` was run in that session. The next conversation must re-check current branch HEAD, exact deployment SHA/state, and perform mobile/desktop visual QA before making further changes. Continue exclusively on `bakazz`; preserve all existing Production, Supabase, auth, middleware and no-destructive-change restrictions.
