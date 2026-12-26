@@ -214,14 +214,17 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
           <div class="editor-body">
           <div class="edit-media">
             <div class="edit-cover" id="edit-cover-preview" style={profile.cover_url ? `background-image: url("${profile.cover_url}")` : undefined}>
-              <button class="edit-cover-button" id="choose-cover-button" type="button">
+              <div class="edit-cover-actions">
+                <button class="edit-cover-button" id="choose-cover-button" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
                 <span>{profile.cover_url ? (isEnglish ? "Change cover photo" : "Cambiar foto de portada") : (isEnglish ? "Add cover photo" : "Añadir foto de portada")}</span>
               </button>
+                {profile.cover_url && <button class="edit-cover-button is-secondary" id="adjust-cover-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/></svg><span>{isEnglish ? "Adjust" : "Ajustar"}</span></button>}
+              </div>
               <span id="cover-upload-feedback" class="cover-upload-feedback" role="status" aria-live="polite"></span>
             </div>
             <div class="edit-avatar-wrap">
-              <img class="edit-avatar" id="edit-avatar-preview" src={profile.avatar_url || "/images/profile-avatar-placeholder.svg"} alt="" />
+              <button type="button" class="edit-avatar-hit" id="adjust-avatar-button" aria-label={isEnglish ? "Adjust profile picture" : "Ajustar foto de perfil"} title={isEnglish ? "Adjust profile picture" : "Ajustar foto de perfil"}><img class="edit-avatar" id="edit-avatar-preview" src={profile.avatar_url || "/images/profile-avatar-placeholder.svg"} alt="" /></button>
               <label class="edit-avatar-button" for="avatar-input" aria-label={isEnglish ? "Change profile picture" : "Cambiar foto de perfil"}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
               </label>
@@ -311,7 +314,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
       <section class="image-cropper" id="image-cropper" hidden aria-modal="true" role="dialog" aria-labelledby="cropper-title">
         <div class="cropper-panel">
           <header class="cropper-header"><h2 id="cropper-title"></h2><p id="cropper-help"></p></header>
-          <div class="cropper-stage" id="cropper-stage"><canvas id="cropper-canvas"></canvas></div>
+          <div class="cropper-stage" id="cropper-stage"><div class="cropper-frame" id="cropper-frame" data-kind="cover"><canvas id="cropper-canvas"></canvas></div></div>
           <div class="cropper-actions">
             <button type="button" class="cropper-cancel" id="cropper-cancel">{isEnglish ? "Cancel" : "Cancelar"}</button>
             <button type="button" class="cropper-apply" id="cropper-apply">{isEnglish ? "Apply" : "Aplicar"}</button>
@@ -333,16 +336,21 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .profile-character-empty{margin:8px 0 24px;color:#aaa4b0;font-size:.8rem;line-height:1.5}
   @media(max-width:600px){.profile main .profile-character-grid,.profile-character-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.profile-character-card{gap:7px;padding:6px}.profile-character-copy strong{font-size:.7rem}}
   .image-cropper[hidden]{display:none!important}
-  .image-cropper{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.88);backdrop-filter:blur(12px)}
+  .image-cropper{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.88);backdrop-filter:blur(12px)}
   .cropper-panel{width:min(100%,560px);display:grid;gap:18px;padding:20px;border-radius:20px;background:#111114;box-shadow:0 24px 80px rgba(0,0,0,.5)}
   .cropper-header h2{margin:0;font-size:1.1rem}.cropper-header p{margin:6px 0 0;color:#999;font-size:.78rem;line-height:1.45}
-  .cropper-stage{display:grid;place-items:center;max-height:62vh;overflow:hidden;border-radius:12px;background:#050505}
+  .cropper-stage{display:grid;place-items:center;max-height:68vh;overflow:hidden;border-radius:12px;background:#050505}
   #cropper-canvas{display:block;max-width:100%;max-height:62vh;object-fit:contain;touch-action:none;cursor:grab}
   #cropper-canvas:active{cursor:grabbing}
   .cropper-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .cropper-actions button{min-width:112px;padding:12px 20px;border:0;border-radius:999px;font:inherit;font-size:.85rem;font-weight:650;cursor:pointer}
   .cropper-cancel{background:transparent!important;color:#ddd;border:1px solid rgba(255,255,255,.14)!important}
   .cropper-apply{background:var(--color-brand,#f94b24);color:#0a0a0c}
+
+  .cropper-frame{position:relative;display:grid;width:100%;place-items:center;line-height:0}
+  .cropper-frame[data-kind="avatar"]{width:min(100%,58vh);aspect-ratio:1/1}
+  .cropper-frame[data-kind="avatar"] #cropper-canvas{width:100%;height:100%;max-height:none}
+  .cropper-frame[data-kind="avatar"]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.62),inset 0 0 0 2px #fff}
   @media(max-width:520px){.image-cropper{padding:12px}.cropper-panel{padding:16px;gap:16px}.cropper-stage{max-height:68vh}#cropper-canvas{max-height:68vh}}
   .profile-editor { margin: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; }
   .cover-preview { position: relative; width: 100%; height: clamp(210px, 34vw, 340px); background: linear-gradient(135deg,#24202a,#111); background-size: cover; background-position: center; isolation: isolate; }
@@ -708,6 +716,18 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   /* Camera controls: identical pure black iconography on white surfaces. */
   .edit-cover-button,.edit-avatar-button{background:#fff!important;color:#000!important}
   .edit-cover-button svg,.edit-avatar-button svg{width:18px;height:18px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .edit-cover-actions{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
+  .edit-cover-button.is-secondary{background:rgba(0,0,0,.62);color:#fff;border:1.5px solid rgba(255,255,255,.75);backdrop-filter:blur(8px)}
+  .edit-cover-button.is-secondary:hover{background:#fff;color:#0a0a0c}
+  .edit-cover-button{position:relative;z-index:2}
+  .edit-avatar-hit{display:block;width:100%;height:100%;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+  .edit-avatar-hit:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .edit-avatar-hit .edit-avatar{width:100%;height:100%}
+  .edit-cover-button.is-secondary{background:rgba(0,0,0,.62)!important;color:#fff!important}
+  .edit-cover-button.is-secondary svg{stroke:#fff}
+  .edit-cover-button.is-secondary:hover{background:#fff!important;color:#000!important}
+  .edit-cover-button.is-secondary:hover svg{stroke:#000}
 </style>
 
 
@@ -737,7 +757,8 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   const syncEditorMedia = () => {
     const cover = document.querySelector<HTMLElement>("#cover-preview");
     const editCover = document.querySelector<HTMLElement>("#edit-cover-preview");
-    if (cover && editCover && cover.style.backgroundImage) editCover.style.backgroundImage = cover.style.backgroundImage;
+    const coverUrl = cover?.style.backgroundImage.match(/url\([^)]*\)/)?.[0];
+    if (editCover && coverUrl) editCover.style.backgroundImage = coverUrl;
     const avatar = document.querySelector<HTMLImageElement>("#avatar-preview");
     const editAvatar = document.querySelector<HTMLImageElement>("#edit-avatar-preview");
     if (avatar && editAvatar && avatar.src) editAvatar.src = avatar.src;
@@ -761,6 +782,25 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
     const toggle = target.closest<HTMLButtonElement>("#toggle-profile-editor");
     if (toggle) { setProfileEditor(true); return; }
     if (target.closest("#close-profile-editor")) { setProfileEditor(false); return; }
+
+    const adjustButton = target.closest<HTMLButtonElement>("#adjust-cover-button, #adjust-avatar-button");
+    if (adjustButton) {
+      const kind = adjustButton.id === "adjust-avatar-button" ? "avatar" : "cover";
+      const source = kind === "avatar"
+        ? document.querySelector<HTMLImageElement>("#edit-avatar-preview")?.src || ""
+        : (document.querySelector<HTMLElement>("#edit-cover-preview")?.style.backgroundImage.match(/url\(["']?([^"')]*)["']?\)/)?.[1] || "");
+      const status = document.querySelector<HTMLElement>("#profile-feedback") || document.querySelector<HTMLElement>("#cover-upload-feedback");
+      if (!source || source.includes("profile-avatar-placeholder")) { if (status) status.textContent = copy("Primero elige una foto.", "Choose a photo first."); return; }
+      try {
+        const response = await fetch(source, { mode: "cors", cache: "no-store" });
+        if (!response.ok) throw new Error("LOAD_FAILED");
+        const blob = await response.blob();
+        openCropper(kind, new File([blob], kind + ".jpg", { type: blob.type || "image/jpeg" }));
+      } catch {
+        if (status) status.textContent = copy("No se pudo abrir la imagen actual. Elige una foto nueva.", "Could not open the current image. Choose a new photo.");
+      }
+      return;
+    }
 
     const deleteButton = target.closest<HTMLButtonElement>("#delete-account-button");
     if (deleteButton) {
@@ -849,6 +889,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
       const help = document.querySelector<HTMLElement>("#cropper-help");
       if(title) title.textContent = kind === "avatar" ? copy("Ajustar foto de perfil","Adjust profile picture") : copy("Ajustar foto de portada","Adjust cover photo");
       if(help) help.textContent = kind === "avatar" ? copy("Pellizca para acercar o alejar. Arrastra para encuadrar.","Pinch to zoom. Drag to position.") : copy("Desliza la imagen con un dedo para elegir el encuadre.","Drag the image with one finger to position it.");
+      document.querySelector<HTMLElement>("#cropper-frame")?.setAttribute("data-kind", kind);
       cropModal.hidden = false;
       document.body.style.overflow = "hidden";
       activePointers.clear();
