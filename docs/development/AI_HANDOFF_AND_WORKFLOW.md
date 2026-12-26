@@ -485,3 +485,10 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Restored the complete 65,242-character owner profile page from the original supplied attachment, including the closing script and all editor logic. Declared the inline script as `<script lang="ts">` because its source uses TypeScript annotations and DOM generics.
 - Restore commit: `4d457b815f40455d59fbe6ac150b67acd0ea957c`.
 - Rebuild/Preview verification pending. No API, database, auth or Production changes.
+
+
+### Astro profile editor script processing correction — 2026-12-26
+- Confirmed the root cause: Astro treats a `<script>` tag with attributes such as `lang="ts"` as an inline script and does not process/bundle its TypeScript syntax. That caused browser syntax errors and prevented all delegated profile controls from running.
+- Restored the exact supplied owner profile page source, changing only the script tag back to plain `<script>`. The TypeScript annotations and DOM generics remain intact; no type stripping or button changes.
+- Fix commit: `0976c474dde9898d77322e73c1888c437acad41e`.
+- Awaiting Preview build and route verification. No API, database, auth or Production changes.
