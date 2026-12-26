@@ -93,7 +93,7 @@ export default function WeeklyDuel({ initial, loggedIn, loginHref, voteUrl, t }:
     };
   }, [done]);
 
-  async function vote(choice: "a" | "b") {
+  async function submitVote(choice: "a" | "b") {
     if (!loggedIn) {
       window.location.href = loginHref;
       return;
