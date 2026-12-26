@@ -478,3 +478,10 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Reworked the inline script to plain JavaScript: removed TypeScript parameter annotations, DOM generic arguments, type assertions and typed local declarations. No application flow or API contract was intentionally changed.
 - Fix commit: `7dab3b1393df5801e6266ab9e80ad8e5a7d8bde8`.
 - Vercel Preview rebuild and authenticated interaction checks are pending.
+
+
+### Restore complete profile editor source after truncated update — 2026-12-26
+- Root cause of the repeated Astro error: the GitHub file-fetch response used for a later edit was truncated at approximately 60 KB. Rewriting the page from that incomplete response removed the end of `src/pages/profile/index.astro`, leaving the inline script unterminated. Astro reported the resulting parse failure at the script's opening line (around 693), which obscured the actual cause.
+- Restored the complete 65,242-character owner profile page from the original supplied attachment, including the closing script and all editor logic. Declared the inline script as `<script lang="ts">` because its source uses TypeScript annotations and DOM generics.
+- Restore commit: `4d457b815f40455d59fbe6ac150b67acd0ea957c`.
+- Rebuild/Preview verification pending. No API, database, auth or Production changes.
