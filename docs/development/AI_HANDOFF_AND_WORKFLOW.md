@@ -471,3 +471,10 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Changed only the script declaration to `<script lang="ts">`, preserving the script implementation and runtime behavior.
 - Fix commit: `d6dc6e9a608e084879809287d54ad3b2ef9843dc`.
 - Rebuild/Preview verification is pending. No API, database, auth or Production changes.
+
+
+### Follow-up profile script compatibility fix — 2026-12-26
+- The first correction (adding `lang="ts"`) did not resolve Astro's compiler error in the deployed build. The inline browser script still failed at the same source location.
+- Reworked the inline script to plain JavaScript: removed TypeScript parameter annotations, DOM generic arguments, type assertions and typed local declarations. No application flow or API contract was intentionally changed.
+- Fix commit: `7dab3b1393df5801e6266ab9e80ad8e5a7d8bde8`.
+- Vercel Preview rebuild and authenticated interaction checks are pending.
