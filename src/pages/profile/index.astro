@@ -678,6 +678,36 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .editor-body .account-danger-zone{margin-top:8px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);text-align:center}
   .editor-body .account-danger-zone .delete-account-button{min-height:48px;padding:0 24px;border:1.5px solid rgba(239,68,68,.6);border-radius:999px;background:transparent;color:#f87171;font:700 .92rem Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
   .editor-body .account-danger-zone .delete-account-button:hover{background:#ef4444;color:#fff}
+
+  /* ---- Compact edit screen ---- */
+  .editor-bar{padding:8px 14px;gap:10px}
+  .editor-bar h2{font-size:1.05rem}
+  .editor-back{width:40px;height:40px}
+  .editor-body{gap:10px;padding:0 16px 24px}
+  .edit-media{margin:0 -16px 30px}
+  .edit-cover{height:112px}
+  .edit-cover-button{min-height:42px;padding:0 18px;font-size:.88rem}
+  .edit-avatar-wrap{left:16px;bottom:-28px;width:68px;height:68px}
+  .edit-avatar{width:68px;height:68px;border-width:3px}
+  .edit-avatar-button{right:-8px;bottom:-4px;width:36px;height:36px;border-width:2px}
+  .editor-body label{gap:5px;font-size:.78rem}
+  .editor-body input:not([type=checkbox]),.editor-body textarea{min-height:42px;padding:.55rem .85rem;border-radius:12px;font-size:.95rem}
+  .editor-body textarea{min-height:76px}
+  .editor-body .privacy-setting{gap:12px;padding:12px 14px}
+  .editor-body .privacy-setting small{font-size:.72rem;line-height:1.35}
+  .editor-body .privacy-setting input{width:22px;height:22px}
+  .editor-actions{position:static;margin:4px 0 0;padding:0;background:none}
+  .editor-body .save-profile{min-height:46px;font-size:.95rem}
+  .editor-body .account-danger-zone{margin-top:2px;padding-top:12px}
+  .editor-body .account-danger-zone .delete-account-button{min-height:40px;font-size:.85rem}
+  .editor-body .account-danger-zone p{margin:6px 0 0;font-size:.68rem}
+  .editor-body .username-input{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(255,255,255,.04);padding-left:14px;color:#aaa}
+  .editor-body .username-input input:not([type=checkbox]){border:0!important;background:transparent!important;min-height:40px}
+
+
+  /* Camera controls: identical pure black iconography on white surfaces. */
+  .edit-cover-button,.edit-avatar-button{background:#fff!important;color:#000!important}
+  .edit-cover-button svg,.edit-avatar-button svg{width:18px;height:18px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 
 
