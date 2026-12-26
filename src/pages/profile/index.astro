@@ -214,7 +214,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   <div slot="editor-fields" class="editor-fields" id="profile-editor-fields" hidden>
 <h2 id="profile-editor-title">{isEnglish ? "Edit your information" : "Editar tu información"}</h2>
           <label>{isEnglish ? "Display name" : "Nombre"}
-            <input id="profile-name" maxlength="40" value={profile.name || ""} placeholder={isEnglish ? "Your name" : "Tu nombre"} />
+            <input id="profile-name" maxlength="24" autocomplete="name" value={profile.name || ""} placeholder={isEnglish ? "Your name" : "Tu nombre"} />
           </label>
           <label>{isEnglish ? "Username" : "Nombre de usuario"}
             <div class="username-input"><span>@</span><input id="profile-aka" maxlength="24" value={profile.aka || ""} placeholder="username" /></div>
@@ -919,7 +919,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
       const response = await fetch("/api/auth/profile", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
         body: JSON.stringify({
-          name: (document.querySelector<HTMLInputElement>("#profile-name")?.value || "").trim(),
+          name: (document.querySelector<HTMLInputElement>("#profile-name")?.value || "").replace(/\s+/g, " ").trim().slice(0, 24),
           aka: (document.querySelector<HTMLInputElement>("#profile-aka")?.value || "").trim(),
           bio: (document.querySelector<HTMLTextAreaElement>("#profile-bio")?.value || "").trim(),
           location: (document.querySelector<HTMLInputElement>("#profile-location")?.value || "").trim(),
@@ -932,7 +932,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || copy("No se pudieron guardar los cambios.", "Could not save changes."));
       const profile = result.profile || {};
-      const name = profile.name || (document.querySelector<HTMLInputElement>("#profile-name")?.value || "").trim();
+      const name = String(profile.name || (document.querySelector<HTMLInputElement>("#profile-name")?.value || "")).replace(/\s+/g, " ").trim();
       const aka = profile.aka || (document.querySelector<HTMLInputElement>("#profile-aka")?.value || "").trim();
       const nameNode = document.querySelector<HTMLElement>("#identity-name");
       const akaNode = document.querySelector<HTMLElement>("#identity-aka");
@@ -985,4 +985,11 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
     }
   });
 
+
+    // Nombre: una sola línea, sin dobles espacios ni saltos de línea.
+    document.querySelector<HTMLInputElement>("#profile-name")?.addEventListener("input", (event) => {
+      const input = event.currentTarget as HTMLInputElement;
+      const clean = input.value.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").replace(/^\s+/, "");
+      if (clean !== input.value) input.value = clean;
+    });
 </script>
