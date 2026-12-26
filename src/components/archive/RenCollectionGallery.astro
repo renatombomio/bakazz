@@ -11,23 +11,51 @@ const { items, lang } = Astro.props;
 const t = useT(lang);
 const recommended = items.filter((item) => item.recommended).sort((a, b) => b.popularity - a.popularity);
 const watched = items.filter((item) => !item.recommended);
+// Visual only: reuse the most popular recommended covers for the header collage.
+const collage = recommended.filter((item) => item.cover).slice(0, 8);
 const featured = recommended.map((item, index) => ({
   ...item,
   featured: index % 7 === 0,
   side: Math.floor(index / 7) % 2 === 0 ? "left" : "right",
 }));
 const recommendedCount = recommended.length;
+const [titleFirst, ...titleRest] = t("renCollection.title").split(" ");
+const splitLast = (value: string) => {
+  const words = value.split(" ");
+  return { head: words.slice(0, -1).join(" "), last: words[words.length - 1] };
+};
+const recommendedTitle = splitLast(t("renCollection.recommended"));
+const watchedTitle = splitLast(t("renCollection.watched"));
 const totalCount = items.length;
 ---
 <div class="ren-collection">
   <header class="collection-heading">
-    <h1>{t("renCollection.title")}</h1>
-    <p><strong>{totalCount}</strong> {t("renCollection.seriesWatched")} <span aria-hidden="true">·</span> <strong>{recommendedCount}</strong> {t("renCollection.recommendedCount")}</p>
+    <div class="collage" aria-hidden="true">
+      {collage.map((item) => item.cover && <img src={item.cover} alt="" width="230" height="345" loading="eager" decoding="async" />)}
+    </div>
+    <div class="collection-heading-inner">
+      <h1>
+        <span>{titleFirst}</span>
+        {titleRest.length > 0 && <em>{titleRest.join(" ")}</em>}
+      </h1>
+      <dl class="collection-stats">
+        <div class="stat">
+          <dd>{totalCount}</dd>
+          <dt>{t("renCollection.seriesWatched")}</dt>
+        </div>
+        <div class="stat stat--accent">
+          <dd>{recommendedCount}</dd>
+          <dt>{t("renCollection.recommendedCount")}</dt>
+        </div>
+      </dl>
+    </div>
   </header>
 
   {recommendedCount > 0 && (
     <section class="recommendations" aria-labelledby="recommendations-heading">
-      <h2 id="recommendations-heading">{t("renCollection.recommended")}</h2>
+      <h2 id="recommendations-heading" class="section-title">
+        {recommendedTitle.head} <em>{recommendedTitle.last}</em>
+      </h2>
       <div class="poster-wall">
         {featured.map((item, index) => (
           <a
@@ -36,7 +64,7 @@ const totalCount = items.length;
             aria-label={item.title}
           >
             {item.cover && <img src={item.cover} alt="" width="230" height="345" loading={index < 8 ? "eager" : "lazy"} decoding="async" />}
-            {item.featured && <span class="poster-title">{item.title}</span>}
+            <span class="poster-title">{item.title}</span>
           </a>
         ))}
       </div>
@@ -45,34 +73,60 @@ const totalCount = items.length;
 
   {watched.length > 0 && (
     <section class="watched" aria-labelledby="watched-heading">
-      <h2 id="watched-heading">{t("renCollection.watched")}</h2>
+      <h2 id="watched-heading" class="section-title">
+        {watchedTitle.head} <em>{watchedTitle.last}</em>
+      </h2>
       <BookshelfSelection items={watched} lang={lang} client:visible />
     </section>
   )}
 </div>
-
 <style>
-  .ren-collection { width: 100%; container-type: inline-size; color: var(--color-paper-50); }
-  .collection-heading { margin: 0 0 clamp(2.25rem, 5vw, 3.75rem); }
-  .collection-heading h1 { margin: 0; color: var(--color-paper-50); font: 600 clamp(2rem, 4.2vw, 3.25rem)/1.08 var(--font-body); letter-spacing: -.045em; }
-  .collection-heading p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em; margin: .55rem 0 0; color: var(--color-muted-400); font-size: clamp(.95rem, 1.35vw, 1.1rem); }
-  .collection-heading p strong { color: var(--color-paper-50); font-weight: 600; }
-  .recommendations { margin: 0 0 clamp(2.5rem, 5vw, 4rem); }
-  .recommendations h2, .watched h2 { margin: 0 0 1rem; color: var(--color-paper-50); font: 500 clamp(1.45rem, 2.6vw, 2rem)/1.2 var(--font-body); letter-spacing: -.025em; }
-  .poster-wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; gap: 6px; grid-auto-rows: calc((100cqw - 30px) / 6 * 1.5); }
-  .poster-tile { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; border-radius: 6px; background: #3a3a44; }
-  .poster-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .poster-tile { grid-column: span 2; grid-row: span 2; }
+  .ren-collection { --rc-brand: var(--color-brand, #f94b24); width: 100%; container-type: inline-size; color: #f5f2ec; }
+  .collection-heading {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: calc(var(--rc-pt, 5rem) * -1) calc(50% - 50vw) clamp(2rem, 5vw, 3.5rem);
+    padding: calc(var(--rc-pt, 5rem) + 1.5rem) 0 clamp(1.75rem, 4vw, 3rem);
+  }
+  .collage { position: absolute; inset: 0; z-index: -2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .collage img { width: 100%; height: 100%; max-width: none; object-fit: cover; filter: saturate(.7); }
+  .collage img:nth-child(n+6) { display: none; }
+  .collection-heading::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #09090b 6%, rgba(9,9,11,.72) 58%, rgba(9,9,11,.6)); }
+  .collection-heading-inner { width: min(calc(100vw - (var(--gutter) * 2)), var(--container-max)); margin-inline: auto; }
+  .collection-heading h1 { margin: 0; color: #fff; font: 400 clamp(76px, 15vw, 190px)/.88 "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .005em; text-transform: uppercase; }
+  .collection-heading h1 span, .collection-heading h1 em { display: block; }
+  .collection-heading h1 em { font-style: normal; color: var(--rc-brand); }
+  .collection-stats { display: flex; flex-wrap: wrap; gap: 6px clamp(20px, 5vw, 44px); margin: clamp(16px, 2.2vw, 30px) 0 0; padding: 0; }
+  .stat { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+  .stat dd { margin: 0; font: 400 clamp(28px, 6vw, 44px)/1 "Anton", Impact, sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+  .stat--accent dd { color: var(--rc-brand); }
+  .stat dt { font: 600 14px/1.2 Inter, system-ui, sans-serif; color: #d6d6db; }
+  .section-title { margin: 0 0 20px; color: #fff; font: 400 clamp(40px, 12vw, 96px)/.95 "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .005em; text-transform: uppercase; }
+  .section-title em { font-style: normal; color: var(--rc-brand); }
+  .recommendations { margin: 0 0 clamp(3.5rem, 8vw, 6rem); }
+  .poster-wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; grid-auto-rows: calc((100cqw - 40px) / 6 * 1.5); }
+  .poster-tile { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; border-radius: 14px; background: #1a1a1f; grid-column: span 2; grid-row: span 2; }
+  .poster-tile img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform .5s ease; }
+  .poster-tile:hover img, .poster-tile:focus-visible img { transform: scale(1.04); }
+  .poster-tile:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   .poster-tile--featured { grid-column: 1 / span 4; grid-row: span 4; }
   .poster-tile--right { grid-column: 3 / span 4; }
-  .poster-title { position: absolute; inset: auto 0 0; padding: 2.5rem .7rem .7rem; background: linear-gradient(180deg, transparent, rgba(0,0,0,.88)); color: #fff; font-size: clamp(.72rem, 1.4vw, 1.1rem); font-weight: 650; line-height: 1.15; }
-  .watched { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .poster-title { position: absolute; inset: auto 0 0; padding: 3rem 12px 12px; background: linear-gradient(180deg, transparent, rgba(9,9,11,.92)); color: #fff; font: 400 14px/1.05 "Anton", Impact, "Arial Narrow", sans-serif; text-transform: uppercase; opacity: 0; transition: opacity .25s ease; }
+  .poster-tile--featured .poster-title { opacity: 1; padding: 4rem 16px 16px; font-size: clamp(26px, 8vw, 40px); }
+  .poster-tile:hover .poster-title, .poster-tile:focus-visible .poster-title { opacity: 1; }
+  @media (hover: none) { .poster-tile:not(.poster-tile--featured) .poster-title { display: none; } }
+  .watched { margin-top: clamp(3rem, 7vw, 5rem); }
   @media (min-width: 768px) {
-    .poster-wall { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: calc((100cqw - 66px) / 12 * 1.5); }
+    .collage { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .collage img:nth-child(n+6) { display: block; }
+    .poster-wall { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: calc((100cqw - 88px) / 12 * 1.5); }
     .poster-tile--right { grid-column: 9 / span 4; }
+    .poster-tile--featured .poster-title { font-size: clamp(30px, 3.4vw, 48px); }
   }
   @media (min-width: 1100px) {
-    .poster-wall { grid-template-columns: repeat(16, minmax(0, 1fr)); grid-auto-rows: calc((100cqw - 90px) / 16 * 1.5); }
+    .poster-wall { grid-template-columns: repeat(16, minmax(0, 1fr)); grid-auto-rows: calc((100cqw - 120px) / 16 * 1.5); }
     .poster-tile--right { grid-column: 13 / span 4; }
   }
+  @media (prefers-reduced-motion: reduce) { .poster-tile img, .poster-title { transition: none; } }
 </style>
