@@ -1,12 +1,13 @@
 ---
-const { name, handle, avatar, banner, headline, bio, location, memberDate, interests = [], instagram, tiktok, stats = [], shared = [], isEnglish = false } = Astro.props;
+const { name, handle, avatar, banner, headline, bio, location, memberDate, interests = [], online = undefined, instagram, tiktok, stats = [], shared = [], isEnglish = false } = Astro.props;
 const instagramUrl = instagram ? `https://www.instagram.com/${instagram}/` : "";
 const tiktokUrl = tiktok ? `https://www.tiktok.com/@${tiktok}` : "";
 ---
 <section class="profile-editor" aria-label={isEnglish ? "Profile header" : "Encabezado del perfil"}>
   <div class="cover-preview" id="cover-preview" style={banner ? `background-image: url("${banner}")` : undefined}>
     <slot name="cover-actions" />
-    <span class="presence-status cover-presence" id="profile-presence" aria-label={isEnglish ? "Online" : "En línea"} hidden><span class="presence-dot"></span><span>{isEnglish ? "Online" : "En línea"}</span></span>
+    <slot name="identity-actions" />
+    <span class={`presence-status cover-presence ${online ? "is-online" : "is-offline"}`} id="profile-presence" data-online={online ? "true" : "false"}><span class="presence-dot"></span><span class="presence-label">{online ? (isEnglish ? "Online" : "En línea") : (isEnglish ? "Offline" : "Desconectado")}</span></span>
   </div>
   <div class="identity-editor">
     <div class="avatar-wrap">
@@ -18,7 +19,6 @@ const tiktokUrl = tiktok ? `https://www.tiktok.com/@${tiktok}` : "";
       <p class="handle" id="identity-aka">@{handle}</p>
       <slot name="rank" />
     </div>
-    <slot name="identity-actions" />
   </div>
   <slot name="editor-fields" />
 </section>
@@ -28,9 +28,8 @@ const tiktokUrl = tiktok ? `https://www.tiktok.com/@${tiktok}` : "";
   {(location || memberDate) && <p class="profile-member-line">{location ? location + " · " : ""}{isEnglish ? "Member since" : "Miembro desde"} {memberDate}</p>}
   {(instagram || tiktok) && <div class="profile-social-links">
     {instagram && <a class="profile-social-button" href={instagramUrl} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={`Instagram de ${name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none"/></svg></a>}
-    {tiktok && <a class="profile-social-button" href={tiktokUrl} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={`TikTok de ${name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2v12.1a4 4 0 1 1-3.5-4"/></svg></a>}
+    {tiktok && <a class="profile-social-button" href={tiktokUrl} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={`TikTok de ${name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.2a3.8 3.8 0 1 1-3.8-3.8"/><path d="M14 3c.4 2.6 2.1 4.2 5 4.4"/></svg></a>}
   </div>}
-  <div class="genre-tags" id="profile-genre-tags">{interests.map((genre) => <span>#{genre}</span>)}</div>
 </section>
 <section class="profile-stats" aria-label={isEnglish ? "Anime activity" : "Actividad anime"}>
   {stats.map((stat) => stat.href
@@ -55,7 +54,7 @@ const tiktokUrl = tiktok ? `https://www.tiktok.com/@${tiktok}` : "";
 .identity-editor{display:flex;align-items:end;gap:1rem;padding:0 1.5rem;margin-top:-3.4rem;position:relative;pointer-events:none}
 .identity-editor .avatar-wrap,.identity-editor .avatar-edit,.identity-editor .profile-edit-toggle,.identity-editor a,.identity-editor button,.identity-editor label{pointer-events:auto}
 .avatar-wrap{position:relative;flex:0 0 auto}
-.avatar-preview{display:block;width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid #090909;background:#242424}
+.avatar-preview{display:block;width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid #000;box-shadow:none;background:#242424}
 .avatar-edit{display:none;place-items:center;position:absolute;right:-2px;bottom:5px;width:36px;height:36px;border:2px solid #090909;border-radius:50%;background:var(--color-brand,#f94b24);color:#0a0a0c;cursor:pointer}
 .avatar-edit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .identity-copy{padding-bottom:.45rem;min-width:0;flex:1}
@@ -116,4 +115,14 @@ const tiktokUrl = tiktok ? `https://www.tiktok.com/@${tiktok}` : "";
 a.profile-stat:hover strong{color:var(--color-brand,#f94b24)}
 @media(max-width:520px){.profile-stats{margin-inline:1.25rem}}
 @media(min-width:900px){.identity-editor{padding-inline:2rem}.profile-about{max-width:780px;padding-inline:2rem}.profile-stats{max-width:780px;margin-inline:2rem}}
+
+/* ---- v3: pencil top-left, plain presence dot, no avatar ring ---- */
+.avatar-preview{box-shadow:none!important}
+.cover-preview .profile-edit-toggle{position:absolute;top:14px;left:14px;z-index:4;margin:0;width:46px;height:46px;flex:none;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff;cursor:pointer;pointer-events:auto}
+.cover-preview .profile-edit-toggle:hover{background:#fff;color:#0a0a0c}
+.cover-preview .profile-edit-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cover-presence{top:14px;right:14px}
+.presence-status{color:#fff}
+.presence-dot{background:#8d8d95;box-shadow:none}
+.presence-status.is-online .presence-dot{background:#35d06f}
 </style>
