@@ -500,3 +500,13 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Unified cover/avatar camera icons: same SVG appearance and 18px dimensions, pure black stroke on white controls (not gray).
 - No API, database, auth or Production changes. Preview verification pending.
 - Commit: `f9c8d267a79627081207d349d9f7d0d5b306a41c`.
+
+
+### In-place profile image cropper — 2026-12-26
+- Replaced `src/pages/profile/index.astro` with the complete user-supplied file (not a partial patch). It includes the compact editor and camera styling from the prior update.
+- Added a banner `Ajustar` action when a cover exists; it fetches the current cover and opens the cropper without selecting a new file.
+- Added avatar tap-to-adjust using the existing avatar URL; the separate white camera control continues to open the file picker.
+- New gallery selections open the cropper as an overlay over the editor. Applying exports a JPEG and uploads it through the existing `/api/auth/profile/media` endpoint; the preview updates in place.
+- Download failures display the requested localized red-status message. Avatar crop uses a circular frame and supports touch drag/pinch; cover uses a wide crop frame.
+- No API, database, migration, auth API or Production changes. Real authenticated upload and physical-mobile interaction remain unverified.
+- Commit: `065d738d6a9d86ef0801a0da9b01879645d5fbfa`.
