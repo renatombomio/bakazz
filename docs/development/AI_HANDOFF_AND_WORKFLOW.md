@@ -283,3 +283,12 @@ The current proposal for the anime request cache, internal APIs, AniList gateway
 - Preview homepage returned HTTP 200 and rendered the title `Episodios populares de la última semana` plus the actual date range `23 de noviembre – 29 de noviembre`.
 - Regression proof: ran the full test suite on the untouched base commit `7019cfee3f5ed32dfed411b634a63839cd677408`. It produced the same four failures as the current branch: one `poster-fallback.test.ts` assertion and three `ranks.test.ts` threshold assertions. Current weekly suite passes 15/15 and `pnpm build` succeeds; the full suite still reports 4 failures / 64 passes.
 - No Supabase schema, RPC, auth, design, or Production changes were made. No cron secret or credential value is documented here.
+
+
+## Search discovery rails — 2026-12-26
+
+- The Search landing view now orders its discovery sections as New discoveries, Most viewed, Hidden gems (only when unique items remain), the five genre rails (Action, Comedy, Thriller, Sports, Slice of Life), and Anime of the Year winners.
+- Genre rails reuse the existing `/api/anime-search?genre=...` filter behavior. Requests run sequentially; an individual genre failure does not block the remaining rails. No new API mode, database table, or migration is introduced.
+- Duplicate anime are removed across the discovery, popular, hidden-gem, and genre rails using anime IDs and normalized display titles.
+- Each genre rail links to the existing localized Search route with its genre query parameter. Spanish and English dictionaries must both contain `search.categoryAction`, `search.categoryComedy`, `search.categoryThriller`, `search.categorySports`, `search.categorySliceOfLife`, and `search.seeAll` because the English dictionary is type-checked against the Spanish dictionary.
+- Preview verification still required against real AniList-backed data: confirm all five rails, section order, duplicate suppression, localized “See all” links, mobile/desktop overflow, and initial load latency. Do not treat compilation alone as runtime verification.
