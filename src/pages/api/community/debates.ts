@@ -22,8 +22,10 @@ export const POST:APIRoute=async({request,cookies})=>{
   const image=form.get("image");
   const rawZoom=Number(form.get("imageZoom")??1);
   const rawPositionY=Number(form.get("imagePositionY")??50);
+  const rawPositionX=Number(form.get("imagePositionX")??50);
   const imageZoom=Number.isFinite(rawZoom)?Math.min(2.5,Math.max(1,rawZoom)):1;
   const imagePositionY=Number.isFinite(rawPositionY)?Math.min(100,Math.max(0,rawPositionY)):50;
+  const imagePositionX=Number.isFinite(rawPositionX)?Math.min(100,Math.max(0,rawPositionX)):50;
   if(title.length<8||title.length>120)return json({ok:false,error:"INVALID_TITLE"},400);
   if(rawBody.length>500)return json({ok:false,error:"INVALID_BODY"},400);
   if(!categories.has(category))return json({ok:false,error:"INVALID_CATEGORY"},400);
@@ -47,13 +49,16 @@ export const POST:APIRoute=async({request,cookies})=>{
    const width=orientedMetadata.width??0;
    const height=orientedMetadata.height??0;
    if(!width||!height)return json({ok:false,error:"INVALID_IMAGE"},400);
-   const cropWidth=Math.max(1,Math.round(width/imageZoom));
-   const cropHeight=Math.max(1,Math.round(height/imageZoom));
-   const cropLeft=Math.max(0,Math.floor((width-cropWidth)/2));
+   const frameRatio=4/3;
+   const baseCropWidth=Math.min(width,height*frameRatio);
+   const baseCropHeight=baseCropWidth/frameRatio;
+   const cropWidth=Math.max(1,Math.min(width,Math.round(baseCropWidth/imageZoom)));
+   const cropHeight=Math.max(1,Math.min(height,Math.round(baseCropHeight/imageZoom)));
+   const cropLeft=Math.max(0,Math.min(width-cropWidth,Math.round((width-cropWidth)*(imagePositionX/100))));
    const cropTop=Math.max(0,Math.min(height-cropHeight,Math.round((height-cropHeight)*(imagePositionY/100))));
    const webp=await sharp(oriented)
     .extract({left:cropLeft,top:cropTop,width:cropWidth,height:cropHeight})
-    .resize({width:1600,height:1600,fit:"inside",withoutEnlargement:true})
+    .resize({width:1600,height:1200,fit:"fill",withoutEnlargement:true})
     .webp({quality:82,effort:5}).toBuffer();
    if(!webp.length||webp.length>MAX_UPLOAD_BYTES)return json({ok:false,error:"INVALID_IMAGE"},400);
    imagePath=auth.user.id+"/"+crypto.randomUUID()+".webp";
