@@ -560,9 +560,8 @@ searchInput?.addEventListener("input",()=>{const query=searchInput.value.trim().
 .post{padding:22px 16px}
 .author{color:#fff;font-size:13px;font-weight:700}
 .author:hover{color:var(--db)}
-.body h2{margin:0 0 8px;font:400 clamp(26px,7vw,40px)/1.02 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:0;text-transform:uppercase;color:#fff}
-.body:hover h2{color:var(--db)}
-.tx{font-size:14px;color:#c9c9ce}
+.body h2{margin:0 0 6px;font:700 19px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em;text-transform:none;color:#fff}
+.tx{font-size:15px;line-height:1.5;color:#d2d2d7}
 .image-link{height:auto;aspect-ratio:4/3;border-radius:18px;margin-top:12px}
 .img{transition:transform .6s ease}.image-link:hover .img{transform:scale(1.04)}
 .tag{background:#1c1c22;color:#d6d6db}
@@ -614,8 +613,8 @@ searchInput?.addEventListener("input",()=>{const query=searchInput.value.trim().
 .sheet-top .publish:disabled{opacity:.32}
 .composer-content{gap:14px}
 .composer-avatar{width:46px;height:46px;flex-basis:46px;margin-top:4px;border:2px solid #0a0a0c}
-#debate-title{min-height:44px;color:#0a0a0c;font:400 clamp(30px,8.5vw,44px)/1 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em}
-#debate-title::placeholder{color:rgba(10,10,12,.42)}
+#debate-title{min-height:30px;color:#0a0a0c;font:700 22px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:none;letter-spacing:-.012em}
+#debate-title::placeholder{color:rgba(10,10,12,.5)}
 #debate-body{margin-top:10px;color:#0a0a0c;font-size:16px;font-weight:500;line-height:1.45}
 #debate-body::placeholder{color:rgba(10,10,12,.55)}
 .body-count{color:rgba(10,10,12,.6)}
@@ -672,4 +671,5 @@ searchInput?.addEventListener("input",()=>{const query=searchInput.value.trim().
 .act{min-width:44px;min-height:44px}
 .more{width:44px;height:44px}
 .search-toggle{width:48px;height:48px}
+@media(min-width:1000px){.body h2{font-size:22px}.tx{font-size:16px}}
 </style>
