@@ -447,3 +447,20 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Commits: `4e671fc` (shared profile header), `6e2c39b` (owner profile editor and save behavior).
 - The supplied 390px/1440px sandbox check is recorded as such; it is not a real-data or browser test. Vercel Preview build and authenticated save behavior remain pending verification.
 - No database, migrations, auth API, or Production changes were made.
+
+
+## Profile editor and presence refresh — 2026-12-26
+
+### Implementation
+- Replaced `src/components/profile/ProfileHeader.astro` with the supplied shared header: online/offline state is shown with a green/grey dot and localized label; the owner edit pencil is positioned at the upper-left of the cover; the avatar has no colored ring; rank remains a star-and-label treatment; Instagram and TikTok use recognizable inline SVG icons; genre tags are no longer rendered.
+- Replaced `src/pages/profile/index.astro` with the supplied owner profile implementation: the editor opens as a full-screen panel sliding in from the right, closes via the back control or Escape, includes cover/avatar previews and upload/crop flows, and retains profile fields, privacy control, save action and account deletion action. Saving updates the visible social icons and closes the editor after a successful response.
+- The owner profile explicitly passes `online={true}`. Visitor profiles already calculate presence from `last_seen_at` using a 150,000 ms threshold and pass the boolean to the shared header; the shared component now renders that state consistently. The existing visitor page was not replaced in this change.
+- The editor continues to use the existing profile and media endpoints. No API, database schema, migrations, auth configuration or Production changes were made.
+
+### Verification boundary
+- The supplied screenshots and sandbox checks are user-provided evidence at 390px. They do not establish a real authenticated Preview test. Verify the deployed Preview with a signed-in session, including opening/closing the editor, uploading/cropping avatar and cover, saving social handles, presence state on another user's profile, and account deletion confirmation (do not execute deletion as part of QA).
+- Astro/esbuild checks reported by the user apply to their sandbox. A fresh repository build and Preview deployment still need to be checked.
+
+### Commits
+- `42708ceba86008e87f77d393db52058b59cd957f` — `src/components/profile/ProfileHeader.astro`.
+- `67a60890a6e498e080b52ae6bd4ff246ea4fe5a8` — `src/pages/profile/index.astro`.
