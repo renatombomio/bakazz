@@ -309,40 +309,44 @@ export default function SearchView({ lang = "es" }: { lang?: Lang }) {
     <div className="search-view">
       <style>{`
         .search-view { width: 100%; color: #f2efe9; }
-        .search-view h1 { margin: 0 0 1.4rem; font: 800 clamp(2rem,4vw,2.5rem)/1.05 Inter,system-ui,sans-serif; letter-spacing: -.035em; }
-        .search-form { display:flex; align-items:center; gap:.7rem; height:52px; margin:0 0 1.1rem; padding:0 18px; border:0; border-radius:999px; background:#1c1c22; }
-        .search-form:focus-within { outline:2px solid #f472b6; outline-offset:3px; }
-        .search-form svg { flex:0 0 auto; color:#a6a2ad; }
-        .search-form input { flex:1; min-width:0; height:100%; border:0; outline:0; background:transparent; color:#f2efe9; font:400 15px/1.2 Inter,system-ui,sans-serif; }
+        .search-view { --sv-brand: var(--color-brand, #f94b24); }
+        .search-view h1 { margin: 0 0 1.4rem; color:#fff; font: 400 clamp(64px,19vw,150px)/.9 "Anton",Impact,"Arial Narrow",sans-serif; letter-spacing:.005em; text-transform:uppercase; }
+        .search-view h1::after { content:"."; color:var(--sv-brand); }
+        .search-form { display:flex; align-items:center; gap:.7rem; height:56px; margin:0 0 1.1rem; padding:0 20px; border:0; border-radius:999px; background:#fff; }
+        .search-form:focus-within { outline:2px solid #fff; outline-offset:3px; }
+        .search-form svg { flex:0 0 auto; color:#0a0a0c; }
+        .search-form input { flex:1; min-width:0; height:100%; border:0; outline:0; background:transparent; color:#0a0a0c; font:500 16px/1.2 Inter,system-ui,sans-serif; }
+        .search-form input::placeholder { color:#6b6b73; }
         .search-filter-bar { display:flex; align-items:center; gap:10px; min-height:32px; margin:0 0 1.45rem; min-width:0; }
-        .search-filter-trigger { padding:0; border:0; background:none; color:#f2efe9; font:700 15px/1.3 Inter,system-ui,sans-serif; cursor:pointer; }
+        .search-filter-trigger { padding:9px 18px; border:1.5px solid rgba(255,255,255,.6); border-radius:999px; background:none; color:#fff; font:700 14px/1.2 Inter,system-ui,sans-serif; cursor:pointer; }
+        .search-filter-trigger:hover { background:#fff; color:#0a0a0c; }
         .search-filter-summary { min-width:0; overflow:hidden; color:#c9c5cf; font:500 14px/1.3 Inter,system-ui,sans-serif; text-overflow:ellipsis; white-space:nowrap; }
         .search-filter-remove { margin-left:auto; flex:0 0 auto; padding:0; border:0; background:none; color:#c9c5cf; font:500 14px/1.3 Inter,system-ui,sans-serif; cursor:pointer; }
-        .search-filter-trigger:focus-visible,.search-filter-remove:focus-visible { outline:2px solid #f472b6; outline-offset:4px; border-radius:4px; }
-        .search-section-title { margin:0 0 1rem; color:#f2efe9; font:700 20px/1.2 Inter,system-ui,sans-serif; }
+        .search-filter-trigger:focus-visible,.search-filter-remove:focus-visible { outline:2px solid #fff; outline-offset:4px; border-radius:4px; }
+        .search-section-title { margin:0 0 1rem; color:#fff; font:400 34px/1 "Anton",Impact,"Arial Narrow",sans-serif; text-transform:uppercase; }
         .search-results-count { margin:0 0 1rem; color:#a6a2ad; font:400 14px/1.4 Inter,system-ui,sans-serif; }
         .search-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 8px; }
         .search-result { min-width:0; }
         .search-card { display:block; min-width:0; color:inherit; text-decoration:none; }
-        .search-poster { aspect-ratio:2/3; overflow:hidden; border-radius:8px; background:#1c1c22; }
+        .search-poster { aspect-ratio:2/3; overflow:hidden; border-radius:12px; background:#1c1c22; }
         .search-poster img { display:block; width:100%; height:100%; object-fit:cover; }
         .search-poster span { display:grid; width:100%; height:100%; place-items:center; padding:8px; color:#a6a2ad; font-size:12px; text-align:center; }
         .search-card h3 { display:-webkit-box; overflow:hidden; margin:7px 0 0; color:#d8d4de; font:500 12px/1.35 Inter,system-ui,sans-serif; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
         .search-state { margin:1rem 0; color:#a6a2ad; font:400 14px/1.4 Inter,system-ui,sans-serif; }
-        .search-more { display:block; margin:24px auto 0; padding:12px 20px; border:0; border-radius:999px; background:#1c1c22; color:#f2efe9; font:600 14px Inter,system-ui,sans-serif; cursor:pointer; }
+        .search-more { display:block; margin:24px auto 0; padding:12px 20px; border:0; border-radius:999px; background:#fff; color:#0a0a0c; font:700 14px Inter,system-ui,sans-serif; cursor:pointer; }
         .sf-back { position:fixed; inset:0; z-index:100; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.6); }
         .sf-sheet { display:flex; flex-direction:column; width:100%; max-height:88svh; padding:10px 16px calc(16px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; background:#131316; color:#f2efe9; animation:sf-up .22s ease-out; }
         .sf-grab { width:40px; height:4px; margin:0 auto 14px; border-radius:2px; background:#3a3a44; }
         .sf-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
-        .sf-head h2 { margin:0; font:700 18px/1.3 Inter,system-ui,sans-serif; }
+        .sf-head h2 { margin:0; font:400 30px/1 "Anton",Impact,"Arial Narrow",sans-serif; text-transform:uppercase; }
         .sf-clear { padding:0; border:0; background:none; color:#a6a2ad; font:500 14px Inter,system-ui,sans-serif; cursor:pointer; }
         .sf-body { min-height:0; overflow-y:auto; padding:0 0 6px; overscroll-behavior:contain; }
         .sf-lab { margin:16px 0 8px; color:#a6a2ad; font:400 14px/1.3 Inter,system-ui,sans-serif; }
         .sf-chips { display:flex; flex-wrap:wrap; gap:8px; }
         .sf-chip { padding:8px 14px; border:0; border-radius:999px; background:#1c1c22; color:#d8d4de; font:600 14px/1.25 Inter,system-ui,sans-serif; cursor:pointer; }
-        .sf-chip[aria-pressed="true"] { background:#ec4899; color:#fff; }
-        .sf-chip:focus-visible,.sf-clear:focus-visible,.sf-go:focus-visible { outline:2px solid #f472b6; outline-offset:3px; }
-        .sf-go { flex:0 0 auto; margin-top:14px; padding:15px; border:0; border-radius:999px; background:#ec4899; color:#fff; font:700 15px Inter,system-ui,sans-serif; cursor:pointer; }
+        .sf-chip[aria-pressed="true"] { background:#fff; color:#0a0a0c; }
+        .sf-chip:focus-visible,.sf-clear:focus-visible,.sf-go:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+        .sf-go { flex:0 0 auto; margin-top:14px; padding:15px; border:0; border-radius:999px; background:#fff; color:#0a0a0c; font:700 15px Inter,system-ui,sans-serif; cursor:pointer; }
         .sf-go:disabled { background:#2a2a31; color:#8d8993; cursor:default; }
         @keyframes sf-up { from { transform:translateY(24px); opacity:0; } to { transform:none; opacity:1; } }
         @media (prefers-reduced-motion:reduce) { .sf-sheet { animation:none; } }
@@ -366,34 +370,20 @@ export default function SearchView({ lang = "es" }: { lang?: Lang }) {
       {error && <p className="search-state" role="alert">{t("search.error")}</p>}
       {!loading && !error && !query.trim() && !hasFilters && (
         <>
-        <CategoryRail
-          title={t("search.newDiscoveries")}
-          subtitle={t("search.newDiscoveriesDescription")}
-          items={discoveryItems}
-        />
-        <CategoryRail
-          title={t("search.mostViewed")}
-          subtitle={t("search.mostViewedDescription")}
-          items={popularUniqueItems}
-          showScore={false}
-        />
-        <CategoryRail
-          title={t("search.hiddenGems")}
-          subtitle={t("search.hiddenGemsDescription")}
-          items={gemsItems}
-          showScore={true}
-        />
-        <AwardsTimeline
-          title={t("search.awardsTitle")}
-          subtitle={t("search.awardsDescription")}
-          editions={[
-            { year: 2026, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 182896))[0], title: "My Hero Academia FINAL SEASON" } },
-            { year: 2025, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 151807))[0], title: "Solo Leveling" } },
-            { year: 2024, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 145064))[0], title: "JUJUTSU KAISEN Season 2" } },
-            { year: 2023, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 120377))[0], title: "Cyberpunk: Edgerunners" } },
-            { year: 2022, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 110277))[0], title: "Attack on Titan Final Season Part 1" } },
-          ].filter((edition) => edition.anime.id)}
-        />
+          <CategoryRail title={t("search.newDiscoveries")} subtitle={t("search.newDiscoveriesDescription")} items={discoveryItems} />
+          <CategoryRail title={t("search.mostViewed")} subtitle={t("search.mostViewedDescription")} items={popularUniqueItems} showScore={false} />
+          <CategoryRail title={t("search.hiddenGems")} subtitle={t("search.hiddenGemsDescription")} items={gemsItems} showScore={true} />
+          <AwardsTimeline
+            title={t("search.awardsTitle")}
+            subtitle={t("search.awardsDescription")}
+            editions={[
+              { year: 2026, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 182896))[0], title: "My Hero Academia FINAL SEASON" } },
+              { year: 2025, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 151807))[0], title: "Solo Leveling" } },
+              { year: 2024, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 145064))[0], title: "JUJUTSU KAISEN Season 2" } },
+              { year: 2023, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 120377))[0], title: "Cyberpunk: Edgerunners" } },
+              { year: 2022, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 110277))[0], title: "Attack on Titan Final Season Part 1" } },
+            ].filter((edition) => edition.anime.id)}
+          />
         </>
       )}
       {!loading && !error && (query.trim() || hasFilters) && (
