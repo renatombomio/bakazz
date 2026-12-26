@@ -199,20 +199,34 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
 
   <main class="profile-page" data-anime-base={localizedPath(Astro.locals.lang, "/anime/")}>
     <section class="profile-card">
-      <ProfileHeader name={profile.name || `@${profile.aka}`} handle={profile.aka} avatar={profile.avatar_url} banner={profile.cover_url} headline={profile.headline} bio={profile.bio} location={profile.location} memberDate={memberDate} interests={profile.interests || []} instagram={profile.instagram} tiktok={profile.tiktok} isEnglish={isEnglish} stats={[{value:watched.length,label:isEnglish?"Viewed":"Vistos",href:localizedPath(lang,"/collection/")},{value:pending.length,label:isEnglish?"On my list":"En mi lista",href:localizedPath(lang,"/pending/")},{value:favoritesCount,label:isEnglish?"Favorites":"Favoritos",href:"#profile-favorites-grid"},{value:profileCommentsCount,label:isEnglish?"Comments":"Comentarios"}]}>
-  <button slot="cover-actions" class="media-edit cover-edit" id="choose-cover-button" type="button" hidden>{isEnglish ? "Add cover photo" : "Añadir foto de portada"}</button>
+      <ProfileHeader name={profile.name || `@${profile.aka}`} handle={profile.aka} avatar={profile.avatar_url} banner={profile.cover_url} headline={profile.headline} bio={profile.bio} location={profile.location} memberDate={memberDate} interests={profile.interests || []} online={true} instagram={profile.instagram} tiktok={profile.tiktok} isEnglish={isEnglish} stats={[{value:watched.length,label:isEnglish?"Viewed":"Vistos",href:localizedPath(lang,"/collection/")},{value:pending.length,label:isEnglish?"On my list":"En mi lista",href:localizedPath(lang,"/pending/")},{value:favoritesCount,label:isEnglish?"Favorites":"Favoritos",href:"#profile-favorites-grid"},{value:profileCommentsCount,label:isEnglish?"Comments":"Comentarios"}]}>
   <input slot="cover-actions" class="cover-file-input" id="cover-input" name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label={isEnglish ? "Choose cover photo" : "Elegir foto de portada"} />
-  <span slot="cover-actions" id="cover-upload-feedback" class="cover-upload-feedback" role="status" aria-live="polite"></span>
-  <label slot="avatar-actions" class="avatar-edit" for="avatar-input" aria-label={isEnglish ? "Change profile picture" : "Cambiar foto de perfil"} title={isEnglish ? "Change profile picture" : "Cambiar foto de perfil"}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
-  </label>
   <input slot="avatar-actions" class="file-input" id="avatar-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
   {currentRank && <div slot="rank" class="profile-rank-identity"><UserRankBadge rank={currentRank.key} size="compact" /><span>{currentRank.label}</span></div>}
   <button slot="identity-actions" class="profile-edit-toggle" id="toggle-profile-editor" type="button" aria-expanded="false" aria-controls="profile-editor-fields" aria-label={isEnglish ? "Edit profile information" : "Editar información del perfil"} title={isEnglish ? "Edit profile" : "Editar perfil"}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
   </button>
-  <div slot="editor-fields" class="editor-fields" id="profile-editor-fields" hidden>
-<h2 id="profile-editor-title">{isEnglish ? "Edit your information" : "Editar tu información"}</h2>
+  <div slot="editor-fields" class="editor-fields" id="profile-editor-fields" role="dialog" aria-modal="true" aria-labelledby="profile-editor-title" data-interests={JSON.stringify(profile.interests || [])} inert>
+<header class="editor-bar">
+            <button type="button" class="editor-back" id="close-profile-editor" aria-label={isEnglish ? "Back to profile" : "Volver al perfil"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <h2 id="profile-editor-title">{isEnglish ? "Edit profile" : "Editar perfil"}</h2>
+          </header>
+          <div class="editor-body">
+          <div class="edit-media">
+            <div class="edit-cover" id="edit-cover-preview" style={profile.cover_url ? `background-image: url("${profile.cover_url}")` : undefined}>
+              <button class="edit-cover-button" id="choose-cover-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+                <span>{profile.cover_url ? (isEnglish ? "Change cover photo" : "Cambiar foto de portada") : (isEnglish ? "Add cover photo" : "Añadir foto de portada")}</span>
+              </button>
+              <span id="cover-upload-feedback" class="cover-upload-feedback" role="status" aria-live="polite"></span>
+            </div>
+            <div class="edit-avatar-wrap">
+              <img class="edit-avatar" id="edit-avatar-preview" src={profile.avatar_url || "/images/profile-avatar-placeholder.svg"} alt="" />
+              <label class="edit-avatar-button" for="avatar-input" aria-label={isEnglish ? "Change profile picture" : "Cambiar foto de perfil"}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+              </label>
+            </div>
+          </div>
           <label>{isEnglish ? "Display name" : "Nombre"}
             <input id="profile-name" maxlength="24" autocomplete="name" value={profile.name || ""} placeholder={isEnglish ? "Your name" : "Tu nombre"} />
           </label>
@@ -224,10 +238,6 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
           </label>
           <label>{isEnglish ? "About me" : "Sobre mí"}
             <textarea id="profile-bio" maxlength="280" placeholder={isEnglish ? "Tell the community a little about yourself…" : "Cuéntale a la comunidad algo sobre ti…"}>{profile.bio || ""}</textarea>
-          </label>
-          <label>{isEnglish ? "Favourite anime genres" : "Géneros de anime favoritos"}
-            <input id="profile-interests" maxlength="180" value={(profile.interests || []).join(", ")} placeholder={isEnglish ? "Action, fantasy, psychological…" : "Acción, fantasía, psicológico…"} />
-            <span class="field-hint">{isEnglish ? "Separate genres with commas." : "Separa los géneros con comas."}</span>
           </label>
           <label>{isEnglish ? "Location (optional)" : "Ubicación (opcional)"}
             <input id="profile-location" maxlength="80" value={profile.location || ""} placeholder={isEnglish ? "City, country" : "Ciudad, país"} />
@@ -255,6 +265,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
             <button class="delete-account-button" id="delete-account-button" type="button">{isEnglish ? "Delete account" : "Eliminar cuenta"}</button>
             <p>{isEnglish ? "Permanently delete your account and its associated data." : "Elimina permanentemente tu cuenta y los datos asociados."}</p>
           </div>
+            </div>
   </div>
 </ProfileHeader>
 
@@ -610,7 +621,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
 
   /* Profile 2.0 — editorial hierarchy and rank progress. */
   .profile-member-line{margin:.55rem 0 0!important;color:#85818b!important;font-size:.76rem!important}
-  .profile-rank-identity{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:4px 12px 4px 6px;border-radius:999px;background:#fff;color:#0a0a0c;font-size:.78rem;font-weight:700}
+  .profile-rank-identity{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:0;background:none;color:#fff;font-size:.9rem;font-weight:700}
   .profile-rank-progress{margin:22px 1.5rem 8px;padding:0}
   @media(min-width:900px){.profile-rank-progress{max-width:780px;margin-inline:2rem}}
   .profile-rank-summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;color:#a5a5ad;font-size:.82rem;line-height:1.4}
@@ -628,6 +639,45 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
     .profile-stats{padding-left:1.25rem;padding-right:1.25rem}
     .profile-rank-progress{margin-left:1.25rem;margin-right:1.25rem;padding:0}
   }
+
+  /* ---- Edit screen: slides in from the right as its own screen ---- */
+  :global(html.profile-editor-open){overflow:hidden}
+  .editor-fields{position:fixed;inset:0;z-index:2000;display:block;padding:0;overflow-y:auto;overscroll-behavior:contain;background:#000;transform:translateX(100%);visibility:hidden;transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear .34s}
+  .editor-fields.is-open{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s}
+  @media (prefers-reduced-motion:reduce){.editor-fields,.editor-fields.is-open{transition:none}}
+  .editor-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.12)}
+  .editor-bar h2{margin:0;font:800 1.2rem/1.2 Inter,system-ui,sans-serif;color:#fff}
+  .editor-back{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1.5px solid rgba(255,255,255,.6);border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+  .editor-back:hover{background:#fff;color:#0a0a0c}
+  .editor-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .editor-back:focus-visible,.edit-cover-button:focus-visible,.edit-avatar-button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .editor-body{display:grid;gap:18px;width:min(100%,640px);margin:0 auto;padding:0 20px 40px}
+  .edit-media{position:relative;margin:0 -20px 36px}
+  .edit-cover{position:relative;display:grid;place-items:center;height:190px;background:linear-gradient(135deg,#24202a,#111) center/cover no-repeat}
+  .edit-cover::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.38)}
+  .edit-cover-button{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#0a0a0c;font:700 .95rem Inter,system-ui,sans-serif;cursor:pointer}
+  .edit-cover-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .edit-cover-button:hover{background:var(--color-brand,#f94b24)}
+  .edit-cover .cover-upload-feedback{z-index:3;left:12px;bottom:8px;max-width:90%}
+  .edit-avatar-wrap{position:absolute;left:20px;bottom:-34px;width:88px;height:88px}
+  .edit-avatar{display:block;width:88px;height:88px;border-radius:50%;object-fit:cover;border:4px solid #000;background:#242424}
+  .edit-avatar-button{position:absolute;right:-6px;bottom:-2px;display:grid;place-items:center;width:44px;height:44px;border:3px solid #000;border-radius:50%;background:#fff;color:#0a0a0c;cursor:pointer}
+  .edit-avatar-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .editor-body label{display:grid;gap:8px;color:#c9c9cf;font-size:.85rem;font-weight:600}
+  .editor-body input:not([type=checkbox]),.editor-body textarea{min-height:48px;border-radius:14px;font-size:1rem}
+  .editor-body textarea{min-height:110px}
+  .editor-body input:focus-visible,.editor-body textarea:focus-visible{outline:2px solid #fff;outline-offset:1px}
+  .editor-body .privacy-setting{display:flex;align-items:flex-start;gap:14px;padding:16px;border:1px solid rgba(255,255,255,.16);border-radius:14px}
+  .editor-body .privacy-setting input{flex:none;width:24px;height:24px;margin-top:2px}
+  .editor-actions{position:sticky;bottom:0;z-index:4;margin:6px -20px 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(0,0,0,0),#000 32%)}
+  .editor-body .save-profile{width:100%;min-height:52px;border:0;border-radius:999px;background:#fff;color:#0a0a0c;font:800 1rem Inter,system-ui,sans-serif;cursor:pointer}
+  .editor-body .save-profile:hover{background:var(--color-brand,#f94b24)}
+  .editor-body .save-profile:disabled{opacity:.6;cursor:wait}
+  #profile-feedback{margin:8px 0 0;color:var(--color-brand,#f94b24);font-size:.85rem;text-align:center}
+  .editor-body .upload-note{display:none}
+  .editor-body .account-danger-zone{margin-top:8px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);text-align:center}
+  .editor-body .account-danger-zone .delete-account-button{min-height:48px;padding:0 24px;border:1.5px solid rgba(239,68,68,.6);border-radius:999px;background:transparent;color:#f87171;font:700 .92rem Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+  .editor-body .account-danger-zone .delete-account-button:hover{background:#ef4444;color:#fff}
 </style>
 
 
@@ -639,24 +689,48 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
 
   // ClientRouter keeps the document alive between routes: delegate clicks to the
   // persistent document so controls work on every visit to /profile/.
+  function setProfileEditor(open: boolean) {
+    const fields = document.querySelector<HTMLElement>("#profile-editor-fields");
+    const toggle = document.querySelector<HTMLButtonElement>("#toggle-profile-editor");
+    if (!fields) return;
+    fields.classList.toggle("is-open", open);
+    fields.toggleAttribute("inert", !open);
+    document.documentElement.classList.toggle("profile-editor-open", open);
+    toggle?.setAttribute("aria-expanded", String(open));
+    if (open) { fields.scrollTop = 0; window.setTimeout(() => fields.querySelector<HTMLButtonElement>("#close-profile-editor")?.focus(), 320); }
+    else toggle?.focus();
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.querySelector("#profile-editor-fields.is-open")) setProfileEditor(false);
+  });
+  // Keep the edit screen previews in sync after cropper uploads.
+  const syncEditorMedia = () => {
+    const cover = document.querySelector<HTMLElement>("#cover-preview");
+    const editCover = document.querySelector<HTMLElement>("#edit-cover-preview");
+    if (cover && editCover && cover.style.backgroundImage) editCover.style.backgroundImage = cover.style.backgroundImage;
+    const avatar = document.querySelector<HTMLImageElement>("#avatar-preview");
+    const editAvatar = document.querySelector<HTMLImageElement>("#edit-avatar-preview");
+    if (avatar && editAvatar && avatar.src) editAvatar.src = avatar.src;
+    const label = document.querySelector<HTMLElement>("#choose-cover-button span");
+    if (label && cover?.style.backgroundImage) label.textContent = isEnglish ? "Change cover photo" : "Cambiar foto de portada";
+  };
+  const mediaObserver = new MutationObserver(syncEditorMedia);
+  const watchMedia = () => {
+    const cover = document.querySelector<HTMLElement>("#cover-preview");
+    const avatar = document.querySelector<HTMLImageElement>("#avatar-preview");
+    if (cover) mediaObserver.observe(cover, { attributes: true, attributeFilter: ["style"] });
+    if (avatar) mediaObserver.observe(avatar, { attributes: true, attributeFilter: ["src"] });
+  };
+  watchMedia();
+  document.addEventListener("astro:page-load", () => { mediaObserver.disconnect(); watchMedia(); });
+
   document.addEventListener("click", async (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
     const toggle = target.closest<HTMLButtonElement>("#toggle-profile-editor");
-    if (toggle) {
-      const editor = document.querySelector<HTMLElement>(".profile-editor");
-      const fields = document.querySelector<HTMLElement>("#profile-editor-fields");
-      const coverButton = document.querySelector<HTMLButtonElement>("#choose-cover-button");
-      if (!fields) return;
-      const opening = fields.hidden;
-      fields.hidden = !opening;
-      if (coverButton) coverButton.hidden = !opening;
-      editor?.classList.toggle("is-editing", opening);
-      toggle.setAttribute("aria-expanded", String(opening));
-      if (opening) fields.querySelector<HTMLInputElement>("input")?.focus();
-      return;
-    }
+    if (toggle) { setProfileEditor(true); return; }
+    if (target.closest("#close-profile-editor")) { setProfileEditor(false); return; }
 
     const deleteButton = target.closest<HTMLButtonElement>("#delete-account-button");
     if (deleteButton) {
@@ -924,72 +998,3 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
           bio: (document.querySelector<HTMLTextAreaElement>("#profile-bio")?.value || "").trim(),
           location: (document.querySelector<HTMLInputElement>("#profile-location")?.value || "").trim(),
           headline: (document.querySelector<HTMLInputElement>("#profile-headline")?.value || "").trim(),
-          interests: (document.querySelector<HTMLInputElement>("#profile-interests")?.value || "").split(",").map(value => value.trim()).filter(Boolean),
-          instagram: socialInstagram.value, tiktok: socialTiktok.value,
-          isPrivate: Boolean(document.querySelector<HTMLInputElement>("#profile-private")?.checked)
-        })
-      });
-      const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.error || copy("No se pudieron guardar los cambios.", "Could not save changes."));
-      const profile = result.profile || {};
-      const name = String(profile.name || (document.querySelector<HTMLInputElement>("#profile-name")?.value || "")).replace(/\s+/g, " ").trim();
-      const aka = profile.aka || (document.querySelector<HTMLInputElement>("#profile-aka")?.value || "").trim();
-      const nameNode = document.querySelector<HTMLElement>("#identity-name");
-      const akaNode = document.querySelector<HTMLElement>("#identity-aka");
-      if (nameNode) nameNode.textContent = name || "@" + aka;
-      if (akaNode) akaNode.textContent = "@" + aka;
-      for (const [selector,value,tag,id] of [
-        ["#profile-headline-view",(document.querySelector<HTMLInputElement>("#profile-headline")?.value || "").trim(),"h1","profile-headline-view"],
-        ["#profile-bio-view",(document.querySelector<HTMLTextAreaElement>("#profile-bio")?.value || "").trim(),"p","profile-bio-view"]
-      ] as const) {
-        let node = document.querySelector<HTMLElement>(selector);
-        if (!value) node?.remove();
-        else if (node) node.textContent = value;
-        else { node = document.createElement(tag); node.id = id; node.textContent = value; document.querySelector(".profile-about")?.prepend(node); }
-      }
-      const interests = (document.querySelector<HTMLInputElement>("#profile-interests")?.value || "").split(",").map(v=>v.trim()).filter(Boolean);
-      const tags = document.querySelector<HTMLElement>("#profile-genre-tags");
-      if (tags) tags.replaceChildren(...interests.map(genre=>{const span=document.createElement("span");span.textContent="#"+genre;return span;}));
-      let links = document.querySelector<HTMLElement>(".profile-social-links");
-      if (socialInstagram.value || socialTiktok.value) {
-        if (!links) { links=document.createElement("div"); links.className="profile-social-links"; document.querySelector(".profile-about")?.append(links); }
-        links.replaceChildren();
-        for (const [kind,handle] of [["instagram",socialInstagram.value],["tiktok",socialTiktok.value]] as const) {
-          if (!handle) continue;
-          const link=document.createElement("a"); link.className="profile-social-button"; link.target="_blank"; link.rel="noopener noreferrer nofollow ugc";
-          link.href=kind==="instagram" ? "https://www.instagram.com/"+handle+"/" : "https://www.tiktok.com/@"+handle;
-          link.setAttribute("aria-label",(kind==="instagram"?"Instagram":"TikTok")+" de "+name);
-          link.textContent=kind==="instagram"?"IG":"♪"; links.append(link);
-        }
-      } else links?.remove();
-      const fields = document.querySelector<HTMLElement>("#profile-editor-fields");
-      const editor = document.querySelector<HTMLElement>(".profile-editor");
-      const toggle = document.querySelector<HTMLButtonElement>("#toggle-profile-editor");
-      const coverButton = document.querySelector<HTMLButtonElement>("#choose-cover-button");
-      if (fields) fields.hidden = true;
-      if (coverButton) coverButton.hidden = true;
-      editor?.classList.remove("is-editing");
-      toggle?.setAttribute("aria-expanded","false");
-      if (feedback) feedback.textContent = "";
-      window.scrollTo({top:0,behavior:"smooth"});
-      let toast=document.querySelector<HTMLElement>("#profile-saved-toast");
-      if (!toast) { toast=document.createElement("div"); toast.id="profile-saved-toast"; toast.setAttribute("role","status"); document.body.append(toast); }
-      toast.textContent=copy("Cambios guardados","Changes saved");
-      toast.classList.add("visible");
-      window.setTimeout(()=>toast?.classList.remove("visible"),2600);
-    } catch (error) {
-      if (feedback) feedback.textContent = error instanceof Error ? error.message : copy("Error al guardar.", "Save error.");
-    } finally {
-      button.disabled = false;
-      validateSocialFields();
-    }
-  });
-
-
-    // Nombre: una sola línea, sin dobles espacios ni saltos de línea.
-    document.querySelector<HTMLInputElement>("#profile-name")?.addEventListener("input", (event) => {
-      const input = event.currentTarget as HTMLInputElement;
-      const clean = input.value.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").replace(/^\s+/, "");
-      if (clean !== input.value) input.value = clean;
-    });
-</script>
