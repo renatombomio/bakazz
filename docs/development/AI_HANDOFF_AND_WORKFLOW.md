@@ -323,3 +323,23 @@ Applied the supplied Ren no Sen visual update exclusively on `bakazz`:
 - `pnpm test`: 89 passed, 4 failed (2 suites). The same four failures were already present on the pre-change baseline: one assertion in `poster-fallback.test.ts` and three rank-threshold assertions in `ranks.test.ts`. No related files were changed.
 - Build-generated untracked `public/emoji-data/` was removed; working tree was clean after verification.
 - Production, Supabase, migrations, middleware, authentication, environment variables and the personal collection data were not modified.
+
+## Ren no Sen bookshelf — inline title wall option B — 2026-12-26
+
+### Implementation
+Replaced the bookshelf-spine interaction in `src/components/archive/BookshelfSelection.tsx` with the approved inline title-wall design:
+
+- Anime titles flow as one continuous typographic wall in Anton, uppercase, with orange slash separators.
+- Hovered/selected titles turn brand orange; the selected title is underlined.
+- Clicking, keyboard focus, and mouse hover preserve the existing selection behavior; touch devices select on tap.
+- The selected anime preview appears below a white divider with cover, title and translated “view” link.
+- Removed spine columns, random heights, per-item background colors and shadows.
+- Uses the existing `items`, cover URLs, anime hrefs and `renCollection.view` translation. No API requests or data changes.
+
+### Verification
+- Commit: `bdecf05aaa26140cdf1b3a22f171afecfee0d21c` — `Replace bookshelf with inline title wall selection`.
+- `pnpm install --frozen-lockfile`: completed.
+- `pnpm build`: passed.
+- `pnpm test`: 89 passed, 4 failed (same pre-existing failures in `poster-fallback.test.ts` and `ranks.test.ts`).
+- Working tree cleaned of generated `public/emoji-data/`.
+- No production, Supabase, migrations, middleware, authentication, environment variables or personal collection data were modified.
