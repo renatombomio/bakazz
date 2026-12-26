@@ -217,7 +217,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
               <div class="edit-cover-actions">
                 <button class="edit-cover-button" id="choose-cover-button" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
-                <span>{profile.cover_url ? (isEnglish ? "Change cover photo" : "Cambiar foto de portada") : (isEnglish ? "Add cover photo" : "Añadir foto de portada")}</span>
+                <span>{profile.cover_url ? (isEnglish ? "Change cover" : "Cambiar portada") : (isEnglish ? "Add cover photo" : "Añadir foto de portada")}</span>
               </button>
                 {profile.cover_url && <button class="edit-cover-button is-secondary" id="adjust-cover-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/></svg><span>{isEnglish ? "Adjust" : "Ajustar"}</span></button>}
               </div>
@@ -753,6 +753,16 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .image-cropper .cropper-actions{gap:12px}
   .image-cropper .cropper-actions button{flex:1;min-height:52px;min-width:0;font-size:.95rem}
   .image-cropper .cropper-apply{background:#fff!important;color:#0a0a0c!important}
+
+  /* ---- Edit screen header: roomy cover, compact buttons, avatar clear of the form ---- */
+  .edit-media{margin:0 -16px 44px}
+  .edit-cover{height:150px;align-content:center}
+  .edit-cover-actions{flex-wrap:nowrap;gap:8px;padding:0 10px}
+  .edit-cover-button{min-height:40px;padding:0 14px;gap:7px;font-size:.82rem;white-space:nowrap}
+  .edit-cover-button svg{width:16px!important;height:16px!important}
+  .edit-avatar-wrap{left:16px;bottom:-38px;width:76px;height:76px}
+  .edit-avatar-hit,.edit-avatar{width:76px!important;height:76px!important}
+  .edit-avatar-button{width:34px!important;height:34px!important;right:-6px;bottom:-2px}
 </style>
 
 
@@ -788,7 +798,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
     const editAvatar = document.querySelector<HTMLImageElement>("#edit-avatar-preview");
     if (avatar && editAvatar && avatar.src) editAvatar.src = avatar.src;
     const label = document.querySelector<HTMLElement>("#choose-cover-button span");
-    if (label && cover?.style.backgroundImage) label.textContent = isEnglish ? "Change cover photo" : "Cambiar foto de portada";
+    if (label && cover?.style.backgroundImage) label.textContent = isEnglish ? "Change cover" : "Cambiar portada";
   };
   const mediaObserver = new MutationObserver(syncEditorMedia);
   const watchMedia = () => {
