@@ -427,3 +427,13 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Compiled page stylesheet contains the orange composer panel, 4:3 image frame, single-row horizontal categories, and coarse-pointer touch rules.
 - The merged source retains the anime autocomplete and avatar fallback; the current API file hash remained unchanged during this update and still includes the 4:3 crop plus horizontal/vertical position handling.
 - The Preview request was unauthenticated. Signed-in touch gestures and a real image upload/publication remain to be tested manually.
+
+
+## Profile header name and typography — 2026-12-26
+
+- Replaced `src/components/profile/ProfileHeader.astro` with the supplied shared header: display name and handle are separate, the name/headline/stat values use bold Inter, and the section headings remain controlled by the profile sections component (Anton retained there).
+- Replaced `src/pages/profile/index.astro` with the supplied owner-profile version. It passes `profile.name || `@${profile.aka}`` as the display name and updates the visible name/handle immediately after a successful profile save.
+- Updated `src/pages/u/[aka].astro` so visitor profiles use `profile.name` with the same @handle fallback rather than passing the handle as the display name.
+- Commits: `8baf6c2` (shared header), `a0c4e96` (owner profile), `2beb3bf` (visitor profile).
+- No API, database, migration, authentication, or Production changes were made.
+- Preview build and authenticated profile rendering/edit-save behavior still require verification. The supplied layout check was performed in a sandbox, not against live profile data.
