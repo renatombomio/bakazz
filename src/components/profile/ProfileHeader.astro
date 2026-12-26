@@ -14,7 +14,7 @@ const tiktokUrl = tiktok ? `https://www.tiktok.com/@${tiktok}` : "";
       <slot name="avatar-actions" />
     </div>
     <div class="identity-copy">
-      <h2 id="identity-name">{name}</h2>
+      <h2 id="identity-name" title={String(name).replace(/\s+/g," ").trim()}>{String(name).replace(/\s+/g," ").trim()}</h2>
       <p class="handle" id="identity-aka">@{handle}</p>
       <slot name="rank" />
     </div>
@@ -95,7 +95,8 @@ const tiktokUrl = tiktok ? `https://www.tiktok.com/@${tiktok}` : "";
 .cover-preview{height:clamp(230px,36vw,400px)}
 .cover-preview::after{background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 70%,#000 100%)}
 .avatar-preview{border:4px solid #000;box-shadow:0 0 0 3px var(--color-brand,#f94b24)}
-.identity-copy h2{margin:.1rem 0 .1rem;font:800 clamp(1.9rem,7.5vw,3rem)/1.02 Inter,system-ui,sans-serif;letter-spacing:-.035em;text-transform:none}
+.identity-copy h2{margin:.1rem 0 .1rem;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal;font:800 clamp(1.35rem,6vw,3rem)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.03em;text-transform:none}
+.identity-copy .handle{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .identity-copy .handle{display:block;margin:0;color:#c9c9cf;font-size:1rem;font-weight:600}
 .profile-edit-toggle{width:46px;height:46px;flex-basis:46px;border:1.5px solid rgba(255,255,255,.6);background:transparent}
 .profile-edit-toggle:hover{background:#fff;color:#0a0a0c}
