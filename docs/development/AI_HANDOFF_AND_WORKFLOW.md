@@ -400,3 +400,12 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Commits: `f45ccfc` (composer autocomplete and avatar fallback), `10e373e` (server image crop alignment).
 - No database schema, migrations, auth policy, Supabase configuration, or Production changes.
 - Verification pending: Vercel Preview build, page response, and AniList search endpoint behavior. Actual browser interaction and image-upload persistence still require a signed-in browser test.
+
+
+### Preview verification — composer fixes (2026-12-26)
+
+- Vercel Preview for commit `17f5798`: READY at `https://bakazz-1bql5bpp2-rene-webs1.vercel.app`.
+- `/community/debates/` and `/en/community/debates/`: HTTP 200 with the expected language attribute.
+- Existing AniList search endpoint tested with `q=one piece`: HTTP 200, `success:true`, results include AniList IDs, English/Romaji titles and years.
+- Crop math checked against the browser preview formula for landscape, portrait and square images at multiple zoom/focal positions; server and client crop windows matched (at most 1 px rounding difference).
+- The Preview request was unauthenticated, so the signed-in composer fields were not server-rendered in that check. No real signed-in publish/upload test or interactive browser test has been performed yet.
