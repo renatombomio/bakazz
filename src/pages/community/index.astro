@@ -2,6 +2,7 @@
 export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/layout/Navbar.astro";
+import NkTitle from "../../components/community/NkTitle.astro";
 import CommunityPeople from "../../components/community/CommunityPeople.astro";
 import CommunitySearchController from "../../components/community/CommunitySearchController";
 import WeeklyDuel from "../../components/community/WeeklyDuel";
@@ -104,10 +105,10 @@ try{
 const age=(v:string)=>{const m=Math.max(0,Math.floor((Date.now()-new Date(v).getTime())/60000));if(en){if(m<1)return"now";if(m<60)return m+"m";if(m<1440)return Math.floor(m/60)+"h";return Math.floor(m/1440)+"d";}if(m<1)return"ahora";if(m<60)return m+" min";if(m<1440)return Math.floor(m/60)+" h";return Math.floor(m/1440)+" d";};
 const cats:Record<string,string>=en?{anime:"Anime",characters:"Characters",theories:"Theories",comparisons:"Comparisons",manga:"Manga",general:"General"}:{anime:"Anime",characters:"Personajes",theories:"Teorías",comparisons:"Comparaciones",manga:"Manga",general:"General"};
 ---
-<Layout title={en?"Community — BAKAZZ":"Comunidad — BAKAZZ"}>
+<Layout title="Nakamas — BAKAZZ">
 <Navbar/>
 <main id="main-content" class="community-feed">
- <header class="community-top"><h1>{en?"Community":"Comunidad"}</h1></header>
+ <header class="community-top"><h1>Nakamas<span>.</span></h1></header>
  <label class="srch"><span class="sr-only">{en?"Search debates or people":"Busca un debate o a alguien"}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="community-search" data-search-api={localizedPath(Astro.locals.lang, "/api/community/search/")} type="search" placeholder={en?"Search debates or people":"Busca un debate o a alguien"} autocomplete="off"/></label>
  <div class="community-top">
  <CommunitySearchController client:load api={localizedPath(Astro.locals.lang, "/api/community/search/")} lang={en?"en":"es"} t={{all:t("community.search.all"),users:t("community.search.users"),debates:t("community.search.debates"),seeAll:t("community.search.seeAll"),more:t("community.search.more"),similar:t("community.search.similar"),stats:en?"{seen} seen · {favorites} favorites":"{seen} vistos · {favorites} favoritos",empty:en?"No results for":"No encontramos nada con",emptyHint:t("community.search.emptyHint")}}/>
@@ -116,16 +117,16 @@ const cats:Record<string,string>=en?{anime:"Anime",characters:"Characters",theor
  <div class="community-top">
   <WeeklyDuel client:visible initial={duelInitial} loggedIn={!!Astro.locals.bakazzUser} loginHref={localizedPath(Astro.locals.lang, "/login/")} voteUrl={localizedPath(Astro.locals.lang, "/api/duel/vote/")} next={localizedPath(Astro.locals.lang, "/community/")} t={duelText} />
  </div>
- <section class="community-trending-section"><div class="sec"><h2>{en?"Trending debate":"Debate en tendencia"}</h2><a href={base+"/community/debates/"}>{t("community.search.seeAll")}</a></div>
+ <section class="community-trending-section"><div class="sec"><NkTitle title={en?"Trending debate":"Debate en tendencia"}/><a href={base+"/community/debates/"}>{t("community.search.seeAll")}</a></div>
  {debatesError||debateLikesError?<p class="community-note">{en?"Debates are temporarily unavailable.":"Los debates no están disponibles temporalmente."}</p>:trendingDebate?(()=>{const d:any=trendingDebate;const p=Array.isArray(d.profiles)?d.profiles[0]:d.profiles;return <article class="post community-searchable" data-search={[d.title,d.body,d.category,p?.aka].join(" ").toLowerCase()}><div class="hd"><a class="author" href={base+"/u/"+encodeURIComponent(p?.aka||"")+"/"}><img class="av" src={p?.avatar_url||"/images/profile-avatar-placeholder.svg"} alt="" loading="lazy"/><span>@{p?.aka}</span></a><time>{age(d.created_at)}</time></div><div class="post-content"><a class="post-main" href={base+"/community/debates/"+d.id+"/"}><h3>{d.title}</h3>{d.body&&<p class="tx">{d.body}</p>}</a>{d.image_path&&d.image_status==="approved"&&<a class="community-debate-image" href={supabase.storage.from("debate-images").getPublicUrl(d.image_path).data.publicUrl} target="_blank" rel="noreferrer"><img src={supabase.storage.from("debate-images").getPublicUrl(d.image_path).data.publicUrl} alt={d.title} loading="lazy"/></a>}<div class="tags"><span class="tag">{cats[d.category]||"General"}</span></div></div><div class="acts"><a class="act" href={base+"/community/debates/"+d.id+"/"} aria-label={en?"Likes":"Me gusta"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg><span>{trendingDebateStats.likes}</span></a><a class="act" href={base+"/community/debates/"+d.id+"/"} aria-label={en?"Comments":"Comentarios"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1-4.5A7.5 7.5 0 1 1 20 11.5Z"/></svg><span>{trendingDebateCommentsCount??0}</span></a><button class="act share" type="button" data-share-url={base+"/community/debates/"+d.id+"/"} aria-label={en?"Share debate":"Compartir debate"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg></button></div></article>})():<p class="community-note">{en?"No liked debates yet.":"Todavía no hay debates con me gusta."}</p>}
  </section>
  <section class="members-section">
-  <div class="sec"><h2>{en?"People on BAKAZZ":"Gente en BAKAZZ"}</h2></div>
+  <div class="sec"><NkTitle title={en?"People on BAKAZZ":"Gente en BAKAZZ"}/></div>
   {members.length?<div class="community-searchable" data-search={members.map((m:any)=>["@"+m.aka,m.headline,m.bio,...(m.interests??[])].filter(Boolean).join(" ")).join(" ").toLowerCase()}>
    <CommunityPeople title={en?"People on BAKAZZ":"Gente en BAKAZZ"} members={members.map((m:any)=>({id:m.id,username:m.aka,avatar:m.avatar_url,isOnline:Boolean(m.last_seen_at&&Date.now()-new Date(m.last_seen_at).getTime()<=120_000),href:base+"/u/"+encodeURIComponent(m.aka)+"/"}))} max={9}/>
   </div>:<p class="community-note">{membersError?(en?"Could not load members.":"No se han podido cargar los miembros."):(en?"No public members found.":"No hay miembros públicos disponibles.")}</p>}
  </section>
- <section class="community-top-anime-section"><div class="sec"><h2>{en?"Most loved anime":"Animes más queridos"}</h2></div>
+ <section class="community-top-anime-section"><div class="sec"><NkTitle title={en?"Most loved anime":"Animes más queridos"}/></div>
  {animeLikesError?<p class="community-note">{en?"Anime ranking is temporarily unavailable.":"El ranking de anime no está disponible temporalmente."}</p>:topAnime.length?<div class="top-anime-layout">
   <a class="top-anime-feature" href={base+"/anime/"+topAnime[0].id+"/"}>
   {topAnimeMetadata.get(topAnime[0].id)?.cover && <img class="top-anime-feature-cover" src={topAnimeMetadata.get(topAnime[0].id)?.cover??""} alt="" loading="lazy"/>}
@@ -137,7 +138,7 @@ const cats:Record<string,string>=en?{anime:"Anime",characters:"Characters",theor
  <div class="top-anime-list">{topAnime.slice(1).map((anime,index)=><a class="top-anime-row" href={base+"/anime/"+anime.id+"/"}><span class="top-anime-position">#{index+2}</span>{topAnimeMetadata.get(anime.id)?.cover && <img src={topAnimeMetadata.get(anime.id)?.cover??""} alt="" loading="lazy"/>}<span class="top-anime-name">{topAnimeMetadata.get(anime.id)?.title??("Anime #"+anime.id)}</span><span class="top-anime-row-likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg>{anime.likes.toLocaleString(en?"en":"es")}</span></a>)}</div>
  </div>:<p class="community-note">{en?"No anime likes yet.":"Todavía no hay animes con me gusta."}</p>}
  </section>
- <section class="community-top-characters-section"><div class="sec"><h2>{en?"Most loved characters":"Personajes más queridos"}</h2></div>
+ <section class="community-top-characters-section"><div class="sec"><NkTitle title={en?"Most loved characters":"Personajes más queridos"}/></div>
  {characterLikesError?<p class="community-note">{en?"Character ranking is temporarily unavailable.":"El ranking de personajes no está disponible temporalmente."}</p>:topCharacters.length?<div class="top-character-layout">
   {topCharacters.map((character,index)=><article class={"top-character-card"+(index===0?" is-featured":"")}>
    <span class="top-character-position">#{index+1}</span>
@@ -146,7 +147,7 @@ const cats:Record<string,string>=en?{anime:"Anime",characters:"Characters",theor
   </article>)}
  </div>:<p class="community-note">{en?"No character likes yet.":"Todavía no hay personajes con me gusta."}</p>}
  </section>
- <section class="activity-section"><div class="sec"><h2>{en?"Recent activity":"Actividad reciente"}</h2></div>
+ <section class="activity-section"><div class="sec"><NkTitle title={en?"Recent activity":"Actividad reciente"}/></div>
  {activity.length?<div class="activity-feed">{activity.map(x=><article class="actv"><a href={base+"/u/"+encodeURIComponent(x.aka)+"/"} aria-label={"@"+x.aka}><img class="av" src={x.avatar||"/images/profile-avatar-placeholder.svg"} alt="" loading="lazy"/></a><div class="t"><a href={base+"/u/"+encodeURIComponent(x.aka)+"/"}><b>@{x.aka}</b></a> {x.kind==="like"?(en?"liked":"le ha gustado"):x.kind==="joined"?(en?"joined BAKAZZ":"se ha unido a BAKAZZ"):(en?"commented on":"ha comentado en")} {x.animeId!==null&&<a href={base+"/anime/"+x.animeId+"/"}><q>{x.animeTitle}</q></a>}{x.kind==="comment"&&x.content&&<span class="activity-quote"> “{x.content}”</span>}</div><em>{age(x.created)}</em></article>)}</div>:<p class="community-note">{en?"No recent activity yet.":"Todavía no hay actividad reciente."}</p>}
  </section><section id="community-search-results" class="community-search-results" aria-live="polite" hidden>
   <div id="community-search-tabs" class="community-search-tabs" role="tablist" aria-label={en?"Search result type":"Tipo de resultado"}>
@@ -176,38 +177,57 @@ const cats:Record<string,string>=en?{anime:"Anime",characters:"Characters",theor
 .community-trending-section .act{min-width:40px;min-height:40px;padding:0 4px}
 .community-top-anime-section{padding-bottom:18px}
 .community-top-characters-section{padding:0 0 18px}
-.top-character-layout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:4px 16px 12px}
-.top-character-card{position:relative;min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#121114;color:#fff}
-.top-character-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#202024}
-.top-character-position{position:absolute;z-index:1;top:7px;left:7px;padding:4px 7px;border-radius:999px;background:rgba(0,0,0,.78);font-size:10px;font-weight:800}
-.top-character-info{display:grid;gap:5px;padding:8px}
-.top-character-info strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:11px;line-height:1.2}
-.top-character-info span{color:#aaa4b0;font-size:10px;font-weight:700}
-.top-character-card.is-featured{border-color:rgba(242,197,216,.4)}
-@media(max-width:600px){.top-character-layout{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-left:12px;padding-right:12px}.top-character-card:nth-child(n+4){display:block}.top-character-card.is-featured{grid-row:span 1}}
+.top-character-layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:18px 16px 12px}
+.top-character-card{position:relative;min-width:0;overflow:hidden;border-radius:16px;background:#131316;color:#fff}
+.top-character-card img{display:block;width:100%;max-width:none;aspect-ratio:3/4;object-fit:cover;background:#202024}
+.top-character-position{position:absolute;z-index:1;top:8px;left:8px;min-width:30px;padding:4px 8px 3px;border-radius:999px;background:var(--color-brand,#f94b24);color:#0a0a0c;font:400 14px/1 "Anton",Impact,"Arial Narrow",sans-serif;text-align:center}
+.top-character-info{display:grid;gap:4px;padding:10px 10px 12px}
+.top-character-info strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 13px/1.2 Inter,system-ui,sans-serif}
+.top-character-info span{color:#a5a5ad;font-size:12px;font-weight:600}
+.top-character-card.is-featured{outline:2px solid var(--color-brand,#f94b24);outline-offset:-2px}
 
-.top-anime-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;padding:4px 16px 12px}
-.top-anime-feature{position:relative;display:flex;min-height:310px;flex-direction:column;justify-content:flex-end;gap:8px;padding:16px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#24202a,#09090b);color:#fff;text-decoration:none;isolation:isolate}
-.top-anime-feature:after{position:absolute;z-index:-1;inset:0;content:"";background:linear-gradient(180deg,rgba(0,0,0,.08) 15%,rgba(0,0,0,.88) 100%)}
-.top-anime-feature-cover{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
-.top-anime-feature-rank{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f2c5d8}
-.top-anime-feature-title{font-size:clamp(19px,3vw,27px);font-weight:850;line-height:1.08;letter-spacing:-.035em}
-.top-anime-likes,.top-anime-row-likes{display:inline-flex;align-items:center;gap:6px;color:#f2efe9;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums}
-.top-anime-likes svg,.top-anime-row-likes svg{width:17px;height:17px;fill:var(--color-accent);stroke:var(--color-accent);stroke-width:1.5}
-.top-anime-list{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
-.top-anime-row{display:grid;grid-template-columns:24px 42px minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;gap:3px 8px;min-width:0;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#f2efe9;text-decoration:none}
-.top-anime-row img{grid-column:2;grid-row:1/3;width:42px;height:56px;border-radius:6px;object-fit:cover;background:#202024}
-.top-anime-position{grid-column:1;grid-row:1/3;color:#8e8993;font-size:12px;font-weight:800}
-.top-anime-name{grid-column:3;grid-row:1;align-self:end;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;font-weight:750;line-height:1.25}
-.top-anime-row-likes{grid-column:3;grid-row:2;align-self:start;font-size:11px;color:#a39fa9}
+.top-anime-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;padding:18px 16px 12px}
+.top-anime-feature{position:relative;display:flex;min-height:330px;flex-direction:column;justify-content:flex-end;gap:8px;padding:16px;border-radius:18px;overflow:hidden;background:#131316;color:#fff;text-decoration:none;isolation:isolate}
+.top-anime-feature:after{position:absolute;z-index:-1;inset:0;content:"";background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.9) 100%)}
+.top-anime-feature-cover{position:absolute;z-index:-2;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 25%;transition:transform .6s ease}
+.top-anime-feature:hover .top-anime-feature-cover{transform:scale(1.04)}
+.top-anime-feature-rank{font:400 18px/1 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--color-brand,#f94b24)}
+.top-anime-feature-title{font:400 clamp(26px,7vw,40px)/1 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;color:#fff}
+.top-anime-likes,.top-anime-row-likes{display:inline-flex;align-items:center;gap:6px;color:#f2efe9;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.top-anime-likes svg,.top-anime-row-likes svg{width:17px;height:17px;fill:var(--color-brand,#f94b24);stroke:var(--color-brand,#f94b24);stroke-width:1.5}
+.top-anime-list{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:4px}
+.top-anime-row{display:grid;grid-template-columns:34px 44px minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;gap:3px 8px;min-width:0;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.14);color:#f2efe9;text-decoration:none}
+.top-anime-row img{grid-column:2;grid-row:1/3;width:44px;height:60px;max-width:none;border-radius:8px;object-fit:cover;background:#202024}
+.top-anime-position{grid-column:1;grid-row:1/3;font:400 26px/1 "Anton",Impact,"Arial Narrow",sans-serif;color:transparent;-webkit-text-stroke:1.3px var(--color-brand,#f94b24)}
+.top-anime-name{grid-column:3;grid-row:1;align-self:end;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;font-weight:700;line-height:1.2}
+.top-anime-row:hover .top-anime-name{color:var(--color-brand,#f94b24)}
+.top-anime-row-likes{grid-column:3;grid-row:2;align-self:start;font-size:12px;color:#a5a5ad}
 .top-anime-row-likes svg{width:13px;height:13px}
-@media(max-width:520px){.top-anime-layout{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:9px;padding-left:12px;padding-right:12px}.top-anime-feature{min-height:260px;padding:12px}.top-anime-feature-title{font-size:19px}.top-anime-row{grid-template-columns:19px 36px minmax(0,1fr);gap:3px 6px}.top-anime-row img{width:36px;height:50px}.top-anime-name{font-size:10.5px}.top-anime-row-likes{font-size:10px}}
+@media(max-width:520px){.top-anime-layout{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:10px;padding-left:12px;padding-right:12px}.top-anime-feature{min-height:270px;padding:12px}.top-anime-row{grid-template-columns:26px 38px minmax(0,1fr);gap:3px 6px}.top-anime-position{font-size:20px}.top-anime-row img{width:38px;height:52px}.top-anime-name{font-size:11.5px}.top-anime-row-likes{font-size:11px}.top-character-layout{gap:8px;padding-left:12px;padding-right:12px}}
 @media(max-width:360px){.top-anime-layout{grid-template-columns:1fr}.top-anime-feature{min-height:300px}.top-anime-list{grid-template-rows:none}.top-anime-row{min-height:62px}}
 
 .members-section{min-width:0;overflow:hidden}
 .members-section .sec{padding-bottom:0}
 .members-section .cp{padding-top:0}
-.community-search-results{padding:8px 16px 24px}.community-search-tabs{display:flex;gap:8px;margin:0 0 18px;overflow-x:auto;scrollbar-width:none}.community-search-tabs::-webkit-scrollbar{display:none}.community-search-tabs button{flex:none;padding:9px 15px;border:0;border-radius:999px;background:#17171b;color:#c9c5cf;font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer}.community-search-tabs button[aria-selected="true"]{background:#f2efe9;color:#09090b}.community-search-tabs button i,.search-result-group h2 i{font-style:normal;font-weight:500;opacity:.65;margin-left:4px}.community-search-tabs button:focus-visible,.cs-all:focus-visible{outline:2px solid #f472b6;outline-offset:3px}.search-result-group{margin:0 0 18px}.search-result-group header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.search-result-group h2{margin:0;font-size:19px;font-weight:700;color:#f2efe9}.search-result-group h2 i{font-size:13px;color:#8d8993}.search-result-list{display:grid;gap:7px}.community-search-user,.community-search-debate{display:flex;align-items:center;gap:11px;min-width:0;padding:9px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#111114;color:#f2efe9;text-decoration:none}.community-search-user>img,.community-search-debate>img{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover}.search-user-meta{display:flex;align-items:center;gap:9px;font-size:13px}.search-presence{width:9px;height:9px;border-radius:50%;background:#777}.search-presence.is-online{background:#22c55e}.search-debate-content{display:grid;gap:4px;min-width:0}.search-debate-content strong{font-size:13px;line-height:1.3}.search-debate-content small{overflow:hidden;color:#96919d;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.community-search-results{padding:8px 16px 24px}.community-search-tabs{display:flex;gap:8px;margin:0 0 18px;overflow-x:auto;scrollbar-width:none}.community-search-tabs::-webkit-scrollbar{display:none}.community-search-tabs button{flex:none;padding:9px 15px;border:0;border-radius:999px;background:#17171b;color:#c9c5cf;font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer}.community-search-tabs button[aria-selected="true"]{background:#fff;color:#0a0a0c}.community-search-tabs button i,.search-result-group h2 i{font-style:normal;font-weight:500;opacity:.65;margin-left:4px}.community-search-tabs button:focus-visible,.cs-all:focus-visible{outline:2px solid #fff;outline-offset:3px}.search-result-group{margin:0 0 18px}.search-result-group header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.search-result-group h2{margin:0;font:400 30px/1 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;color:#fff}.search-result-group h2 i{font-size:13px;color:#8d8993}.search-result-list{display:grid;gap:7px}.community-search-user,.community-search-debate{display:flex;align-items:center;gap:11px;min-width:0;padding:9px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#111114;color:#f2efe9;text-decoration:none}.community-search-user>img,.community-search-debate>img{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover}.search-user-meta{display:flex;align-items:center;gap:9px;font-size:13px}.search-presence{width:9px;height:9px;border-radius:50%;background:#777}.search-presence.is-online{background:var(--color-brand,#f94b24)}.search-debate-content{display:grid;gap:4px;min-width:0}.search-debate-content strong{font-size:13px;line-height:1.3}.search-debate-content small{overflow:hidden;color:#96919d;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+
+/* Desktop: wide editorial grid instead of a centred phone column. */
+@media(min-width:900px){
+ #community-normal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:48px;align-items:start}
+ #community-normal>.community-top{grid-column:1/6;padding:0}
+ #community-normal>.community-trending-section{grid-column:6/13}
+ #community-normal>.members-section{grid-column:1/13}
+ #community-normal>.community-top-anime-section{grid-column:1/8}
+ #community-normal>.community-top-characters-section{grid-column:8/13}
+ #community-normal>.activity-section{grid-column:1/13}
+ #community-normal>.community-search-results{grid-column:1/13}
+ #community-normal .sec{padding-inline:0}
+ .community-top-anime-section .top-anime-layout,.community-top-characters-section .top-character-layout{padding-inline:0}
+ .top-anime-feature{min-height:420px}
+ .top-character-layout{gap:12px}
+ .activity-feed{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+ .activity-feed .actv{padding-inline:0}
+}
 </style>
 </Layout>
 <script>
