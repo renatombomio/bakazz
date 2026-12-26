@@ -16,6 +16,14 @@ type Status = "FINISHED" | "RELEASING";
 interface Filters { genres: string[]; year: string; status: Status | ""; }
 const EMPTY: Filters = { genres: [], year: "", status: "" };
 const PAGE_SIZE = 24;
+// Order of the genre categories shown under "Most viewed".
+const GENRE_CATEGORIES = [
+  { genre: "Action", key: "search.categoryAction" },
+  { genre: "Comedy", key: "search.categoryComedy" },
+  { genre: "Thriller", key: "search.categoryThriller" },
+  { genre: "Sports", key: "search.categorySports" },
+  { genre: "Slice of Life", key: "search.categorySliceOfLife" },
+] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const rawGenres = params.get("genre") ?? "";
@@ -55,6 +63,7 @@ export default function SearchView({ lang = "es" }: { lang?: Lang }) {
   const [discoveryResults, setDiscoveryResults] = useState<Media[]>([]);
   const [gemsResults, setGemsResults] = useState<Media[]>([]);
   const [awardsResults, setAwardsResults] = useState<Media[]>([]);
+  const [genreRails, setGenreRails] = useState<Record<string, Media[]>>({});
   const [total, setTotal] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -138,6 +147,31 @@ export default function SearchView({ lang = "es" }: { lang?: Lang }) {
           setAwardsResults([]);
         }
       });
+    return () => { cancelled = true; controller.abort(); };
+  }, [initialized, debouncedQuery, appliedKey]);
+
+  // Genre categories reuse the existing genre filter endpoint (no new API mode).
+  useEffect(() => {
+    if (!initialized || debouncedQuery.length > 0 || hasSelectedFilters(applied)) {
+      setGenreRails({});
+      return;
+    }
+    const controller = new AbortController();
+    let cancelled = false;
+    (async () => {
+      for (const { genre } of GENRE_CATEGORIES) {
+        try {
+          const response = await fetch(`/api/anime-search?genre=${encodeURIComponent(genre)}`, { signal: controller.signal });
+          const payload = await response.json();
+          if (cancelled) return;
+          if (response.ok && payload.success && Array.isArray(payload.items)) {
+            setGenreRails((current) => ({ ...current, [genre]: payload.items as Media[] }));
+          }
+        } catch (reason) {
+          if ((reason as { name?: string })?.name === "AbortError") return;
+        }
+      }
+    })();
     return () => { cancelled = true; controller.abort(); };
   }, [initialized, debouncedQuery, appliedKey]);
 
@@ -297,6 +331,16 @@ export default function SearchView({ lang = "es" }: { lang?: Lang }) {
     !usedIds.has(item.id) && !usedTitles.has(normalizeTitle(item.title))
   );
 
+  const categoryUsedIds = new Set([...usedIds, ...gemsItems.map((item) => item.id)]);
+  const categoryUsedTitles = new Set([...usedTitles, ...gemsItems.map((item) => normalizeTitle(item.title))]);
+  const genreRailItems = GENRE_CATEGORIES.map(({ genre, key }) => {
+    const items = toDisplayItems(genreRails[genre] ?? []).filter((item) =>
+      !categoryUsedIds.has(item.id) && !categoryUsedTitles.has(normalizeTitle(item.title))
+    );
+    items.forEach((item) => { categoryUsedIds.add(item.id); categoryUsedTitles.add(normalizeTitle(item.title)); });
+    return { genre, key, items };
+  });
+
   const buttonLabel = countError
     ? t("search.error")
     : count === 0
@@ -370,20 +414,43 @@ export default function SearchView({ lang = "es" }: { lang?: Lang }) {
       {error && <p className="search-state" role="alert">{t("search.error")}</p>}
       {!loading && !error && !query.trim() && !hasFilters && (
         <>
-          <CategoryRail title={t("search.newDiscoveries")} subtitle={t("search.newDiscoveriesDescription")} items={discoveryItems} />
-          <CategoryRail title={t("search.mostViewed")} subtitle={t("search.mostViewedDescription")} items={popularUniqueItems} showScore={false} />
-          <CategoryRail title={t("search.hiddenGems")} subtitle={t("search.hiddenGemsDescription")} items={gemsItems} showScore={true} />
-          <AwardsTimeline
-            title={t("search.awardsTitle")}
-            subtitle={t("search.awardsDescription")}
-            editions={[
-              { year: 2026, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 182896))[0], title: "My Hero Academia FINAL SEASON" } },
-              { year: 2025, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 151807))[0], title: "Solo Leveling" } },
-              { year: 2024, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 145064))[0], title: "JUJUTSU KAISEN Season 2" } },
-              { year: 2023, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 120377))[0], title: "Cyberpunk: Edgerunners" } },
-              { year: 2022, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 110277))[0], title: "Attack on Titan Final Season Part 1" } },
-            ].filter((edition) => edition.anime.id)}
+        <CategoryRail
+          title={t("search.newDiscoveries")}
+          subtitle={t("search.newDiscoveriesDescription")}
+          items={discoveryItems}
+        />
+        <CategoryRail
+          title={t("search.mostViewed")}
+          subtitle={t("search.mostViewedDescription")}
+          items={popularUniqueItems}
+          showScore={false}
+        />
+        <CategoryRail
+          title={t("search.hiddenGems")}
+          subtitle={t("search.hiddenGemsDescription")}
+          items={gemsItems}
+          showScore={true}
+        />
+        {genreRailItems.map(({ genre, key, items }) => (
+          <CategoryRail
+            key={genre}
+            title={t(key)}
+            items={items}
+            moreHref={localizedPath(lang, `/buscar/?genre=${encodeURIComponent(genre)}`)}
+            moreLabel={t("search.seeAll")}
           />
+        ))}
+        <AwardsTimeline
+          title={t("search.awardsTitle")}
+          subtitle={t("search.awardsDescription")}
+          editions={[
+            { year: 2026, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 182896))[0], title: "My Hero Academia FINAL SEASON" } },
+            { year: 2025, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 151807))[0], title: "Solo Leveling" } },
+            { year: 2024, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 145064))[0], title: "JUJUTSU KAISEN Season 2" } },
+            { year: 2023, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 120377))[0], title: "Cyberpunk: Edgerunners" } },
+            { year: 2022, label: t("search.awardLabel"), anime: { ...toDisplayItems(awardsResults.filter((item) => item.id === 110277))[0], title: "Attack on Titan Final Season Part 1" } },
+          ].filter((edition) => edition.anime.id)}
+        />
         </>
       )}
       {!loading && !error && (query.trim() || hasFilters) && (
