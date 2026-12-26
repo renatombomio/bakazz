@@ -4,15 +4,15 @@
 .cs-tabs::-webkit-scrollbar { display:none; }
 .cs-tabs button { flex:none; height:34px; padding:0 15px; border:0; border-radius:999px; background:#17171b; color:#c9c5cf; font:600 13.5px/1 inherit; font-family:inherit; cursor:pointer; }
 .cs-tabs button i { font-style:normal; font-weight:500; opacity:.6; margin-left:5px; }
-.cs-tabs button[aria-selected="true"] { background:#f2efe9; color:#09090b; }
+.cs-tabs button[aria-selected="true"] { background:#fff; color:#0a0a0c; }
 .cs-tabs button[data-empty="true"]:not([aria-selected="true"]) { opacity:.55; }
-.cs-tabs button:focus-visible,.cs-all:focus-visible { outline:2px solid #f472b6; outline-offset:3px; }
+.cs-tabs button:focus-visible,.cs-all:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .cs section { margin-top:30px; }
 .cs section:first-child { margin-top:31px; }
 .cs header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
-.cs h2 { margin:0; font-size:19px; font-weight:700; }
+.cs h2 { margin:0; color:#fff; font:400 30px/1 "Anton",Impact,"Arial Narrow",sans-serif; text-transform:uppercase; }
 .cs h2 i { font-style:normal; font-size:13px; font-weight:500; color:#8d8993; margin-left:8px; }
-.cs-all { flex:none; padding:8px 15px; border:0; border-radius:999px; background:#f2efe9; color:#09090b; font:700 13px/1 inherit; font-family:inherit; cursor:pointer; }
+.cs-all { flex:none; padding:8px 15px; border:0; border-radius:999px; background:#fff; color:#09090b; font:700 13px/1 inherit; font-family:inherit; cursor:pointer; }
 .cs-all:hover { background:#fff; }
 .cs-all:disabled { opacity:.5; cursor:default; }
 .cs-more { margin-top:16px; }
@@ -26,7 +26,7 @@
 .cs small { display:block; margin-top:2px; font-size:13px; color:#8d8993; }
 .cs-d { display:block; padding:11px 0; color:inherit; text-decoration:none; }
 .cs-d small { margin-top:3px; }
-.cs-u:focus-visible,.cs-d:focus-visible { outline:2px solid #f472b6; outline-offset:4px; border-radius:6px; }
+.cs-u:focus-visible,.cs-d:focus-visible { outline:2px solid #fff; outline-offset:4px; border-radius:6px; }
 .cs-empty { margin-top:56px; }
 .cs-empty>p { margin:0; font-size:17px; font-weight:700; }
 .cs-empty>span { display:block; margin-top:6px; font-size:14.5px; color:#8d8993; }
