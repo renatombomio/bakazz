@@ -315,7 +315,7 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
         <div class="cropper-panel">
           <header class="cropper-header"><h2 id="cropper-title"></h2><p id="cropper-help"></p></header>
           <div class="cropper-stage" id="cropper-stage"><div class="cropper-frame" id="cropper-frame" data-kind="cover"><canvas id="cropper-canvas"></canvas></div></div>
-          <div class="cropper-actions">
+                    <div class="cropper-actions">
             <button type="button" class="cropper-cancel" id="cropper-cancel">{isEnglish ? "Cancel" : "Cancelar"}</button>
             <button type="button" class="cropper-apply" id="cropper-apply">{isEnglish ? "Apply" : "Aplicar"}</button>
           </div>
@@ -351,6 +351,17 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .cropper-frame[data-kind="avatar"]{width:min(100%,58vh);aspect-ratio:1/1}
   .cropper-frame[data-kind="avatar"] #cropper-canvas{width:100%;height:100%;max-height:none}
   .cropper-frame[data-kind="avatar"]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.62),inset 0 0 0 2px #fff}
+
+  .cropper-zoom{display:flex;align-items:center;gap:12px;color:#fff}
+  .cropper-zoom svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .cropper-zoom input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:transparent;accent-color:#fff;cursor:pointer;touch-action:pan-x}
+  .cropper-legend{margin:-6px 0 0;color:#a5a5ad;font-size:.74rem;line-height:1.4;text-align:center}
+  .cropper-legend[hidden]{display:none}
+  .cropper-frame[data-kind="cover"]::before,.cropper-frame[data-kind="cover"]::after{content:"";position:absolute;pointer-events:none;border:0 dashed rgba(255,255,255,.85)}
+  /* Mobile view: full height, ~88% width. */
+  .cropper-frame[data-kind="cover"]::before{top:0;bottom:0;left:5.75%;right:5.75%;border-left-width:2px;border-right-width:2px}
+  /* Desktop view: full width, ~58% height. */
+  .cropper-frame[data-kind="cover"]::after{left:0;right:0;top:21%;bottom:21%;border-top-width:2px;border-bottom-width:2px}
   @media(max-width:520px){.image-cropper{padding:12px}.cropper-panel{padding:16px;gap:16px}.cropper-stage{max-height:68vh}#cropper-canvas{max-height:68vh}}
   .profile-editor { margin: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; }
   .cover-preview { position: relative; width: 100%; height: clamp(210px, 34vw, 340px); background: linear-gradient(135deg,#24202a,#111); background-size: cover; background-position: center; isolation: isolate; }
@@ -728,6 +739,20 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
   .edit-cover-button.is-secondary svg{stroke:#fff}
   .edit-cover-button.is-secondary:hover{background:#fff!important;color:#000!important}
   .edit-cover-button.is-secondary:hover svg{stroke:#000}
+
+  /* ---- Full-screen finger cropper (gestures work anywhere on screen) ---- */
+  .image-cropper{padding:0!important;place-items:stretch;background:#000!important;backdrop-filter:none!important;touch-action:none;user-select:none;-webkit-user-select:none}
+  .image-cropper .cropper-panel{width:100%;max-width:none;height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));border-radius:0;background:transparent;box-shadow:none}
+  .image-cropper .cropper-header{text-align:center}
+  .image-cropper .cropper-header h2{font-size:1.05rem}
+  .image-cropper .cropper-stage{display:grid;place-items:center;max-height:none;overflow:visible;border-radius:0;background:transparent}
+  .image-cropper .cropper-frame[data-kind="avatar"]{width:min(100%,calc(100dvh - 230px))}
+  .image-cropper .cropper-frame[data-kind="cover"]{width:100%}
+  .image-cropper #cropper-canvas{max-height:none;cursor:grab}
+  .image-cropper .cropper-frame[data-kind="cover"] #cropper-canvas{width:100%;height:auto}
+  .image-cropper .cropper-actions{gap:12px}
+  .image-cropper .cropper-actions button{flex:1;min-height:52px;min-width:0;font-size:.95rem}
+  .image-cropper .cropper-apply{background:#fff!important;color:#0a0a0c!important}
 </style>
 
 
@@ -871,14 +896,30 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
     cropContext.drawImage(state.image,state.x,state.y,drawWidth,drawHeight);
   }
 
+  const cropZoomInput = document.querySelector<HTMLInputElement>("#cropper-zoom");
+  function setCropZoom(value: number) {
+    if (!cropState || !cropCanvas) return;
+    const state = cropState;
+    const next = Math.max(1, Math.min(4, value));
+    const oldScale = state.baseScale * state.zoom;
+    const newScale = state.baseScale * next;
+    const cx = (cropCanvas.width / 2 - state.x) / oldScale;
+    const cy = (cropCanvas.height / 2 - state.y) / oldScale;
+    state.zoom = next;
+    state.x = cropCanvas.width / 2 - cx * newScale;
+    state.y = cropCanvas.height / 2 - cy * newScale;
+    if (cropZoomInput) cropZoomInput.value = String(next);
+    drawCrop();
+  }
+
   function openCropper(kind: "avatar" | "cover", file: File) {
     if(!cropModal || !cropCanvas || !cropContext) throw new Error("Image editor unavailable");
     const image = new Image();
     const objectUrl = URL.createObjectURL(file);
     image.onload = () => {
       const preview = document.querySelector<HTMLElement>("#cover-preview");
-      const ratio = kind === "avatar" ? 1 : Math.max(1.5,Math.min(3.5,(preview?.clientWidth||900)/(preview?.clientHeight||260)));
-      const outputWidth = kind === "avatar" ? 720 : 1440;
+      const ratio = kind === "avatar" ? 1 : 2;
+      const outputWidth = kind === "avatar" ? 720 : 1600;
       cropCanvas.width = outputWidth;
       cropCanvas.height = Math.round(outputWidth/ratio);
       const baseScale = Math.max(cropCanvas.width/image.naturalWidth,cropCanvas.height/image.naturalHeight);
@@ -888,8 +929,9 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
       const title = document.querySelector<HTMLElement>("#cropper-title");
       const help = document.querySelector<HTMLElement>("#cropper-help");
       if(title) title.textContent = kind === "avatar" ? copy("Ajustar foto de perfil","Adjust profile picture") : copy("Ajustar foto de portada","Adjust cover photo");
-      if(help) help.textContent = kind === "avatar" ? copy("Pellizca para acercar o alejar. Arrastra para encuadrar.","Pinch to zoom. Drag to position.") : copy("Desliza la imagen con un dedo para elegir el encuadre.","Drag the image with one finger to position it.");
+      if(help) help.textContent = copy("Arrastra con un dedo y pellizca con dos para ampliar.","Drag with one finger and pinch with two to zoom.");
       document.querySelector<HTMLElement>("#cropper-frame")?.setAttribute("data-kind", kind);
+      if (cropZoomInput) cropZoomInput.value = "1";
       cropModal.hidden = false;
       document.body.style.overflow = "hidden";
       activePointers.clear();
@@ -916,21 +958,20 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
     const points=[...activePointers.values()];
     return points.length<2?0:Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
   }
-  cropCanvas?.addEventListener("pointerdown",event=>{
-    if(!cropState)return;
-    cropCanvas.setPointerCapture(event.pointerId);
+  cropModal?.addEventListener("pointerdown",event=>{
+    if(!cropState||!cropCanvas||(event.target as Element).closest("button"))return;
+    cropModal.setPointerCapture(event.pointerId);
     activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if(activePointers.size===2)pinchStart={distance:pointerDistance(),zoom:cropState.zoom};
   });
-  cropCanvas?.addEventListener("pointermove",event=>{
-    if(!cropState||!activePointers.has(event.pointerId))return;
+  cropModal?.addEventListener("pointermove",event=>{
+    if(!cropState||!cropCanvas||!activePointers.has(event.pointerId))return;
     const previous=activePointers.get(event.pointerId)!;
     activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-    if(activePointers.size>=2&&cropState.kind==="avatar"){
+    if(activePointers.size>=2){
       const distance=pointerDistance();
       if(pinchStart&&pinchStart.distance>0){
-        cropState.zoom=Math.max(1,Math.min(4,pinchStart.zoom*distance/pinchStart.distance));
-        drawCrop();
+        setCropZoom(pinchStart.zoom*distance/pinchStart.distance);
       }
     }else if(activePointers.size===1){
       const rect=cropCanvas.getBoundingClientRect();
@@ -943,17 +984,15 @@ const profileSectionDebates = debates.slice(0, 3).map((debate: any) => ({
     activePointers.delete(event.pointerId);
     pinchStart=null;
   };
-  cropCanvas?.addEventListener("pointerup",endCropPointer);
-  cropCanvas?.addEventListener("pointercancel",endCropPointer);
-  cropCanvas?.addEventListener("wheel",event=>{
-    if(!cropState||cropState.kind!=="avatar")return;
+  cropModal?.addEventListener("pointerup",endCropPointer);
+  cropModal?.addEventListener("pointercancel",endCropPointer);
+  cropModal?.addEventListener("wheel",event=>{
+    if(!cropState)return;
     event.preventDefault();
-    cropState.zoom=Math.max(1,Math.min(4,cropState.zoom*(event.deltaY<0?1.08:.92)));
-    drawCrop();
+    setCropZoom(cropState.zoom*(event.deltaY<0?1.08:.92));
   },{passive:false});
 
   document.querySelector<HTMLButtonElement>("#cropper-cancel")?.addEventListener("click",closeCropper);
-  cropModal?.addEventListener("click",event=>{if(event.target===cropModal)closeCropper();});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&cropModal&&!cropModal.hidden)closeCropper();});
 
   document.querySelector<HTMLButtonElement>("#cropper-apply")?.addEventListener("click",async event=>{
