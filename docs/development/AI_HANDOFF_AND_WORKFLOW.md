@@ -437,3 +437,13 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Commits: `8baf6c2` (shared header), `a0c4e96` (owner profile), `2beb3bf` (visitor profile).
 - No API, database, migration, authentication, or Production changes were made.
 - Preview build and authenticated profile rendering/edit-save behavior still require verification. The supplied layout check was performed in a sandbox, not against live profile data.
+
+
+## Profile display-name single-line and 24-character limit — 2026-12-26
+
+- Replaced `src/components/profile/ProfileHeader.astro` with the supplied version. The visible display name is normalized for repeated/edge whitespace and rendered on one line with ellipsis when it exceeds the available width; mobile typography is adjusted in the supplied responsive styles.
+- Replaced `src/pages/profile/index.astro` with the supplied version. The editor field has `maxlength="24"`; input handling converts tabs/newlines and repeated spaces to a single space; the save payload and immediate post-save display normalize whitespace and cap the name at 24 characters.
+- The profile API was intentionally not changed. Its existing server-side limit remains 40 characters, as requested. Existing longer names are not deleted from storage; the header clips visually with ellipsis.
+- Commits: `4e671fc` (shared profile header), `6e2c39b` (owner profile editor and save behavior).
+- The supplied 390px/1440px sandbox check is recorded as such; it is not a real-data or browser test. Vercel Preview build and authenticated save behavior remain pending verification.
+- No database, migrations, auth API, or Production changes were made.
