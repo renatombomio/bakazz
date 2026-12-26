@@ -367,3 +367,13 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - `/buscar/` and `/en/search/` both returned HTTP 200.
 - Browser review confirmed the new search heading, white input pill, discovery rails, mobile two-line section headings, filter sheet, and white selected genre chip. Desktop review was performed at the available 1280px browser width; the supplied test-page evidence covers 390px and 1440px. A separate exact 390px/1440px browser overflow measurement on the deployed Preview was not completed.
 - Preview only; not promoted to Production. No Supabase, migrations, auth, middleware or environment changes.
+
+
+## Search genre rails — 2026-12-26
+
+- Active branch for this work: `bakazz`.
+- Search discovery order: New discoveries, Most viewed, Hidden gems (conditional), then Action, Comedy, Thriller, Sports and Slice of Life genre rails, followed by Anime of the Year winners.
+- Genre rails reuse the existing `/api/anime-search?genre=...` filter. Requests are loaded sequentially; an individual genre failure does not block the remaining rails. Results are deduplicated by anime ID and normalized title.
+- Each genre rail links to the existing localized Search route with its `genre` query parameter. No new API modes, tables, migrations or database changes are introduced.
+- Added the six Search category/see-all translation keys to both Spanish and English dictionaries.
+- Verification boundary: API and localized routes were checked in Preview. Browser hydration and exact visual overflow at 390px/1440px still require a real-browser review.
