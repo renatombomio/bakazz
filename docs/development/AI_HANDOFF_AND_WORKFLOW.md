@@ -409,3 +409,12 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Existing AniList search endpoint tested with `q=one piece`: HTTP 200, `success:true`, results include AniList IDs, English/Romaji titles and years.
 - Crop math checked against the browser preview formula for landscape, portrait and square images at multiple zoom/focal positions; server and client crop windows matched (at most 1 px rounding difference).
 - The Preview request was unauthenticated, so the signed-in composer fields were not server-rendered in that check. No real signed-in publish/upload test or interactive browser test has been performed yet.
+
+
+## Debate composer visual restoration — 2026-12-26
+
+- Replaced only `src/pages/community/debates/index.astro` with the user's merged, current file (`Texto pegado(20261226-122429).txt`).
+- The merged file retains the AniList anime autocomplete, selected anime ID behavior, broken-avatar fallback, debate feed/filter/search interactions, and includes the orange composer sheet, conditional 4:3 image frame, single-row horizontal category rail, and touch drag/pinch/double-tap framing controls.
+- Deliberately did not modify `src/pages/api/community/debates.ts`; the current API already supports the 4:3 crop and horizontal/vertical focal positions.
+- Commit: `9e67376de690b17016ee864250a9c51a8e117bab`.
+- Production and database were not changed. Preview build and live page verification are pending.
