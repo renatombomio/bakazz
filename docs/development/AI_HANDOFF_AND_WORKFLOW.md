@@ -510,3 +510,13 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Download failures display the requested localized red-status message. Avatar crop uses a circular frame and supports touch drag/pinch; cover uses a wide crop frame.
 - No API, database, migration, auth API or Production changes. Real authenticated upload and physical-mobile interaction remain unverified.
 - Commit: `065d738d6a9d86ef0801a0da9b01879645d5fbfa`.
+
+
+### Full-screen touch image cropper — 2026-12-27
+- Replaced `src/pages/profile/index.astro` with the complete newly supplied file, superseding the previous cropper implementation.
+- Cropper is now a full-screen black surface with no panel card or visible zoom slider. Header remains at the top; Cancel/Apply actions fill the bottom row with 52px minimum height and safe-area padding.
+- Pointer gestures are captured across the cropper surface: one pointer pans, two pointers pinch-zoom. Pointer events on action buttons are excluded; outside-tap dismissal is not registered. Cancel and Escape close the cropper.
+- Avatar uses a circular white guide with dimmed exterior; cover retains mobile/desktop dashed framing guides.
+- Existing image selection, current-image adjustment, upload, profile preview sync and 24-character display-name behavior are retained from the supplied complete file.
+- No API, database, migrations, auth API or Production changes. A real authenticated upload and physical-device gesture feel remain unverified; sandbox simulation is user-reported.
+- Code commit: `057c68340d24ae09b8f1f0c57bd694b53974b108`.
