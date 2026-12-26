@@ -21,9 +21,11 @@ const items = getRenCollectionItems(lang);
     width: min(calc(100% - (var(--gutter) * 2)), var(--container-max));
     min-height: 70vh;
     margin-inline: auto;
-    padding-block: clamp(6rem, 11vw, 10rem) var(--section-space);
+    --rc-pt: clamp(6rem, 11vw, 10rem);
+    padding-block: var(--rc-pt) var(--section-space);
   }
+  :global(body) { overflow-x: clip; }
   @media (max-width: 700px) {
-    .ren-collection-page { padding-top: 5rem; }
+    .ren-collection-page { --rc-pt: 5rem; padding-top: var(--rc-pt); }
   }
 </style>
