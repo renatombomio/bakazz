@@ -297,3 +297,29 @@ Latest changes recorded:
 - `Navbar.astro`: fixed homepage header, transparent over hero and solid after scrolling (`5c77243`).
 
 At handoff, the latest navbar Preview (`dpl_6hd8tC5RSAmNYTa4xPCzeAGhzVZU`) was still BUILDING. No local `pnpm build` or `pnpm test` was run in that session. The next conversation must re-check current branch HEAD, exact deployment SHA/state, and perform mobile/desktop visual QA before making further changes. Continue exclusively on `bakazz`; preserve all existing Production, Supabase, auth, middleware and no-destructive-change restrictions.
+
+## Ren no Sen collection visual redesign — 2026-12-26
+
+### Scope and implementation
+Applied the supplied Ren no Sen visual update exclusively on `bakazz`:
+
+- `src/components/archive/RenCollectionGallery.astro` — full-bleed header collage reusing the first eight available covers from the existing popularity-sorted recommendations (five visible on narrow screens, eight from 768px); split Anton title; watched/recommended statistics; editorial poster wall with featured tiles; accented section headings.
+- `src/pages/ren-collection/index.astro` — page top-spacing token for the fixed navbar/full-bleed header and global horizontal overflow clipping.
+- `src/components/archive/BookshelfSelection.tsx` — removed pink accents; selected spine and preview action now use white/black styling; preview title uses Anton.
+- Existing recommendation/watch data, cover URLs, anime hrefs and translation keys are reused. No new AniList/API requests, Supabase reads/writes, schema changes or authentication changes were introduced.
+
+### Commits
+- `0be76844a569083bee54943dcffa9ac42f3cf56b` — `Redesign Ren no Sen collection gallery`
+- `23f2d73f02963fcb551f7c3ca50b4d129b8d05b0` — `Make Ren no Sen header full bleed`
+- `b5dc2e47094e8f5e7150cc5cdaf5c9a237bb0a98` — `Remove pink styling from Ren no Sen bookshelf`
+
+### Verification
+- Branch: `bakazz`; code HEAD: `b5dc2e47094e8f5e7150cc5cdaf5c9a237bb0a98`.
+- Vercel Preview deployment for that exact SHA: `dpl_2p9pcYJT72qZhBiAqVok9LeNUTkK`, URL `https://bakazz-mqv66hgfv-rene-webs1.vercel.app`, state READY.
+- `/ren-collection/` and `/en/ren-collection/` returned HTTP 200.
+- Visual browser review completed at 390px and 1440px. Header collage spans viewport edges; title clears the navbar; mobile poster wall remains within viewport; desktop displays eight collage panels and responsive poster grid.
+- `pnpm install --frozen-lockfile`: completed.
+- `pnpm build`: passed.
+- `pnpm test`: 89 passed, 4 failed (2 suites). The same four failures were already present on the pre-change baseline: one assertion in `poster-fallback.test.ts` and three rank-threshold assertions in `ranks.test.ts`. No related files were changed.
+- Build-generated untracked `public/emoji-data/` was removed; working tree was clean after verification.
+- Production, Supabase, migrations, middleware, authentication, environment variables and the personal collection data were not modified.
