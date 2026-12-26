@@ -388,3 +388,15 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Replaced the four remaining pink `#ec4899` accents in `src/components/community/WeeklyDuelPreview.astro` with the brand orange `#f94b24`.
 - Commits: `bb22535fcf53a13d08b909a9ef0417882bc2601a` (Debates page) and `d5dacea5c74e6613dcb838f958ca35560254d6e6` (duel preview accent).
 - Verification: Vercel Preview build and localized route checks are pending. Supabase, database schema, migrations, auth configuration and Production were not modified.
+
+
+## Debate composer — creation flow fixes — 2026-12-26
+
+- Added an AniList-backed autocomplete to the optional related-anime field using the existing `/api/anime-search?q=` endpoint. Selecting a result stores its AniList ID; editing the text clears the selected ID so free text cannot masquerade as a valid association.
+- Added safe DOM-rendered suggestion options, a short debounce, request cancellation, and empty-result messaging.
+- Added an avatar image error fallback to `/images/profile-avatar-placeholder.svg` for broken profile image URLs.
+- Corrected server-side image framing to use the same 4:3 crop window as the client preview, including both horizontal and vertical focal position fields. The resulting WebP is normalized to 4:3.
+- Files changed: `src/pages/community/debates/index.astro` and `src/pages/api/community/debates.ts`.
+- Commits: `f45ccfc` (composer autocomplete and avatar fallback), `10e373e` (server image crop alignment).
+- No database schema, migrations, auth policy, Supabase configuration, or Production changes.
+- Verification pending: Vercel Preview build, page response, and AniList search endpoint behavior. Actual browser interaction and image-upload persistence still require a signed-in browser test.
