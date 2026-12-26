@@ -145,9 +145,10 @@ const publicImage=(path:string|null,status:string|null)=>{
             <div class="anime-field">
               <label class="anime-label" for="anime-title">{en?"Related anime · optional":"Anime relacionado · opcional"}</label>
               <div class="anime-control">
-                <input type="text" name="animeTitle" id="anime-title" maxlength="120" placeholder={en?"Choose an anime":"Selecciona un anime"}/>
+                <input type="text" name="animeTitle" id="anime-title" maxlength="120" autocomplete="off" aria-autocomplete="list" aria-controls="anime-suggestions" placeholder={en?"Search an anime":"Busca un anime"}/>
                 <button type="button" id="remove-anime" aria-label={en?"Remove related anime":"Quitar anime relacionado"} hidden>×</button>
               </div>
+              <div class="anime-suggestions" id="anime-suggestions" role="listbox" hidden></div>
               <input type="hidden" name="animeId" id="anime-id" value=""/>
             </div>
             <div class="cats composer-cats" role="group" aria-label={en?"Choose a category":"Elige una categoría"}>
@@ -172,6 +173,11 @@ const publicImage=(path:string|null,status:string|null)=>{
 
 <script>
 const en=document.documentElement.lang.toLowerCase().startsWith("en");
+document.querySelectorAll<HTMLImageElement>("img.av").forEach(image=>image.addEventListener("error",()=>{
+ if(image.dataset.fallbackApplied==="true")return;
+ image.dataset.fallbackApplied="true";
+ image.src="/images/profile-avatar-placeholder.svg";
+}));
 const sheet=document.querySelector<HTMLDialogElement>("#composer-sheet");
 const closeSheet=()=>{if(sheet?.open)sheet.close();document.body.classList.remove("sheet-open");};
 const openSheet=()=>{if(sheet&&!sheet.open){sheet.showModal();document.body.classList.add("sheet-open");requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>("#debate-title")?.focus({preventScroll:true}));}};
@@ -296,10 +302,52 @@ bodyInput?.addEventListener("input",updateBodyState);
 updateTitleState();
 updateBodyState();
 const animeInput=document.querySelector<HTMLInputElement>("#anime-title");
+const animeIdInput=document.querySelector<HTMLInputElement>("#anime-id");
+const animeSuggestions=document.querySelector<HTMLElement>("#anime-suggestions");
 const removeAnime=document.querySelector<HTMLButtonElement>("#remove-anime");
 const updateAnimeState=()=>{if(removeAnime)removeAnime.hidden=!animeInput?.value.trim();};
-animeInput?.addEventListener("input",updateAnimeState);
-removeAnime?.addEventListener("click",()=>{if(animeInput)animeInput.value="";const animeId=document.querySelector<HTMLInputElement>("#anime-id");if(animeId)animeId.value="";updateAnimeState();animeInput?.focus();});
+let animeSearchTimer:number|undefined;
+let animeSearchController:AbortController|undefined;
+const closeAnimeSuggestions=()=>{if(animeSuggestions){animeSuggestions.hidden=true;animeSuggestions.replaceChildren();}};
+const selectAnime=(id:number,title:string)=>{
+ if(animeInput)animeInput.value=title;
+ if(animeIdInput)animeIdInput.value=String(id);
+ updateAnimeState();closeAnimeSuggestions();
+};
+animeInput?.addEventListener("input",()=>{
+ updateAnimeState();
+ if(animeIdInput)animeIdInput.value="";
+ window.clearTimeout(animeSearchTimer);
+ animeSearchController?.abort();
+ const query=animeInput.value.trim();
+ if(query.length<2){closeAnimeSuggestions();return;}
+ animeSearchTimer=window.setTimeout(async()=>{
+  const controller=new AbortController();animeSearchController=controller;
+  try{
+   const response=await fetch("/api/anime-search?q="+encodeURIComponent(query)+"&page=1",{signal:controller.signal,headers:{Accept:"application/json"}});
+   const result=await response.json();
+   if(!response.ok||!result.success)throw new Error("ANIME_SEARCH_FAILED");
+   if(animeInput.value.trim()!==query)return;
+   const items=Array.isArray(result.items)?result.items.slice(0,6):[];
+   if(!animeSuggestions)return;
+   animeSuggestions.replaceChildren();
+   items.forEach((item:{id:number;title?:{english?:string|null;romaji?:string|null};startDate?:{year?:number|null}})=>{
+    const title=item.title?.english||item.title?.romaji;
+    if(!title||!Number.isSafeInteger(item.id))return;
+    const option=document.createElement("button");option.type="button";option.className="anime-option";option.setAttribute("role","option");
+    const name=document.createElement("span");name.textContent=title;option.append(name);
+    if(item.startDate?.year){const year=document.createElement("small");year.textContent=String(item.startDate.year);option.append(year);}
+    option.addEventListener("click",()=>selectAnime(item.id,title));
+    animeSuggestions.append(option);
+   });
+   if(!animeSuggestions.childElementCount){const empty=document.createElement("p");empty.className="anime-no-results";empty.textContent=en?"No anime found":"No se encontró ningún anime";animeSuggestions.append(empty);}
+   animeSuggestions.hidden=false;
+  }catch(error){if(error instanceof Error&&error.name==="AbortError")return;closeAnimeSuggestions();}
+ },280);
+});
+animeInput?.addEventListener("keydown",event=>{if(event.key==="Escape")closeAnimeSuggestions();});
+animeInput?.addEventListener("blur",()=>window.setTimeout(closeAnimeSuggestions,160));
+removeAnime?.addEventListener("click",()=>{if(animeInput)animeInput.value="";if(animeIdInput)animeIdInput.value="";updateAnimeState();closeAnimeSuggestions();animeInput?.focus();});
 const form=document.querySelector<HTMLFormElement>("#debate-form");
 const error=document.querySelector<HTMLElement>("#form-error");
 form?.addEventListener("submit",async(event)=>{
@@ -424,6 +472,13 @@ searchInput?.addEventListener("input",()=>{const query=searchInput.value.trim().
 .anime-control input::placeholder{color:#77737d}
 .anime-control button{width:24px;height:24px;padding:0;border:0;background:transparent;color:#a39fa9;font-size:20px;line-height:1}
 .anime-control button[hidden]{display:none}
+.anime-field{position:relative}
+.anime-suggestions{position:absolute;z-index:12;top:calc(100% + 7px);left:0;right:0;max-height:220px;overflow:auto;padding:5px;border:1px solid rgba(10,10,12,.14);border-radius:16px;background:#fff;box-shadow:0 12px 30px rgba(10,10,12,.2)}
+.anime-suggestions[hidden]{display:none}
+.anime-option{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#0a0a0c;text-align:left;font:600 14px/1.3 Inter,system-ui,sans-serif;cursor:pointer}
+.anime-option:hover,.anime-option:focus-visible{background:rgba(10,10,12,.08);outline:0}
+.anime-option small{flex:0 0 auto;color:#777;font-size:12px}
+.anime-no-results{margin:0;padding:12px;color:#666;font:500 13px Inter,system-ui,sans-serif}
 .composer-cats{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:12px;padding:0 0 2px;gap:6px}
 .composer-cats::-webkit-scrollbar{display:none}
 .cat-choice{flex:0 0 auto;min-height:32px;padding:0 10px;cursor:pointer}
