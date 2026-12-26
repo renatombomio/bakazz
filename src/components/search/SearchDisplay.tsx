@@ -18,20 +18,24 @@ export type DisplayMedia = {
 // Visual only: first word in white, the rest in the accent colour.
 function SectionTitle({ title }: { title: string }) {
   const [first, ...rest] = title.split(" ");
+  if (!rest.length) return <h2 className="sd-title"><em>{first}</em></h2>;
   return (
     <h2 className="sd-title">
-      <span>{first}</span>{rest.length > 0 && <> <em>{rest.join(" ")}</em></>}
+      <span>{first}</span> <em>{rest.join(" ")}</em>
     </h2>
   );
 }
 
-type RailProps = { title: string; subtitle?: string; items: DisplayMedia[]; showScore?: boolean };
+type RailProps = { title: string; subtitle?: string; items: DisplayMedia[]; showScore?: boolean; moreHref?: string; moreLabel?: string };
 
-export function CategoryRail({ title, subtitle, items, showScore = false }: RailProps) {
+export function CategoryRail({ title, subtitle, items, showScore = false, moreHref, moreLabel }: RailProps) {
   if (!items.length) return null;
   return (
     <section className="sd-sec" aria-label={title}>
-      <SectionTitle title={title} />
+      <div className="sd-head">
+        <SectionTitle title={title} />
+        {moreHref && moreLabel && <a className="sd-more" href={moreHref}>{moreLabel}</a>}
+      </div>
       {subtitle && <p className="sd-sub">{subtitle}</p>}
       <div className="sd-rail" tabIndex={0}>
         {items.map((media, index) => (
