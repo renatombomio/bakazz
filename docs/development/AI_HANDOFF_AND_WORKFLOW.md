@@ -360,6 +360,10 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - `7188ccfc68e25d295256b63041f97151f083ac9a` — `Style redesigned search discovery and results`
 
 ### Verification
-- Build and full test results are being checked against the final branch commit before marking this work verified.
-- Required visual QA targets: 390px and 1440px, both ES and EN, including filter sheet open/selected state and long translated section headings.
-- Preview only; do not promote to Production. No Supabase, migrations, auth, middleware or environment changes.
+- Final component commit: `7188ccfc68e25d295256b63041f97151f083ac9a`; documentation follow-up: `ccb6c4a5dff57a1dd1c4b485fa1ff557e896cf08`.
+- `pnpm install --frozen-lockfile`: completed; `pnpm build`: passed.
+- Full `pnpm test`: 89 passed, 4 failed in the same two pre-existing unrelated suites recorded in the Ren no Sen verification (`poster-fallback.test.ts` and `ranks.test.ts`). No related tests or modules were changed.
+- Vercel Preview for the final component commit: deployment `dpl_AqTVc2p76WGs7ne9EvLcm837ksaS`, URL `https://bakazz-l9odepw1a-rene-webs1.vercel.app`, state READY. The documentation-only follow-up deployment `dpl_BjqS3SJeukPHYDeuADmV8zCrttiF` also reached READY.
+- `/buscar/` and `/en/search/` both returned HTTP 200.
+- Browser review confirmed the new search heading, white input pill, discovery rails, mobile two-line section headings, filter sheet, and white selected genre chip. Desktop review was performed at the available 1280px browser width; the supplied test-page evidence covers 390px and 1440px. A separate exact 390px/1440px browser overflow measurement on the deployed Preview was not completed.
+- Preview only; not promoted to Production. No Supabase, migrations, auth, middleware or environment changes.
