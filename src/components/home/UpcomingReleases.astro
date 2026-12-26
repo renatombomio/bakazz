@@ -11,7 +11,7 @@ interface Item {
 interface Props {
   items: Item[];
   locale: "es" | "en";
-  labels: { title: string; subtitle: string; series: string; movie: string };
+  labels: { title: string; series: string; movie: string };
 }
 
 const { items, locale, labels } = Astro.props;
@@ -40,7 +40,6 @@ for (const item of sorted) {
   <section class="ur" aria-labelledby="ur-title">
     <header class="ur-head">
       <h2 id="ur-title">{labels.title}</h2>
-      <p>{labels.subtitle}</p>
     </header>
 
     <div class="ur-rail" data-ur-rail tabindex="0" role="region" aria-label={labels.title}>
@@ -74,7 +73,6 @@ for (const item of sorted) {
   .ur { padding: 36px 0 8px; color: #f2efe9; }
   .ur-head { padding: 0 16px; }
   .ur-head h2 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
-  .ur-head p { margin: 6px 0 0; font-size: 13px; color: #8d8993; }
 
   .ur-rail {
     margin-top: 18px;
