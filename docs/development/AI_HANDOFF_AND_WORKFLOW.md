@@ -492,3 +492,11 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Restored the exact supplied owner profile page source, changing only the script tag back to plain `<script>`. The TypeScript annotations and DOM generics remain intact; no type stripping or button changes.
 - Fix commit: `0976c474dde9898d77322e73c1888c437acad41e`.
 - Awaiting Preview build and route verification. No API, database, auth or Production changes.
+
+
+### Compact profile editor and unified camera controls — 2026-12-26
+- Applied the supplied `src/pages/profile/index.astro` version. Verified its complete `<script>` section is byte-for-byte identical to the current repository version; the existing plain `<script>` and all TypeScript annotations are preserved.
+- Applied the compact editor CSS: 112px cover, 68px avatar, tighter field spacing, 42px controls, 76px bio field, in-flow save action, and delete-account action below it; username remains a single outlined control.
+- Unified cover/avatar camera icons: same SVG appearance and 18px dimensions, pure black stroke on white controls (not gray).
+- No API, database, auth or Production changes. Preview verification pending.
+- Commit: `f9c8d267a79627081207d349d9f7d0d5b306a41c`.
