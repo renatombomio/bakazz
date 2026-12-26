@@ -51,8 +51,9 @@ const publicImage=(path:string|null,status:string|null)=>{
 <Layout title={en ? "Debates — BAKAZZ" : "Debates — BAKAZZ"}>
 <Navbar />
 <main id="main-content" class="debates">
+  <div class="debates-side">
   <header class="debates-head">
-    <h1>Debates</h1>
+    <h1>Debates<span>.</span></h1>
     <button class="search-toggle" id="search-toggle" type="button" aria-label={en?"Search debates":"Buscar debates"} aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
     </button>
@@ -72,6 +73,7 @@ const publicImage=(path:string|null,status:string|null)=>{
   <nav class="cats" aria-label={en?"Debate categories":"Categorías de debate"}>
     {Object.entries(labels).map(([key,label])=><a class:list={{active:category===key}} href={base+"/community/debates/?sort="+sort+"&category="+key}>{label}</a>)}
   </nav>
+  </div>
 
   {error ? <p class="empty">{en?"Debates are temporarily unavailable.":"Los debates no están disponibles temporalmente."}</p> :
   ordered.length ? <section class="feed" id="debate-feed">
@@ -141,7 +143,7 @@ const publicImage=(path:string|null,status:string|null)=>{
             <div class="image-preview" id="image-preview" hidden><img id="preview-img" alt=""/><button type="button" id="remove-image" aria-label={en?"Remove image":"Quitar imagen"}>×</button></div>
 
             <div class="anime-field">
-              <label class="anime-label" for="anime-title">{en?"RELATED ANIME · OPTIONAL":"ANIME RELACIONADO · OPCIONAL"}</label>
+              <label class="anime-label" for="anime-title">{en?"Related anime · optional":"Anime relacionado · opcional"}</label>
               <div class="anime-control">
                 <input type="text" name="animeTitle" id="anime-title" maxlength="120" placeholder={en?"Choose an anime":"Selecciona un anime"}/>
                 <button type="button" id="remove-anime" aria-label={en?"Remove related anime":"Quitar anime relacionado"} hidden>×</button>
@@ -435,4 +437,77 @@ searchInput?.addEventListener("input",()=>{const query=searchInput.value.trim().
  :global(body.sheet-open){overflow:hidden}
 @keyframes sheet-in{from{transform:translateY(24px);opacity:.7}to{transform:translateY(0);opacity:1}}
 @media(min-width:641px){.debates{padding-top:100px}.composer-sheet{bottom:0;border-radius:20px 20px 0 0}}
+
+/* ---- Visual system: black / white / one orange accent. Display only. ---- */
+.debates{--db:var(--color-brand,#f94b24)}
+.debates-head{padding:8px 16px 0}
+.debates-head h1{color:#fff;font:400 clamp(64px,19vw,150px)/.9 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:uppercase}
+.debates-head h1 span{color:var(--db)}
+.search-toggle{width:46px;height:46px;border:1.5px solid rgba(255,255,255,.6);border-radius:50%;color:#fff}
+.search-toggle:hover{background:#fff;color:#0a0a0c}
+.search-toggle:focus-visible,.sort a:focus-visible,.cats a:focus-visible,.cat-choice:focus-visible,.act:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.feed-search input{height:52px;padding:0 20px;border:0;background:#fff;color:#0a0a0c;font-size:16px;font-weight:500}
+.feed-search input::placeholder{color:#6b6b73}
+.feed-search input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.create-row{padding:18px 16px 4px}
+.create-row :global(.compose-field){height:56px;border:0;background:#fff;padding:6px 7px 6px 20px}
+.create-row :global(.compose .in){color:#0a0a0c;font-size:15px;font-weight:500}
+.create-row :global(.compose .go){background:#fff;color:#0a0a0c}
+.create-row :global(.compose:hover .go){background:var(--db);color:#0a0a0c}
+.create-row :global(.compose:focus-visible){outline:2px solid #fff;outline-offset:3px;border-radius:999px}
+/* Filters as text tabs, not pills. */
+.sort,.cats{gap:0;padding:14px 16px 2px;align-items:flex-end}
+.sort a,.cats a,.cat-choice{min-height:0;padding:0;border:0;border-radius:0;background:none;white-space:nowrap}
+.sort{padding-top:22px;border-bottom:1px solid rgba(255,255,255,.16);gap:22px}
+.sort a{position:relative;padding:0 0 12px;color:#6b6b73;font:400 clamp(20px,5.6vw,26px)/1 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;transition:color .2s}
+.sort a:hover{color:#fff}
+.sort a.active{color:#fff;background:none;border:0}
+.sort a.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--db)}
+.cats{padding-top:16px;padding-bottom:6px}
+.cats a,.cat-choice{color:#a5a5ad;font:700 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.cats a+a::before,.cat-choice+.cat-choice::before{content:"/";display:inline-block;margin:0 12px;color:var(--db);font-weight:700}
+.cats a{display:inline-flex}
+.cats a:hover,.cat-choice:hover{color:#fff}
+.cats a.active,.cat-choice.active{background:none;border:0;color:var(--db);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.cats a.active::before,.cat-choice.active::before{text-decoration:none}
+.post{padding:22px 16px}
+.author{color:#fff;font-size:13px;font-weight:700}
+.author:hover{color:var(--db)}
+.body h2{margin:0 0 8px;font:400 clamp(26px,7vw,40px)/1.02 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:0;text-transform:uppercase;color:#fff}
+.body:hover h2{color:var(--db)}
+.tx{font-size:14px;color:#c9c9ce}
+.image-link{height:auto;aspect-ratio:4/3;border-radius:18px;margin-top:12px}
+.img{transition:transform .6s ease}.image-link:hover .img{transform:scale(1.04)}
+.tag{background:#1c1c22;color:#d6d6db}
+.anime-tag{background:#1c1c22;color:#d6d6db}
+.act:hover{color:#fff}
+.act.liked{color:var(--db)}.act.liked svg{fill:var(--db);stroke:var(--db)}
+.post-menu{border-radius:14px}
+.post-menu button.danger{color:var(--db)}
+.report-actions button[type=submit]{background:#fff;color:#0a0a0c}
+#report-error,.form-error{color:var(--db)}
+.sheet-top button:focus-visible{outline:2px solid #fff}
+.sheet-top .publish{background:#fff;color:#0a0a0c}
+.anime-label{color:#a5a5ad;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
+.image-picker{color:#fff}
+.login-prompt a{color:#fff;text-decoration:underline}
+.debates-side{display:block}
+@media(min-width:1000px){
+ .debates{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);column-gap:72px;align-items:start;width:min(calc(100% - 48px),1320px)}
+ .debates-side{position:sticky;top:96px}
+ .debates-head,.create-row{padding-inline:0}
+ .debates-head h1{font-size:clamp(64px,6.6vw,100px)}
+ .sort,.cats{overflow:visible;padding-inline:0}
+ .sort{flex-direction:column;align-items:flex-start;gap:10px;border-bottom:0;padding-top:28px}
+ .sort a{padding:0 0 4px;font-size:30px}
+ .sort a.active::after{bottom:0;height:3px;right:auto;width:100%}
+ .cats{flex-direction:column;align-items:flex-start;gap:10px;padding-top:26px;border-top:1px solid rgba(255,255,255,.16);margin-top:22px}
+ .cats a{font-size:16px}
+ .cats a+a::before{display:none}
+ .feed,.empty{grid-column:2}
+ .feed{padding-top:0}
+ .post{padding-inline:0}
+ .post:first-child{border-top:0}
+ .image-link{aspect-ratio:16/9}
+}
 </style>
