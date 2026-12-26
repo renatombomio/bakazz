@@ -418,3 +418,12 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Deliberately did not modify `src/pages/api/community/debates.ts`; the current API already supports the 4:3 crop and horizontal/vertical focal positions.
 - Commit: `9e67376de690b17016ee864250a9c51a8e117bab`.
 - Production and database were not changed. Preview build and live page verification are pending.
+
+
+### Preview verification — orange composer restoration (2026-12-26)
+
+- Vercel Preview for code commit `9e67376`: READY at `https://bakazz-q0t6e1iu7-rene-webs1.vercel.app`.
+- Spanish and English debate routes return HTTP 200.
+- Compiled page stylesheet contains the orange composer panel, 4:3 image frame, single-row horizontal categories, and coarse-pointer touch rules.
+- The merged source retains the anime autocomplete and avatar fallback; the current API file hash remained unchanged during this update and still includes the 4:3 crop plus horizontal/vertical position handling.
+- The Preview request was unauthenticated. Signed-in touch gestures and a real image upload/publication remain to be tested manually.
