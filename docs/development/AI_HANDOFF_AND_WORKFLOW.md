@@ -377,3 +377,14 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Each genre rail links to the existing localized Search route with its `genre` query parameter. No new API modes, tables, migrations or database changes are introduced.
 - Added the six Search category/see-all translation keys to both Spanish and English dictionaries.
 - Verification boundary: API and localized routes were checked in Preview. Browser hydration and exact visual overflow at 390px/1440px still require a real-browser review.
+
+
+## Debates feed redesign — 2026-12-26
+
+- Replaced `src/pages/community/debates/index.astro` with the supplied `debates_index.astro` implementation.
+- Sort filters are typographic Anton tabs; categories are inline Inter text links separated by orange slashes on mobile and become vertical lists in the desktop sidebar.
+- Desktop layout uses a sticky left control column and a right debate feed. The visual system uses black, white and the BAKAZZ orange accent.
+- The same category treatment is applied to the category choices in the publish composer. Existing Supabase reads, debate publishing, likes, comments, reports, image handling and search behavior were retained from the supplied file.
+- Replaced the four remaining pink `#ec4899` accents in `src/components/community/WeeklyDuelPreview.astro` with the brand orange `#f94b24`.
+- Commits: `bb22535fcf53a13d08b909a9ef0417882bc2601a` (Debates page) and `d5dacea5c74e6613dcb838f958ca35560254d6e6` (duel preview accent).
+- Verification: Vercel Preview build and localized route checks are pending. Supabase, database schema, migrations, auth configuration and Production were not modified.
