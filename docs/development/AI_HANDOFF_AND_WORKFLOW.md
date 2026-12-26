@@ -343,3 +343,23 @@ Replaced the bookshelf-spine interaction in `src/components/archive/BookshelfSel
 - `pnpm test`: 89 passed, 4 failed (same pre-existing failures in `poster-fallback.test.ts` and `ranks.test.ts`).
 - Working tree cleaned of generated `public/emoji-data/`.
 - No production, Supabase, migrations, middleware, authentication, environment variables or personal collection data were modified.
+
+## Search visual redesign — 2026-12-26
+
+### Implementation
+Applied the supplied display-only Search redesign on branch `bakazz`:
+
+- `src/components/search/SearchView.tsx`: updated page title, white pill search input, outlined filter trigger, filter sheet typography, selected chip/button states, and matching search-result layout styles.
+- `src/components/search/SearchDisplay.tsx`: added the shared section-title treatment (first word white, remaining words orange) and retained the existing discovery rails, awards timeline and results-list data contracts.
+- `src/components/search/SearchDisplay.css`: added Anton typography, orange accents, larger rounded posters, highlighted ratings, oversized latest award year, outlined historical years, and rounded result rows.
+- Existing AniList/API requests, query debounce, genre/year/status filters, result counts, pagination, sorting/deduplication, localization and anime href generation were retained. No API, database, auth or personal data changes were intended.
+
+### Commits
+- `1300fb7e63b4e2d90f3429eb6bb689e1ea33331c` — `Apply redesigned search page display`
+- `b7f0173ff0342d2bc81e5c01f981204a3c8cb34b` — `Add typographic search discovery and results display`
+- `7188ccfc68e25d295256b63041f97151f083ac9a` — `Style redesigned search discovery and results`
+
+### Verification
+- Build and full test results are being checked against the final branch commit before marking this work verified.
+- Required visual QA targets: 390px and 1440px, both ES and EN, including filter sheet open/selected state and long translated section headings.
+- Preview only; do not promote to Production. No Supabase, migrations, auth, middleware or environment changes.
