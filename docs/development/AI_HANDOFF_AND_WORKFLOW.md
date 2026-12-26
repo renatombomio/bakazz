@@ -520,3 +520,12 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Existing image selection, current-image adjustment, upload, profile preview sync and 24-character display-name behavior are retained from the supplied complete file.
 - No API, database, migrations, auth API or Production changes. A real authenticated upload and physical-device gesture feel remain unverified; sandbox simulation is user-reported.
 - Code commit: `057c68340d24ae09b8f1f0c57bd694b53974b108`.
+
+
+### Profile editor header spacing — 2026-12-27
+
+- Replaced the complete `src/pages/profile/index.astro` with the supplied full-file version.
+- Changed only the edit-screen header layout on top of the existing profile editor and full-screen cropper behavior: cover area is 150px high; cover action buttons remain on one row with compact sizing; avatar is 76px and sits clear of the first form field.
+- Preserved the existing cropper implementation, profile fields, save flow, social validation, account deletion flow, and profile sections.
+- The supplied screenshot is a reference for the intended 360px mobile layout. The change has not been verified against a signed-in live profile or a physical mobile device in this session.
+- Production was not changed; work remains on branch `bakazz`.
