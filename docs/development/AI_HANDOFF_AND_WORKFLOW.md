@@ -464,3 +464,10 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 ### Commits
 - `42708ceba86008e87f77d393db52058b59cd957f` — `src/components/profile/ProfileHeader.astro`.
 - `67a60890a6e498e080b52ae6bd4ff246ea4fe5a8` — `src/pages/profile/index.astro`.
+
+
+### Profile editor build fix — 2026-12-26
+- The first Preview for the sliding editor failed in Astro compilation at `src/pages/profile/index.astro:693`. The client script contained TypeScript annotations and generic DOM query calls but was declared as a plain `<script>`.
+- Changed only the script declaration to `<script lang="ts">`, preserving the script implementation and runtime behavior.
+- Fix commit: `d6dc6e9a608e084879809287d54ad3b2ef9843dc`.
+- Rebuild/Preview verification is pending. No API, database, auth or Production changes.
