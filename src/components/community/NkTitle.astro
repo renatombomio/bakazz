@@ -1,0 +1,8 @@
+---
+interface Props { title: string; tag?: "h1" | "h2" | "h3" }
+const { title, tag: Tag = "h2" } = Astro.props;
+const [first, ...rest] = title.split(" ");
+---
+{rest.length > 0
+  ? <Tag class="nk-title"><span>{first}</span> <em>{rest.join(" ")}</em></Tag>
+  : <Tag class="nk-title"><em>{first}</em></Tag>}
