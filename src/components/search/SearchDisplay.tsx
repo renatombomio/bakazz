@@ -15,13 +15,23 @@ export type DisplayMedia = {
   genres?: string[];
 };
 
+// Visual only: first word in white, the rest in the accent colour.
+function SectionTitle({ title }: { title: string }) {
+  const [first, ...rest] = title.split(" ");
+  return (
+    <h2 className="sd-title">
+      <span>{first}</span>{rest.length > 0 && <> <em>{rest.join(" ")}</em></>}
+    </h2>
+  );
+}
+
 type RailProps = { title: string; subtitle?: string; items: DisplayMedia[]; showScore?: boolean };
 
 export function CategoryRail({ title, subtitle, items, showScore = false }: RailProps) {
   if (!items.length) return null;
   return (
     <section className="sd-sec" aria-label={title}>
-      <h2>{title}</h2>
+      <SectionTitle title={title} />
       {subtitle && <p className="sd-sub">{subtitle}</p>}
       <div className="sd-rail" tabIndex={0}>
         {items.map((media, index) => (
@@ -48,7 +58,7 @@ export function AwardsTimeline({ title, subtitle, editions }: AwardsProps) {
   const [latest, ...older] = [...validEditions].sort((a, b) => b.year - a.year);
   return (
     <section className="sd-sec sd-awards" aria-label={title}>
-      <h2>{title}</h2>
+      <SectionTitle title={title} />
       {subtitle && <p className="sd-sub">{subtitle}</p>}
       <a className="sd-win" href={latest.anime.href}>
         <span className="sd-win-ph" style={{ background: latest.anime.color ?? "#1c1c22" }}>
