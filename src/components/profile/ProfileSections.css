@@ -4,28 +4,32 @@
 .ps section, .ps-h, .fw, .chs, .ps-grid { width: 100%; min-width: 0; }
 .fw, .chs, .ps-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ps section { margin-top: 40px; }
-.ps-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; min-height: 34px; }
-.ps-h h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
-.ps-h p { margin: 4px 0 0; font-size: 14px; font-weight: 500; color: #8d8993; }
+.ps section { margin-top: 56px; }
+.ps-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; min-height: 34px; }
+.ps-h { align-items: flex-end; }
+.ps-h h2 { margin: 0; color: #fff; font: 400 clamp(36px, 10.5vw, 58px)/.95 "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .005em; text-transform: uppercase; }
+.ps-h h2 span, .ps-h h2 em { display: block; }
+.ps-h h2 em { font-style: normal; color: var(--color-brand, #f94b24); }
+.ps-h p { margin: 10px 0 0; font-size: 14px; font-weight: 500; color: #a5a5ad; }
 .ps-h-big h2 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
 .ps-h-big { margin-bottom: 18px; }
 
 /* Botón blanco: "Ver todos" y acciones secundarias. El rosa queda para lo que se pulsa y se marca (me gusta, foco, guardar). */
-.ps-all { flex: none; display: inline-block; padding: 9px 16px; border-radius: 999px; background: #f2efe9; color: #09090b; font-size: 13px; font-weight: 700; line-height: 1; text-decoration: none; }
-.ps-all:hover { background: #fff; }
-.ps-all:focus-visible { outline: 2px solid #f472b6; outline-offset: 3px; }
+.ps-all { flex: none; display: inline-flex; align-items: center; min-height: 40px; margin-bottom: 4px; padding: 0 18px; border-radius: 999px; background: #fff; color: #09090b; font-size: 13px; font-weight: 700; line-height: 1; text-decoration: none; }
+.ps-all:hover { background: var(--color-brand, #f94b24); }
+.ps-all:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* Muro de animes favoritos: 4 columnas; el póster grande ocupa 2×2 */
 .fw { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.po { position: relative; display: block; overflow: hidden; border-radius: 10px; aspect-ratio: 2 / 3; background: #1c1c22; }
+.po { position: relative; display: block; overflow: hidden; border-radius: 14px; aspect-ratio: 2 / 3; background: #1c1c22; }
 .po.big { grid-column: span 2; grid-row: span 2; }
 .po img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.po:focus-visible { outline: 2px solid #f472b6; outline-offset: 3px; }
+.po:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .po.ghost { display: grid; place-items: center; background: #131316; color: #4a4752; }
 .po.ghost:hover { color: #f2efe9; }
 
 /* Contador de me gusta */
+.lk svg { flex: none; }
 .lk { position: absolute; left: 6px; bottom: 6px; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px;
   background: rgba(9,9,11,.74); font-size: 12px; font-weight: 700; color: #f2efe9; }
 
@@ -35,24 +39,38 @@
 .ch-ph { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .ch-ph img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .ch-ph .lk { left: 50%; bottom: -9px; transform: translateX(-50%); box-shadow: 0 0 0 3px #09090b; white-space: nowrap; }
-.ch b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 16px; min-height: 2.4em; font-size: 12px; font-weight: 600; line-height: 1.2; }
-.ch:focus-visible { outline: 2px solid #f472b6; outline-offset: 4px; border-radius: 12px; }
+.ch b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 16px; min-height: 2.4em; font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+.ch:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 12px; }
 
 /* Mi biblioteca: pestañas de texto y 6 pósters en 3×2 */
-.ps-tabs { display: flex; gap: 22px; margin-bottom: 14px; }
-.ps-tabs button { padding: 0 0 6px; border: 0; background: none; color: #8d8993; font: 600 15px inherit; font-family: inherit; cursor: pointer; }
-.ps-tabs button[aria-selected="true"] { color: #f2efe9; box-shadow: 0 2px 0 #f2efe9; }
-.ps-tabs button:focus-visible { outline: 2px solid #f472b6; outline-offset: 4px; border-radius: 4px; }
+.ps-tabs { display: flex; gap: 24px; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.16); }
+.ps-tabs button { position: relative; min-height: 44px; padding: 0 0 10px; border: 0; background: none; color: #6b6b73; font: 400 24px/1 "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .01em; text-transform: uppercase; cursor: pointer; transition: color .2s; }
+.ps-tabs button:hover { color: #fff; }
+.ps-tabs button[aria-selected="true"] { color: #fff; box-shadow: 0 3px 0 var(--color-brand, #f94b24); margin-bottom: -1px; }
+.ps-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
 .ps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
 /* Vacíos y debates */
 .ps-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .ps-empty p { margin: 0; font-size: 15px; color: #a6a2ad; }
-.ps-deb { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-.ps-deb a { display: block; color: inherit; text-decoration: none; }
-.ps-deb b { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; }
-.ps-deb span { display: block; margin-top: 4px; font-size: 13px; color: #8d8993; }
-.ps-deb a:focus-visible { outline: 2px solid #f472b6; outline-offset: 4px; border-radius: 4px; }
+.ps-deb { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.ps-deb li { border-top: 1px solid rgba(255,255,255,.14); }
+.ps-deb li:last-child { border-bottom: 1px solid rgba(255,255,255,.14); }
+.ps-deb a { display: block; padding: 16px 0; color: inherit; text-decoration: none; }
+.ps-deb a:hover b { color: var(--color-brand, #f94b24); }
+.ps-deb b { display: block; font: 700 17px/1.3 Inter, system-ui, sans-serif; letter-spacing: -.01em; }
+.ps-deb span { display: block; margin-top: 5px; font-size: 13px; color: #a5a5ad; }
+.ps-deb a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
 @media (max-width: 520px) {
   .ps { padding-inline: 16px; }
+}
+/* Desktop: two balanced columns instead of one narrow strip. */
+@media (min-width: 900px) {
+  .ps { columns: 2; column-gap: 72px; padding-inline: 32px; }
+  .ps section { break-inside: avoid; }
+  .ps { padding-top: 56px; }
+  .ps section:first-child { margin-top: 0; }
+  .ps section { margin-top: 0; margin-bottom: 56px; }
+  .ps-h h2 span, .ps-h h2 em { display: inline; }
+  .ps-h h2 { font-size: clamp(44px, 4.4vw, 64px); }
 }

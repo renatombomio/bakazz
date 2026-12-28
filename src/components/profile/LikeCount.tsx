@@ -13,7 +13,7 @@ export default function LikeCount({ count, liked, lang, label, variant = "pill" 
     <span className={variant === "pill" ? "lk" : "lc"} data-liked={liked} role="img" aria-label={label(count, liked)}>
       <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false">
         <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"
-          fill={liked ? "#ec4899" : "none"} stroke={liked ? "#ec4899" : "currentColor"} strokeWidth="2" strokeLinejoin="round" />
+          style={{ fill: liked ? "var(--color-brand,#f94b24)" : "none", stroke: liked ? "var(--color-brand,#f94b24)" : "currentColor" }} strokeWidth="2" strokeLinejoin="round" />
       </svg>
       {fmt(count, lang)}
     </span>
