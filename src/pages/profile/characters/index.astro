@@ -57,10 +57,10 @@ for (const character of characters) {
 ---
 <Layout title={isEnglish ? "Favourite characters — BAKAZZ" : "Personajes favoritos — BAKAZZ"}>
   <Navbar />
-  <main class="liked-characters-page">
+  <main class="liked-characters-page orange-page">
     <a class="back-link" href={localizedPath(lang, "/profile/")}>← {isEnglish ? "Back to profile" : "Volver al perfil"}</a>
     <header class="page-heading">
-      <div><p>{isEnglish ? "YOUR COLLECTION" : "TU COLECCIÓN"}</p><h1>{isEnglish ? "Favourite characters" : "Personajes favoritos"}</h1></div>
+      <h1>{isEnglish ? <>Favourite <em>characters</em></> : <>Personajes <em>favoritos</em></>}</h1>
       <span id="liked-character-count">{totalCharacters}</span>
     </header>
     {error ? <p class="empty-state">{isEnglish ? "Your favourites could not be loaded." : "No se han podido cargar tus favoritos."}</p> :
@@ -169,24 +169,42 @@ for (const character of characters) {
 </Layout>
 
 <style>
-  .liked-characters-page{width:min(100% - 32px,1040px);margin:0 auto;padding:28px 0 64px;color:#f5f2ec}
-  .back-link{display:inline-block;margin-bottom:28px;color:#aaa4b0;text-decoration:none;font-size:.82rem}
-  .page-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}
-  .page-heading p{margin:0 0 7px;color:#ec4899;font-size:.66rem;font-weight:800;letter-spacing:.16em}
-  .page-heading h1{margin:0;font-size:clamp(1.55rem,4vw,2.2rem);letter-spacing:-.04em}
-  .page-heading>span{color:#aaa4b0;font-size:.9rem;font-variant-numeric:tabular-nums}
-  main.liked-characters-page .character-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px}
-  .character-card{position:relative;display:grid;grid-template-rows:auto 1fr;gap:8px;min-width:0;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#101012}
-  .character-card>img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 20%;border-radius:9px;background:#222}
-  .character-copy{display:grid;gap:5px;min-width:0;padding:0 3px 3px}
-  .character-copy strong{font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}
-  .character-copy span{color:#99939f;font-size:.7rem}
-  .remove-like{position:absolute;right:9px;top:9px;display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(236,72,153,.45);border-radius:50%;background:#090909;color:#ec4899;cursor:pointer}
+  :global(body){background:#000}
+  .orange-page{display:block;width:100%;min-height:calc(100dvh - 76px);padding:20px max(16px,calc((100% - 1180px)/2)) 88px;overflow-x:clip;background:#f94b24;color:#0a0a0c}
+  .back-link{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:#0a0a0c;text-decoration:none;font-size:.9rem;font-weight:800}
+  .back-link:hover{text-decoration:underline;text-underline-offset:4px}
+  .back-link:focus-visible,.anime-card:focus-visible,.load-more:focus-visible,.remove-like:focus-visible{outline:3px solid #0a0a0c;outline-offset:3px}
+  .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:34px}
+  .page-heading h1{margin:0;color:#0a0a0c;font:400 clamp(52px,15vw,120px)/.9 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase}
+  .page-heading h1 em{display:block;font-style:normal;color:#fff}
+  .page-heading>span{flex:none;min-width:48px;padding:9px 18px;border-radius:999px;background:#0a0a0c;color:#fff;font-size:1rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;transform:rotate(-4deg)}
+  .load-more{display:block;min-height:52px;margin:44px auto 0;padding:0 36px;border:0;border-radius:999px;background:#0a0a0c;color:#fff;font:800 .95rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.25)}
+  .load-more:hover{background:#fff;color:#0a0a0c}
+  .load-more:disabled{opacity:.6;cursor:wait}
+  .empty-state{font-size:1rem;font-weight:700;line-height:1.6}
+  .feedback{min-height:1.2em;margin:12px 0 0;font-size:.85rem;font-weight:700;text-align:center}
+  @media(min-width:900px){.page-heading h1 em{display:inline}}
+  main.liked-characters-page .character-grid{--cols:3;--gap:14px;display:grid!important;grid-template-columns:repeat(var(--cols),minmax(0,1fr))!important;grid-auto-flow:dense;gap:var(--gap);padding:8px 4px;grid-auto-rows:calc((min(100vw,1180px) - 40px - (var(--cols) - 1)*var(--gap))/var(--cols))}
+  .character-card{position:relative;display:block;min-width:0;min-height:0;transition:transform .25s}
+  .character-card:nth-child(5n+1){transform:rotate(-2.2deg)}
+  .character-card:nth-child(5n+2){transform:rotate(1.8deg)}
+  .character-card:nth-child(5n+3){transform:rotate(-1deg)}
+  .character-card:nth-child(5n+4){transform:rotate(2.4deg)}
+  .character-card:nth-child(5n){transform:rotate(-1.5deg)}
+  .character-card:hover,.character-card:focus-within{transform:rotate(0) scale(1.05);z-index:5}
+  .character-card:nth-child(11n+1){grid-column:span 2;grid-row:span 2}
+  .character-card>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%;border:4px solid #fff;border-radius:20px;background:#222;box-shadow:4px 5px 0 #0a0a0c}
+  .character-card:nth-child(11n+1)>img{border-width:6px;border-radius:30px;box-shadow:6px 7px 0 #0a0a0c}
+  .character-copy{position:absolute;left:-3px;bottom:-6px;display:grid;gap:1px;width:max-content;max-width:calc(100% + 2px);padding:4px 8px 5px;border-radius:7px;background:#0a0a0c;color:#fff;transform:rotate(-2deg)}
+  .character-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem;line-height:1.2;font-weight:800}
+  .character-copy span{display:none;color:#c9c9cf;font-size:.7rem;font-weight:600;line-height:1.25}
+  .character-card:nth-child(11n+1) .character-copy{padding:8px 12px 9px;border-radius:10px}
+  .character-card:nth-child(11n+1) .character-copy strong{white-space:normal;font-size:.95rem}
+  .character-card:nth-child(11n+1) .character-copy span{display:block}
+  .remove-like{position:absolute;right:-8px;top:-8px;z-index:3;display:grid;place-items:center;width:40px;height:40px;border:3px solid #fff;border-radius:50%;background:#0a0a0c;color:#f94b24;cursor:pointer}
+  .remove-like::after{content:"";position:absolute;inset:-4px}
   .remove-like svg{width:17px;height:17px;fill:currentColor;stroke:currentColor;stroke-width:1.2}
   .remove-like:disabled{opacity:.5;cursor:wait}
-  .load-more{display:block;width:100%;margin:18px 0 0;padding:12px;border:1px solid rgba(236,72,153,.45);border-radius:10px;background:#101012;color:#ec4899;font:inherit;font-size:.82rem;cursor:pointer}
-  .load-more:disabled{opacity:.55;cursor:wait}
-  .empty-state{color:#aaa4b0;font-size:.86rem;line-height:1.6}
-  .feedback{min-height:1.2em;color:#ff8ab9;font-size:.75rem}
-  @media(max-width:680px){main.liked-characters-page .character-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px}.character-card{gap:6px;padding:5px;border-radius:11px}.character-card>img{aspect-ratio:3/4}.character-copy{gap:3px;padding:0 1px 2px}.character-copy strong{font-size:.68rem}.character-copy span{font-size:.61rem}.remove-like{right:6px;top:6px;width:25px;height:25px}.remove-like svg{width:14px;height:14px}}
+  @media(min-width:700px){main.liked-characters-page .character-grid{--cols:5;--gap:20px}}
+  @media(min-width:1000px){main.liked-characters-page .character-grid{--cols:7;--gap:22px}}
 </style>
