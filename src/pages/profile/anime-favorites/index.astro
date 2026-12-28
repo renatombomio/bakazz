@@ -18,17 +18,23 @@ const { data, error } = await supabase
   .limit(1000);
 if (error) console.error("BAKAZZ profile anime favorites error:", error.message);
 const animeIds = (data ?? []).map((row: any) => String(row.anime_id)).filter((id: string) => /^\d+$/.test(id));
+// Total likes per anime (yours + everyone else's), read from the existing view.
+const likeTotals: Record<string, number> = {};
+for (let index = 0; index < animeIds.length; index += 200) {
+  const { data: totals } = await supabase.from("anime_like_totals").select("anime_id, like_count").in("anime_id", animeIds.slice(index, index + 200));
+  for (const row of totals ?? []) likeTotals[String((row as any).anime_id)] = Number((row as any).like_count ?? 0);
+}
 ---
 <Layout title={isEnglish ? "My favourite anime — BAKAZZ" : "Mis animes favoritos — BAKAZZ"}>
   <Navbar />
-  <main class="profile-anime-favorites">
+  <main class="profile-anime-favorites orange-page">
     <a class="back-link" href={localizedPath(lang, "/profile/")}>← {isEnglish ? "Back to profile" : "Volver al perfil"}</a>
     <header class="page-heading">
-      <div><p>{isEnglish ? "YOUR COLLECTION" : "TU COLECCIÓN"}</p><h1>{isEnglish ? "Favourite anime" : "Animes favoritos"}</h1></div>
+      <h1>{isEnglish ? <>Favourite <em>anime</em></> : <>Animes <em>favoritos</em></>}</h1>
       <span id="favorite-anime-total">{animeIds.length}</span>
     </header>
     {error ? <p class="empty-state">{isEnglish ? "Your favourites could not be loaded." : "No se han podido cargar tus favoritos."}</p> :
-      <div id="favorite-anime-grid" class="anime-grid" data-ids={JSON.stringify(animeIds)}></div>}
+      <div id="favorite-anime-grid" class="anime-grid" data-ids={JSON.stringify(animeIds)} data-likes={JSON.stringify(likeTotals)}></div>}
     <button id="load-more-favorite-anime" class="load-more" type="button" hidden>{isEnglish ? "Load more" : "Cargar más"}</button>
     <p id="favorite-anime-feedback" class="feedback" role="status" aria-live="polite"></p>
   </main>
@@ -39,6 +45,17 @@ const animeIds = (data ?? []).map((row: any) => String(row.anime_id)).filter((id
     const loadButton = document.querySelector<HTMLButtonElement>("#load-more-favorite-anime");
     const feedback = document.querySelector<HTMLElement>("#favorite-anime-feedback");
     const ids = grid ? JSON.parse(grid.dataset.ids || "[]") as string[] : [];
+    const likeTotals: Record<string, number> = grid ? JSON.parse(grid.dataset.likes || "{}") : {};
+    const fmtLikes = (n: number) => n >= 1000000 ? (Math.floor(n / 100000) / 10).toString().replace(/\.0$/, "") + "M" : n >= 1000 ? (Math.floor(n / 100) / 10).toString().replace(/\.0$/, "") + "k" : String(n);
+    function createLikePill(count: number) {
+      const pill = document.createElement("span");
+      pill.className = "like-pill" + (count > 1 ? " has-others" : "");
+      pill.setAttribute("role", "img");
+      pill.setAttribute("aria-label", count + (english ? (count === 1 ? " like" : " likes") : " me gusta"));
+      pill.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg>' + fmtLikes(count);
+      return pill;
+    }
+
     let cursor = 0;
     const batchSize = 24;
 
@@ -59,7 +76,7 @@ const animeIds = (data ?? []).map((row: any) => String(row.anime_id)).filter((id
       // Keep the favourite list focused on the anime title; format labels
       // such as "TV" are not part of the title and add visual noise here.
       copyNode.append(titleNode);
-      card.append(image, copyNode);
+      card.append(image, copyNode, createLikePill(Math.max(1, likeTotals[String(anime.id)] ?? 1)));
       return card;
     }
 
@@ -111,21 +128,45 @@ const animeIds = (data ?? []).map((row: any) => String(row.anime_id)).filter((id
 </Layout>
 
 <style>
-  .profile-anime-favorites{width:min(100% - 32px,1040px);margin:0 auto;padding:28px 0 64px;color:#f5f2ec}
-  .back-link{display:inline-block;margin-bottom:28px;color:#aaa4b0;text-decoration:none;font-size:.82rem}
-  .page-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}
-  .page-heading p{margin:0 0 7px;color:#ec4899;font-size:.66rem;font-weight:800;letter-spacing:.16em}
-  .page-heading h1{margin:0;font-size:clamp(1.55rem,4vw,2.2rem);letter-spacing:-.04em}
-  .page-heading>span{color:#aaa4b0;font-size:.9rem;font-variant-numeric:tabular-nums}
-  .anime-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-  .anime-card{display:grid;gap:8px;min-width:0;color:inherit;text-decoration:none}
-  .anime-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:#202024}
-  .anime-card-copy{display:grid;gap:4px}
-  .anime-card-copy strong{font-size:.82rem;line-height:1.25}
-  .anime-card-copy>span{color:#99939f;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em}
-  .load-more{display:block;width:100%;margin-top:22px;padding:12px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:#111;color:#fff;font:inherit;font-size:.8rem;cursor:pointer}
-  .load-more:disabled{opacity:.5}
-  .empty-state{color:#aaa4b0;font-size:.86rem;line-height:1.6}
-  .feedback{min-height:1.2em;color:#ff8ab9;font-size:.75rem}
-  @media(max-width:680px){.anime-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.anime-card-copy strong{font-size:.75rem}}
+  :global(body){background:#000}
+  .orange-page{display:block;width:100%;min-height:calc(100dvh - 76px);padding:36px max(16px,calc((100% - 1180px)/2)) 88px;overflow-x:clip;background:#f94b24;color:#0a0a0c}
+  .back-link{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:#0a0a0c;text-decoration:none;font-size:.9rem;font-weight:800}
+  .back-link:hover{text-decoration:underline;text-underline-offset:4px}
+  .back-link:focus-visible,.anime-card:focus-visible,.load-more:focus-visible,.remove-like:focus-visible{outline:3px solid #0a0a0c;outline-offset:3px}
+  .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
+  .page-heading h1{margin:0;color:#0a0a0c;font:400 clamp(38px,11vw,88px)/.95 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase}
+  .page-heading h1 em{display:block;font-style:normal;color:#fff}
+  .page-heading>span{flex:none;min-width:48px;padding:9px 18px;border-radius:999px;background:#0a0a0c;color:#fff;font-size:1rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;transform:rotate(-4deg)}
+  .load-more{display:block;min-height:52px;margin:44px auto 0;padding:0 36px;border:0;border-radius:999px;background:#0a0a0c;color:#fff;font:800 .95rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.25)}
+  .load-more:hover{background:#fff;color:#0a0a0c}
+  .load-more:disabled{opacity:.6;cursor:wait}
+  .empty-state{font-size:1rem;font-weight:700;line-height:1.6}
+  .feedback{min-height:1.2em;margin:12px 0 0;font-size:.85rem;font-weight:700;text-align:center}
+  @media(min-width:900px){.page-heading h1 em{display:inline}}
+  .anime-grid{--cols:3;--gap:12px;counter-reset:fav;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-flow:dense;gap:var(--gap);padding:8px 4px;grid-auto-rows:calc(((min(100vw,1180px) - 40px - (var(--cols) - 1)*var(--gap))/var(--cols))*1.5)}
+  .anime-card{counter-increment:fav;position:relative;display:block;min-width:0;min-height:0;color:#fff;text-decoration:none;transition:transform .25s}
+  .anime-card img{display:block;width:100%;height:100%;object-fit:cover;border:3px solid #fff;border-radius:8px;background:#222;box-shadow:4px 4px 0 #0a0a0c}
+  .anime-card::before{content:counter(fav,decimal-leading-zero);position:absolute;z-index:3;top:-8px;left:-6px;padding:1px 7px 0;border-radius:5px;background:#0a0a0c;color:#fff;font:400 18px/1.3 "Anton",Impact,"Arial Narrow",sans-serif;transform:rotate(-5deg)}
+  .anime-card:nth-child(n+11)::before{display:none}
+  .anime-card:nth-child(5n+1){transform:rotate(-1.8deg)}
+  .anime-card:nth-child(5n+2){transform:rotate(1.4deg)}
+  .anime-card:nth-child(5n+3){transform:rotate(-.8deg)}
+  .anime-card:nth-child(5n+4){transform:rotate(2deg)}
+  .anime-card:nth-child(5n){transform:rotate(-1.2deg)}
+  .anime-card:hover,.anime-card:focus-visible{transform:rotate(0) scale(1.05);z-index:5}
+  /* Big feature tiles repeat through the wall so it never turns into an endless list. */
+  .anime-card:nth-child(11n+1){grid-column:span 2;grid-row:span 2}
+  .anime-card:nth-child(11n+1)::before{font-size:34px;top:-12px;left:-8px}
+  .like-pill{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:0 8px;border-radius:999px;background:#0a0a0c;color:#fff;font:800 .7rem/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+  .like-pill svg{width:11px;height:11px;fill:#f94b24;stroke:#f94b24;stroke-width:1.5}
+  /* More than just you liked it: the pill turns white so it stands out. */
+  .like-pill.has-others{background:#fff;color:#0a0a0c}
+  .anime-card .like-pill{top:6px;right:6px}
+  .anime-card:nth-child(11n+1) .like-pill{min-height:28px;padding:0 11px;font-size:.85rem;top:10px;right:10px}
+  .anime-card-copy{position:absolute;left:3px;right:3px;bottom:3px;display:none;padding:26px 10px 9px;border-radius:0 0 5px 5px;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))}
+  .anime-card:nth-child(11n+1) .anime-card-copy,.anime-card:hover .anime-card-copy,.anime-card:focus-visible .anime-card-copy{display:block}
+  .anime-card-copy strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#fff;font-size:.78rem;line-height:1.2;font-weight:800}
+  .anime-card:nth-child(11n+1) .anime-card-copy strong{font:400 1.25rem/1.05 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase}
+  @media(min-width:700px){.anime-grid{--cols:5;--gap:16px}}
+  @media(min-width:1000px){.anime-grid{--cols:7;--gap:18px}}
 </style>

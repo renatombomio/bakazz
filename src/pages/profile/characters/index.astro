@@ -25,6 +25,14 @@ const characters = (data ?? []).map((row: any) => ({
     .slice()
     .sort((a: any, b: any) => (a.role === "MAIN" ? 0 : 1) - (b.role === "MAIN" ? 0 : 1) || a.sort_order - b.sort_order)[0]?.anime_id ?? null,
 })).filter((item: any) => item?.id && item?.name);
+// Total likes per character (yours + everyone else's) for ALL favourites, from the existing view.
+const { data: allLikedRows } = await supabase.from("character_likes").select("character_id").eq("user_id", user.id).limit(1000);
+const allLikedIds = (allLikedRows ?? []).map((row: any) => row.character_id);
+const likeTotals: Record<string, number> = {};
+for (let index = 0; index < allLikedIds.length; index += 200) {
+  const { data: totals } = await supabase.from("character_like_totals").select("character_id, like_count").in("character_id", allLikedIds.slice(index, index + 200));
+  for (const row of totals ?? []) likeTotals[String((row as any).character_id)] = Number((row as any).like_count ?? 0);
+}
 const characterAnimeIds = [...new Set(characters.map((item: any) => item.anime_id).filter((id: any) => Number.isInteger(id)))];
 let characterAnimeTitles: Record<number, string> = {};
 if (characterAnimeIds.length) {
@@ -64,10 +72,11 @@ for (const character of characters) {
       <span id="liked-character-count">{totalCharacters}</span>
     </header>
     {error ? <p class="empty-state">{isEnglish ? "Your favourites could not be loaded." : "No se han podido cargar tus favoritos."}</p> :
-      characters.length ? <><div class="character-grid" id="liked-character-grid">
+      characters.length ? <><div class="character-grid" id="liked-character-grid" data-likes={JSON.stringify(likeTotals)}>
         {characters.map((character: any) => <article class="character-card" data-character-card={character.id}>
           {character.image_url && <img src={character.image_url} alt="" loading="lazy" />}
           <div class="character-copy"><strong>{character.name}</strong><span>{character.anime_title || (isEnglish ? "Anime unavailable" : "Anime no disponible")}</span></div>
+          <span class={"like-pill" + ((likeTotals[String(character.id)] ?? 1) > 1 ? " has-others" : "")} role="img" aria-label={(likeTotals[String(character.id)] ?? 1) + (isEnglish ? " likes" : " me gusta")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg>{(() => { const n = Math.max(1, likeTotals[String(character.id)] ?? 1); return n >= 1000000 ? (Math.floor(n / 100000) / 10).toString().replace(/\.0$/, "") + "M" : n >= 1000 ? (Math.floor(n / 100) / 10).toString().replace(/\.0$/, "") + "k" : String(n); })()}</span>
           <button type="button" class="remove-like" data-character-like={character.id} aria-label={isEnglish ? "Remove from favourites" : "Quitar de favoritos"} title={isEnglish ? "Remove from favourites" : "Quitar de favoritos"}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg>
           </button>
@@ -81,6 +90,16 @@ for (const character of characters) {
     const grid = document.querySelector<HTMLElement>("#liked-character-grid");
     const loadMore = document.querySelector<HTMLButtonElement>("#load-more-characters");
     const total = Number(document.querySelector("#liked-character-count")?.textContent || 0);
+    const likeTotals: Record<string, number> = grid ? JSON.parse(grid.dataset.likes || "{}") : {};
+    const fmtLikes = (n: number) => n >= 1000000 ? (Math.floor(n / 100000) / 10).toString().replace(/\.0$/, "") + "M" : n >= 1000 ? (Math.floor(n / 100) / 10).toString().replace(/\.0$/, "") + "k" : String(n);
+    function createLikePill(count: number) {
+      const pill = document.createElement("span");
+      pill.className = "like-pill" + (count > 1 ? " has-others" : "");
+      pill.setAttribute("role", "img");
+      pill.setAttribute("aria-label", count + (english ? (count === 1 ? " like" : " likes") : " me gusta"));
+      pill.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg>' + fmtLikes(count);
+      return pill;
+    }
     let loadingMore = false;
     loadMore?.addEventListener("click", async () => {
       if (loadingMore || !grid || !loadMore) return;
@@ -117,7 +136,7 @@ for (const character of characters) {
           button.setAttribute("aria-label", copy("Quitar de favoritos", "Remove from favourites"));
           button.title = copy("Quitar de favoritos", "Remove from favourites");
           button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg>';
-          card.append(copyNode, button);
+          card.append(copyNode, createLikePill(Math.max(1, likeTotals[String(character.id)] ?? 1)), button);
           grid.append(card);
         }
         const nextOffset = offset + payload.characters.length;
@@ -170,12 +189,12 @@ for (const character of characters) {
 
 <style>
   :global(body){background:#000}
-  .orange-page{display:block;width:100%;min-height:calc(100dvh - 76px);padding:20px max(16px,calc((100% - 1180px)/2)) 88px;overflow-x:clip;background:#f94b24;color:#0a0a0c}
+  .orange-page{display:block;width:100%;min-height:calc(100dvh - 76px);padding:36px max(16px,calc((100% - 1180px)/2)) 88px;overflow-x:clip;background:#f94b24;color:#0a0a0c}
   .back-link{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:#0a0a0c;text-decoration:none;font-size:.9rem;font-weight:800}
   .back-link:hover{text-decoration:underline;text-underline-offset:4px}
   .back-link:focus-visible,.anime-card:focus-visible,.load-more:focus-visible,.remove-like:focus-visible{outline:3px solid #0a0a0c;outline-offset:3px}
-  .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:34px}
-  .page-heading h1{margin:0;color:#0a0a0c;font:400 clamp(52px,15vw,120px)/.9 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase}
+  .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
+  .page-heading h1{margin:0;color:#0a0a0c;font:400 clamp(38px,11vw,88px)/.95 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase}
   .page-heading h1 em{display:block;font-style:normal;color:#fff}
   .page-heading>span{flex:none;min-width:48px;padding:9px 18px;border-radius:999px;background:#0a0a0c;color:#fff;font-size:1rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;transform:rotate(-4deg)}
   .load-more{display:block;min-height:52px;margin:44px auto 0;padding:0 36px;border:0;border-radius:999px;background:#0a0a0c;color:#fff;font:800 .95rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.25)}
@@ -192,15 +211,15 @@ for (const character of characters) {
   .character-card:nth-child(5n+4){transform:rotate(2.4deg)}
   .character-card:nth-child(5n){transform:rotate(-1.5deg)}
   .character-card:hover,.character-card:focus-within{transform:rotate(0) scale(1.05);z-index:5}
-  .character-card:nth-child(11n+1){grid-column:span 2;grid-row:span 2}
   .character-card>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%;border:4px solid #fff;border-radius:20px;background:#222;box-shadow:4px 5px 0 #0a0a0c}
-  .character-card:nth-child(11n+1)>img{border-width:6px;border-radius:30px;box-shadow:6px 7px 0 #0a0a0c}
   .character-copy{position:absolute;left:-3px;bottom:-6px;display:grid;gap:1px;width:max-content;max-width:calc(100% + 2px);padding:4px 8px 5px;border-radius:7px;background:#0a0a0c;color:#fff;transform:rotate(-2deg)}
   .character-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem;line-height:1.2;font-weight:800}
   .character-copy span{display:none;color:#c9c9cf;font-size:.7rem;font-weight:600;line-height:1.25}
-  .character-card:nth-child(11n+1) .character-copy{padding:8px 12px 9px;border-radius:10px}
-  .character-card:nth-child(11n+1) .character-copy strong{white-space:normal;font-size:.95rem}
-  .character-card:nth-child(11n+1) .character-copy span{display:block}
+  .like-pill{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:0 8px;border-radius:999px;background:#0a0a0c;color:#fff;font:800 .7rem/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+  .like-pill svg{width:11px;height:11px;fill:#f94b24;stroke:#f94b24;stroke-width:1.5}
+  /* More than just you liked it: the pill turns white so it stands out. */
+  .like-pill.has-others{background:#fff;color:#0a0a0c}
+  .character-card .like-pill{top:-6px;left:-6px}
   .remove-like{position:absolute;right:-8px;top:-8px;z-index:3;display:grid;place-items:center;width:40px;height:40px;border:3px solid #fff;border-radius:50%;background:#0a0a0c;color:#f94b24;cursor:pointer}
   .remove-like::after{content:"";position:absolute;inset:-4px}
   .remove-like svg{width:17px;height:17px;fill:currentColor;stroke:currentColor;stroke-width:1.2}
