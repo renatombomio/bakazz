@@ -529,3 +529,14 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Preserved the existing cropper implementation, profile fields, save flow, social validation, account deletion flow, and profile sections.
 - The supplied screenshot is a reference for the intended 360px mobile layout. The change has not been verified against a signed-in live profile or a physical mobile device in this session.
 - Production was not changed; work remains on branch `bakazz`.
+
+
+### Character favourites sticker collage — 2026-12-28
+
+- Replaced the complete `src/pages/profile/characters/index.astro` with the supplied full-file version.
+- Character favourites now use a dense responsive CSS Grid: 3 columns by default, 5 from 700px, and 7 from 1000px; every 11th card is a 2×2 feature tile.
+- Added irregular sticker rotations, white borders, flat dark shadows, always-visible one-line character labels, anime title on feature tiles, and the orange remove-favourite heart control with an expanded hit area.
+- Preserved the existing Supabase reads, total count, AniList anime-title lookup, initial 12 items, API-based pagination in batches of 12, remove-favourite endpoint, count updates, and empty/error states. No schema, API, or unrelated profile pages were changed.
+- No `lang="ts"` script attribute was introduced. This file replacement does not establish that the wider repository-wide pink-colour grep is clean.
+- The supplied screenshots are visual references only; this session has not authenticated against a live profile or verified the real character data in a browser.
+- Work remains on branch `bakazz`; Production was not changed.
