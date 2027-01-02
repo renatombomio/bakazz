@@ -39,7 +39,6 @@ interface Media {
   relations?: { edges?: { relationType?: string|null; node?: { id:number; type?:string|null; format?:string|null; status?:string|null; episodes?:number|null; duration?:number|null; isAdult?:boolean|null; title?: { romaji?:string|null; english?:string|null }; startDate?: { year?:number|null; month?:number|null; day?:number|null }|null; coverImage?: { large?:string|null }; relations?: { edges?: { relationType?:string|null; node?: { id:number; type?:string|null; isAdult?:boolean|null }|null }[] }|null }|null }[] }|null;
 }
 
-const ENDPOINT="https://graphql.anilist.co";
 const FRANCHISE_CACHE_PREFIX="bakazz:franchise:v1:";
 const TRANSLATION_PREFIX="bakazz:translation:en-es:v1:";
 const FRANCHISE_MEDIA_ALIASES: Record<string, number> = {
@@ -152,26 +151,22 @@ const DETAIL_STALE_TTL=30*24*60*60*1000;
 const detailPending=new Map<string,Promise<Media|null>>();
 function readDetailCache(key:string):{media:Media;age:number}|null{try{const raw=localStorage.getItem(DETAIL_CACHE_PREFIX+key);if(!raw)return null;const parsed=JSON.parse(raw);if(!parsed?.media||!parsed?.savedAt||Date.now()-parsed.savedAt>DETAIL_STALE_TTL)return null;return {media:parsed.media as Media,age:Date.now()-parsed.savedAt};}catch{return null;}}
 function writeDetailCache(key:string,media:Media){if(typeof media.id!=="number")return;try{localStorage.setItem(DETAIL_CACHE_PREFIX+key,JSON.stringify({media,savedAt:Date.now()}));}catch{}}
-async function fetchAniListWithRetry(query:string,variables:Record<string,unknown>,attempts=3):Promise<any>{
- let lastError:unknown;
- for(let attempt=0;attempt<attempts;attempt++){
-  const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),10000);
-  try{
-   const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query,variables}),signal:controller.signal});
-   if(response.status===429||response.status>=500){const retryAfter=Number(response.headers.get("Retry-After"));if(attempt<attempts-1){await new Promise(resolve=>window.setTimeout(resolve,Math.min(8000,Math.max(retryAfter*1000||0,900*(attempt+1)))));continue;}throw new Error("ANILIST_TEMPORARILY_UNAVAILABLE");}
-   if(!response.ok)throw new Error("ANILIST_HTTP_"+response.status);
-   const payload=await response.json();if(payload.errors?.length)throw new Error("ANILIST_GRAPHQL_ERROR");return payload.data;
-  }catch(error){lastError=error;if(attempt<attempts-1)await new Promise(resolve=>window.setTimeout(resolve,700*(attempt+1)));}
-  finally{window.clearTimeout(timeout);}
- }
- throw lastError??new Error("ANILIST_UNAVAILABLE");
+// The browser never calls AniList: details come from our cached server endpoint (shared pacing, breaker and dedup).
+async function fetchDetailApi(params:Record<string,string>):Promise<any>{
+ const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch("/api/anime-detail?"+new URLSearchParams(params).toString(),{headers:{Accept:"application/json"},signal:controller.signal});
+  if(response.status===404)return null;
+  if(!response.ok)throw new Error("ANIME_DETAIL_UNAVAILABLE");
+  const payload=await response.json();
+  return payload?.success?payload:null;
+ }finally{window.clearTimeout(timeout);}
 }
 async function resolveAnime(entry:LibraryEntry):Promise<Media|null>{
  const numericId=Number(entry.animeId);const mediaId=getRenAniListId(entry.animeId)??FRANCHISE_MEDIA_ALIASES[entry.animeId]??(Number.isInteger(numericId)&&numericId>0?numericId:undefined);
- const fields="id idMal isAdult title{romaji english native} description(asHtml:false) genres startDate{year month day} format status episodes duration averageScore seasonYear studios(isMain:true){nodes{name}} coverImage{extraLarge large} bannerImage trailer{id site thumbnail} characters(page:1,perPage:12,sort:ROLE){edges{role node{id name{full} image{large}}}} relations{edges{relationType(version:2) node{id type format status episodes duration isAdult title{romaji english} startDate{year month day} coverImage{large} relations{edges{relationType(version:2) node{id type isAdult}}}}}} recommendations(sort:RATING_DESC,page:1,perPage:12){nodes{mediaRecommendation{id title{romaji english native} coverImage{extraLarge large} format startDate{year}}}}";
- const query=mediaId?"query DetailById($id:Int!){Media(id:$id,type:ANIME){"+fields+"}}":"query DetailBySearch($search:String!){Page(page:1,perPage:10){media(search:$search,type:ANIME,sort:SEARCH_MATCH){"+fields+"}}}";
- const data=await fetchAniListWithRetry(query,mediaId?{id:mediaId}:{search:entry.title});
- return (mediaId?data?.Media??null:selectBestAnimeCandidate(data?.Page?.media??[],entry.title,entry.format)) as Media|null;
+ if(mediaId){const payload=await fetchDetailApi({id:String(mediaId)});return (payload?.media??null) as Media|null;}
+ const payload=await fetchDetailApi({search:entry.title});
+ return selectBestAnimeCandidate(payload?.candidates??[],entry.title,entry.format) as Media|null;
 }
 async function findAnime(entry:LibraryEntry):Promise<Media|null>{
  const key=entry.animeId;const cached=readDetailCache(key);if(cached&&cached.age<=DETAIL_CACHE_TTL)return cached.media;
@@ -179,7 +174,7 @@ async function findAnime(entry:LibraryEntry):Promise<Media|null>{
  const task=(async()=>{
   try{const media=await resolveAnime(entry);if(media){writeDetailCache(key,media);return media;}}catch{}
   const fallback=await fetchFallbackAnime(entry.title,entry.format);
-  if(fallback?.idMal){try{const mapped=await fetchAniListWithRetry("query DetailByMalId($idMal:Int!){Media(idMal:$idMal,type:ANIME){id idMal isAdult title{romaji english native} description(asHtml:false) genres startDate{year month day} format status episodes duration averageScore seasonYear studios(isMain:true){nodes{name}} coverImage{extraLarge large} bannerImage trailer{id site thumbnail}}}",{idMal:fallback.idMal},2);if(mapped?.Media){const resolved={...fallback,...mapped.Media};writeDetailCache(key,resolved);return resolved as Media;}}catch{}}
+  if(fallback?.idMal){try{const mapped=await fetchDetailApi({idMal:String(fallback.idMal)});if(mapped?.media){const resolved={...fallback,...mapped.media};writeDetailCache(key,resolved);return resolved as Media;}}catch{}}
   if(cached)return cached.media;return fallback as Media|null;
  })().finally(()=>detailPending.delete(key));detailPending.set(key,task);return task;
 }
@@ -205,88 +200,35 @@ async function findAnimeBatch(entries: LibraryEntry[]): Promise<Record<string, M
 
   if (!unresolved.length) return result;
 
-  // Resolve explicit AniList IDs separately. Mixing direct Media fields with
-  // aliased Page fields made AniList reject the whole batch with HTTP 400.
-  for (const entry of unresolved) {
+  const remember = (entry: LibraryEntry, media: Media|null) => {
+    result[entry.animeId] = media;
+    if (media) { try { sessionStorage.setItem(FRANCHISE_CACHE_PREFIX + entry.animeId, JSON.stringify(media)); } catch {} }
+  };
+
+  // Every entry resolves through the cached server endpoint (by id when known, by title otherwise), at most 3 at a time.
+  const resolveOne = async (entry: LibraryEntry) => {
     const directId = getRenAniListId(entry.animeId) ?? FRANCHISE_MEDIA_ALIASES[entry.animeId];
-    if (!directId) continue;
-
-    const query = `query FranchiseMediaById($id:Int!){Media(id:$id,type:ANIME){id title{romaji english native} synonyms description(asHtml:false) genres startDate{year month day} format status episodes duration studios(isMain:true){nodes{name}} coverImage{extraLarge large} bannerImage trailer{id site thumbnail}}}`;
     try {
-      const response = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: {"Content-Type":"application/json",Accept:"application/json"},
-        body: JSON.stringify({query,variables:{id:directId}}),
-      });
-      if (!response.ok) continue;
-      const payload = await response.json();
-      const media = payload.data?.Media ?? null;
-      if (media) {
-        result[entry.animeId] = media;
-        try { sessionStorage.setItem(FRANCHISE_CACHE_PREFIX + entry.animeId, JSON.stringify(media)); } catch {}
+      if (directId) {
+        const payload = await fetchDetailApi({ id: String(directId), lite: "1" });
+        if (payload?.media) return remember(entry, payload.media as Media);
+        return remember(entry, await fetchFallbackAnime(entry.title, entry.format));
       }
-    } catch {}
-
-    if (!result[entry.animeId]) {
-      const fallback = await fetchFallbackAnime(entry.title, entry.format);
-      if (fallback) {
-        result[entry.animeId] = fallback;
-        try { sessionStorage.setItem(FRANCHISE_CACHE_PREFIX + entry.animeId, JSON.stringify(fallback)); } catch {}
-      }
+      const payload = await fetchDetailApi({ search: entry.title, lite: "1" });
+      const media = selectBestAnimeCandidate(payload?.candidates ?? [], entry.title, entry.format) as Media|null;
+      if (!media) return remember(entry, await fetchFallbackAnime(entry.title, entry.format));
+      if (media.coverImage?.extraLarge || media.coverImage?.large) return remember(entry, media);
+      const poster = await fetchFallbackPoster(entry.title, entry.format, { skipAniList: true });
+      return remember(entry, poster ? { ...media, coverImage: { extraLarge: poster, large: poster } } : media);
+    } catch {
+      // Server unavailable: degrade to the non-AniList fallback instead of leaving the card empty.
+      try { remember(entry, await fetchFallbackAnime(entry.title, entry.format)); } catch {}
     }
-  }
-
-  const searchEntries = unresolved.filter((entry) => !FRANCHISE_MEDIA_ALIASES[entry.animeId]);
-  if (!searchEntries.length) return result;
-
-  // Keep search batches small to avoid AniList rejecting large aliased queries.
-  const BATCH_SIZE = 5;
-
-  for (let offset = 0; offset < searchEntries.length; offset += BATCH_SIZE) {
-    const batch = searchEntries.slice(offset, offset + BATCH_SIZE);
-    const variables: Record<string, string> = {};
-    const fields = batch.map((entry, index) => {
-      const key = "s" + index;
-      const alias = "a" + index;
-      variables[key] = entry.title;
-      return alias + ": Page(page:1,perPage:10){media(search:$" + key + ",type:ANIME,sort:SEARCH_MATCH){id title{romaji english native} synonyms description(asHtml:false) genres startDate{year month day} format status episodes duration studios(isMain:true){nodes{name}} coverImage{extraLarge large} bannerImage trailer{id site thumbnail}}}";
-    }).join("\n");
-    const definitions = batch.map((_, index) => "$s" + index + ":String!").join(",");
-    const query = `query FranchiseBatch(${definitions}){${fields}}`;
-
-    try {
-      const response = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: {"Content-Type":"application/json",Accept:"application/json"},
-        body: JSON.stringify({query,variables}),
-      });
-
-      if (!response.ok) continue;
-
-      const payload = await response.json();
-
-      for (const [index, entry] of batch.entries()) {
-        const candidates = payload.data?.["a" + index]?.media ?? [];
-        const media = selectBestAnimeCandidate(candidates, entry.title, entry.format);
-        if (!media) {
-          result[entry.animeId] = await fetchFallbackAnime(entry.title, entry.format);
-        } else if (media.coverImage?.extraLarge || media.coverImage?.large) {
-          result[entry.animeId] = media;
-        } else {
-          const poster = await fetchFallbackPoster(entry.title, entry.format, { skipAniList: true });
-          result[entry.animeId] = poster
-            ? { ...media, coverImage: { extraLarge: poster, large: poster } }
-            : media;
-        }
-
-        if (result[entry.animeId]) {
-          try {
-            sessionStorage.setItem(FRANCHISE_CACHE_PREFIX + entry.animeId, JSON.stringify(result[entry.animeId]));
-          } catch {}
-        }
-      }
-    } catch {}
-  }
+  };
+  const queue = [...unresolved];
+  await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => {
+    for (let entry = queue.shift(); entry; entry = queue.shift()) await resolveOne(entry);
+  }));
 
   return result;
 }
