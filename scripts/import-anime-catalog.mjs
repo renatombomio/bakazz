@@ -139,7 +139,7 @@ async function main() {
     for (let i = 0; i < group.length; i += CHUNK) {
       const { error } = await db.from("anime_catalog").upsert(group.slice(i, i + CHUNK).map((r) => ({ ...r, imported_at: new Date().toISOString() })), { onConflict: conflict });
       if (error) throw new Error(`chunk ${i} (${conflict}) failed: ${error.message}`);
-      process.stdout.write(\`\r\${conflict}: \${Math.min(i + CHUNK, group.length)}/\${group.length}\`);
+      process.stdout.write(`\r${conflict}: ${Math.min(i + CHUNK, group.length)}/${group.length}`);
     }
     process.stdout.write("\n");
   }
