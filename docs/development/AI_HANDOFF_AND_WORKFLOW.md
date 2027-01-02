@@ -587,3 +587,32 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Validation still required: Vercel Preview `READY`, live endpoint success/cache behaviour, authenticated favourites/library rendering, and an actual MAL-ID save. The endpoint has not yet been verified against live AniList from Preview. If logs show persistent-cache `BYPASS`, check that the existing `ANIME_SEARCH_CACHE_TOKEN` is configured in Preview; do not share the secret.
 
 - Follow-up correction: fixed the two regex literals in `src/data/personal-library.ts` to use JavaScript digit escapes (`\d`) rather than matching a literal backslash. Commit: `3f8dd84cbfc53936207a3fb99a20fa14c56600ca`.
+
+
+## Capacity audit — 2027-01-02 (no code or infrastructure changes)
+
+### Preview baseline
+- Current `bakazz` Preview deployment `dpl_BLHoXK4kC6EHGHmW7ZZBepgfcx5G` reached `READY` at commit `fe4ce93d82d8a66f8475e3695b56f9f93dcc770d`.
+- Preview homepage returned HTTP 200.
+- `/api/anime-media?ids=abc` and `/api/anime-media?mal=0` returned HTTP 400 with `INVALID_IDS` and `INVALID_MAL_ID`, respectively.
+- `/api/anime-media?ids=1,20,21` returned HTTP 200 and three AniList records. This was one live provider-backed test; do not treat it as load testing or permission to expand cache retention.
+
+### Confirmed capacity gaps in current implementation
+- `src/lib/server/anilist-gateway.ts` uses four distributed claim/release slots to limit concurrent calls; it does not pace requests to a global requests-per-minute budget. Its fallback without `ANIME_SEARCH_CACHE_TOKEN` is a per-instance in-memory concurrency cap of two, not a distributed limiter.
+- Gateway retries are capped at two by default, but a 429 `Retry-After` value is clamped to at most eight seconds before retry. This can retry earlier than the provider's requested cooldown. There is no circuit breaker or explicit bounded waiting queue.
+- `src/lib/server/persistent-cache.ts` deduplicates within one runtime using an in-memory map and uses shared claim/release RPCs. For non-weekly namespaces, if a shared claim is not obtained after waiting, execution can still proceed to the loader; concurrent Vercel instances may therefore duplicate upstream work.
+- Persistent cache currently stores provider response bodies using caller-provided TTLs. `/api/anime-media` currently requests seven days for media and 30 days for MAL mapping, and sets one-day CDN freshness plus seven-day stale-while-revalidate. These are existing implementation values, not legal approval. Do not expand or rely on these retention periods until AniList responds in writing.
+- The current persistent-cache read path does not expose a general stale entry for safe stale-if-error serving. This must not be added for AniList payloads until permitted.
+
+### Safe next engineering sequence
+1. Keep Production and database schema untouched; preserve the current Preview baseline.
+2. Inventory every AniList call site and classify by user action, fields, request frequency and whether it bypasses the gateway. Do not start bulk ingestion or a permanent catalogue.
+3. Design a globally paced distributed limiter with strict Retry-After handling, bounded queue, per-key in-flight deduplication and circuit breaker. Validate the design against the existing Development RPC primitives before implementation; no assumption that four locks equal a 20/minute rate limit.
+4. Add privacy-safe operational metrics: provider status, latency, queue depth/wait, retry count, cache status and limiter saturation. Never log secrets or unnecessary provider payloads.
+5. Separate BAKAZZ-owned user data from provider-derived metadata and keep public CDN caching separate from personalized responses.
+6. Revisit provider-response caching and CDN retention only after AniList's written clarification. No schema migration or catalogue import is authorized by this audit.
+7. Run controlled load tests against local mocks/stubs first, not AniList. Test burst traffic, same-ID request coalescing, 429 cooldown, 5xx circuit breaking, queue saturation and Supabase degradation before any live-provider test.
+
+### Verification boundary
+- The checks above are HTTP smoke tests only. No `pnpm test`, local `pnpm build`, authenticated browser flow, concurrency test, load test, Supabase capacity test or physical-device test was run as part of this audit.
+- No source code, schema, Supabase settings, Vercel environment variables, Production deployment or Production maintenance setting was changed.
