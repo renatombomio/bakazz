@@ -565,3 +565,12 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Main profile section headings use white Inter bold at 20px (22px desktop), on one line. The larger Anton display headings remain on the “Ver todos” pages.
 - Commit: `56590a78f956d40edfd0e4def70f956f161c79ad`.
 - No database schema, migrations, production changes, or API changes were made. Preview build and authenticated 390px screenshots are pending verification.
+
+
+### Hide counters on profile favourite pages — 2027-01-02
+
+- Replaced the complete `src/pages/profile/anime-favorites/index.astro` and `src/pages/profile/characters/index.astro` files from the updated user brief.
+- Removed the visible header counter/bubble on both “Ver todos” pages. The existing `#favorite-anime-total` and `#liked-character-count` elements remain in the DOM with `hidden`, preserving the JavaScript dependencies used for pagination and favourite removal.
+- No other page layout, card styling, like controls, pagination logic, API routes, or database behaviour was intentionally changed.
+- Code commit: `6abc926c6645081e6cd8e34c27df48a1f0047fe4`.
+- Preview build and authenticated visual verification are pending. No Production or database changes were made.
