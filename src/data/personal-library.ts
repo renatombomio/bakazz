@@ -30,17 +30,10 @@ export async function resolvePersonalLibraryAnimeId(animeId: string): Promise<st
   if (cached) return cached;
 
   const task = (async () => {
-    const response = await fetch("https://graphql.anilist.co", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        query: "query ResolveMalId($idMal: Int!) { Media(idMal: $idMal, type: ANIME) { id } }",
-        variables: { idMal: Number(malMatch[1]) },
-      }),
-    });
+    const response = await fetch("/api/anime-media?mal=" + encodeURIComponent(malMatch[1]), { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Could not resolve this anime on AniList");
     const payload = await response.json();
-    const canonicalId = Number(payload?.data?.Media?.id);
+    const canonicalId = Number(payload?.id);
     if (!Number.isSafeInteger(canonicalId) || canonicalId <= 0) {
       throw new Error("This anime has no AniList ID and cannot be saved yet");
     }

@@ -19,19 +19,15 @@ async function fetchMedia(ids:string[]):Promise<Record<string,Media|null>>{
   const result:Record<string,Media|null>={};
   const valid=ids.map(Number).filter(Number.isFinite);
   if(!valid.length)return result;
-  const variables:Record<string,number>={};
-  const fields=valid.map((id,i)=>{
-    const key="id"+i; variables[key]=id;
-    return `a${i}: Media(id: $${key}, type: ANIME) { id title { romaji english } startDate { year month day } format coverImage { extraLarge large } }`;
-  }).join("\n");
-  const definitions=valid.map((_,i)=>`$id${i}: Int!`).join(", ");
   try{
-    const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query:`query PersonalLibrary(${definitions}) { ${fields} }`,variables})});
-    if(!response.ok)return result;
-    const payload=await response.json();
-    valid.forEach((id,i)=>{result[String(id)]=payload.data?.["a"+i]??null;});
-    for(const id of valid){
-      const key=String(id), item=result[key];
+    // Cached server lookup (never talk to AniList from the browser). 24 ids per request.
+    for(let offset=0;offset<valid.length;offset+=24){
+      const chunk=valid.slice(offset,offset+24);
+      const response=await fetch("/api/anime-media?ids="+chunk.join(","),{headers:{Accept:"application/json"}});
+      if(!response.ok)continue;
+      const payload=await response.json();
+      const byId=new Map<number,Media>((payload.items??[]).map((item:Media&{id:number})=>[Number(item.id),item]));
+      chunk.forEach(id=>{result[String(id)]=byId.get(id)??null;});
     }
   }catch{}
   return result;
