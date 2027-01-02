@@ -585,3 +585,5 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Updated `src/data/personal-library.ts` so `mal-…` IDs resolve through `/api/anime-media?mal=` before saving.
 - Code commit: `60cc54024f51502595ff1e256915d234d13acdbb`.
 - Validation still required: Vercel Preview `READY`, live endpoint success/cache behaviour, authenticated favourites/library rendering, and an actual MAL-ID save. The endpoint has not yet been verified against live AniList from Preview. If logs show persistent-cache `BYPASS`, check that the existing `ANIME_SEARCH_CACHE_TOKEN` is configured in Preview; do not share the secret.
+
+- Follow-up correction: fixed the two regex literals in `src/data/personal-library.ts` to use JavaScript digit escapes (`\d`) rather than matching a literal backslash. Commit: `3f8dd84cbfc53936207a3fb99a20fa14c56600ca`.
