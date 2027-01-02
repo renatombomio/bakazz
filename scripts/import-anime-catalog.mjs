@@ -34,7 +34,7 @@ const idFrom = (sources, host) => {
 };
 const text = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 const list = (v, max = 40) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 200)).slice(0, max) : []);
-const httpUrl = (v) => (typeof v === "string" && /^https:\\/\\//.test(v) ? v.slice(0, 1000) : null);
+const httpUrl = (v) => (typeof v === "string" && /^https:\/\//.test(v) ? v.slice(0, 1000) : null);
 
 export function mapEntry(entry, release) {
   const anilistId = idFrom(entry.sources, "anilist.co");
@@ -122,10 +122,10 @@ async function main() {
   if (dry) {
     const audit = auditDataset(json);
     const report = { generatedAt: new Date().toISOString(), file: { name: file.split(/[\\/]/).pop(), bytes: raw.length, sha256: createHash("sha256").update(raw).digest("hex") }, datasetLastUpdate: json.lastUpdate ?? null, datasetLicense: json.license ?? null, audit, importable: { total: rows.length, anilist: withAniList.length, malOnly: malOnly.length } };
-    const out = `catalog-audit-${String(release).replace(/[^\\w.-]/g, "_")}.json`;
+    const out = \`catalog-audit-\${String(release).replace(/[^\w.-]/g, "_")}.json\`;
     await writeFile(out, JSON.stringify(report, null, 2));
     const pct = (n) => `${n} (${audit.total ? Math.round((n / audit.total) * 1000) / 10 : 0}%)`;
-    console.log(`\\nAUDIT (${audit.total} entries)\\n  with AniList id: ${pct(audit.withAniList)} | MAL only: ${pct(audit.withMalOnly)} | no usable id: ${pct(audit.noUsableId)}\\n  duplicate AniList ids: ${audit.duplicateAniListIds} | duplicate MAL ids: ${audit.duplicateMalIds}\\n  missing cover: ${pct(audit.missingCover)} | invalid cover url: ${audit.invalidCoverUrl} | missing thumbnail: ${pct(audit.missingThumbnail)}\\n  missing episodes: ${pct(audit.missingEpisodes)} | missing year: ${pct(audit.missingYear)} | unknown format: ${pct(audit.unknownFormat)} | unknown status: ${pct(audit.unknownStatus)}\\n  formats: ${JSON.stringify(audit.byFormat)}\\n  status: ${JSON.stringify(audit.byStatus)}\\nreport saved: ${out}\\nAlso check by hand: date of the latest release and whether the GitHub repo is still archived.`);
+    console.log(\`\nAUDIT (\${audit.total} entries)\n  with AniList id: \${pct(audit.withAniList)} | MAL only: \${pct(audit.withMalOnly)} | no usable id: \${pct(audit.noUsableId)}\n  duplicate AniList ids: \${audit.duplicateAniListIds} | duplicate MAL ids: \${audit.duplicateMalIds}\n  missing cover: \${pct(audit.missingCover)} | invalid cover url: \${audit.invalidCoverUrl} | missing thumbnail: \${pct(audit.missingThumbnail)}\n  missing episodes: \${pct(audit.missingEpisodes)} | missing year: \${pct(audit.missingYear)} | unknown format: \${pct(audit.unknownFormat)} | unknown status: \${pct(audit.unknownStatus)}\n  formats: \${JSON.stringify(audit.byFormat)}\n  status: \${JSON.stringify(audit.byStatus)}\nreport saved: \${out}\nAlso check by hand: date of the latest release and whether the GitHub repo is still archived.\`);
     return console.log("dry run: nothing written to any database");
   }
 
@@ -139,9 +139,9 @@ async function main() {
     for (let i = 0; i < group.length; i += CHUNK) {
       const { error } = await db.from("anime_catalog").upsert(group.slice(i, i + CHUNK).map((r) => ({ ...r, imported_at: new Date().toISOString() })), { onConflict: conflict });
       if (error) throw new Error(`chunk ${i} (${conflict}) failed: ${error.message}`);
-      process.stdout.write(`\\r${conflict}: ${Math.min(i + CHUNK, group.length)}/${group.length}`);
+      process.stdout.write(\`\r\${conflict}: \${Math.min(i + CHUNK, group.length)}/\${group.length}\`);
     }
-    process.stdout.write("\\n");
+    process.stdout.write("\n");
   }
   console.log("done");
 }
