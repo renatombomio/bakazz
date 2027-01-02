@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "covers:manifest": "node scripts/generate-ren-cover-manifest.mjs",
     "covers:identify": "node scripts/audit-ren-anime-identities.mjs",
+    "catalog:import": "node scripts/import-anime-catalog.mjs",
     "duels:resolve": "node scripts/resolve-duels.mjs > /tmp/duel-candidates.json",
     "duels:validate": "node scripts/validate-duels.mjs",
     "duels:verify": "node scripts/verify-duels-anilist.mjs",
