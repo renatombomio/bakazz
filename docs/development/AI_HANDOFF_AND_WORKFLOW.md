@@ -555,3 +555,13 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - Commit 3: `f223ec25510e106696107670e74471af5ce88299`.
 - Preview deployment was triggered for commit 3. Vercel ran `pnpm run build` (which invokes the repository's `prebuild` and `astro build` scripts); at documentation time the deployment was still completing the Astro/Vercel build hook. Final READY state and authenticated 390px screenshots are not yet verified.
 - No Production deployment or database changes were made.
+
+
+### Profile “Ver todos” visual corrections — 2027-01-02
+
+- Replaced the complete `src/pages/profile/anime-favorites/index.astro`, `src/pages/profile/characters/index.astro`, and `src/components/profile/ProfileSections.css` files from the new user-supplied correction brief.
+- Added `:global(...)` selectors for cards and child elements created by JavaScript in the anime and character favourites pages so Astro scoped CSS applies to dynamically created elements.
+- Character favourite count pill is now the remove-favourite button itself; it displays the orange heart and compact count, with a white background when other users also liked the character. The existing unlike endpoint and character pagination endpoint remain unchanged.
+- Main profile section headings use white Inter bold at 20px (22px desktop), on one line. The larger Anton display headings remain on the “Ver todos” pages.
+- Commit: `56590a78f956d40edfd0e4def70f956f161c79ad`.
+- No database schema, migrations, production changes, or API changes were made. Preview build and authenticated 390px screenshots are pending verification.
