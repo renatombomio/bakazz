@@ -25,7 +25,7 @@ const SEASONS = new Set(["SPRING", "SUMMER", "FALL", "WINTER"]);
 
 const idFrom = (sources, host) => {
   for (const url of sources ?? []) {
-    const m = new RegExp("^https?://(?:www\\.)?" + host.replace(/\\./g, "\\\\.") + "/anime/(\\d+)").exec(String(url));
+    const m = new RegExp("^https?://(?:www\\.)?" + host.replace(/\./g, "\\.") + "/anime/(\\d+)").exec(String(url));
     if (m) {
       const n = Number(m[1]);
       if (Number.isSafeInteger(n) && n > 0 && n < 2147483647) return n;
