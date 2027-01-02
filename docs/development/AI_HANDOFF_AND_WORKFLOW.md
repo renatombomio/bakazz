@@ -574,3 +574,14 @@ Applied the supplied display-only Search redesign on branch `bakazz`:
 - No other page layout, card styling, like controls, pagination logic, API routes, or database behaviour was intentionally changed.
 - Code commit: `6abc926c6645081e6cd8e34c27df48a1f0047fe4`.
 - Preview build and authenticated visual verification are pending. No Production or database changes were made.
+
+
+### Cached AniList media endpoint — 2027-01-02
+
+- Added `GET /api/anime-media` with `ids` (up to 24 canonical AniList IDs) and `mal` (MyAnimeList ID resolution) modes.
+- The endpoint uses the existing `requestAniList` gateway and `getPersistentCache`; response headers enable Vercel CDN caching. No migrations, tables, secrets, environment files, auth, middleware, or Production changes were made.
+- Updated `src/pages/profile/anime-favorites/index.astro` to fetch cached media in batches while retaining the user's favourite order and the existing collage styling/hidden total element.
+- Updated `src/components/personal-library/PersonalLibraryView.tsx` to load library media through the endpoint in batches of 24.
+- Updated `src/data/personal-library.ts` so `mal-…` IDs resolve through `/api/anime-media?mal=` before saving.
+- Code commit: `60cc54024f51502595ff1e256915d234d13acdbb`.
+- Validation still required: Vercel Preview `READY`, live endpoint success/cache behaviour, authenticated favourites/library rendering, and an actual MAL-ID save. The endpoint has not yet been verified against live AniList from Preview. If logs show persistent-cache `BYPASS`, check that the existing `ANIME_SEARCH_CACHE_TOKEN` is configured in Preview; do not share the secret.
