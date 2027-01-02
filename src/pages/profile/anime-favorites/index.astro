@@ -31,7 +31,7 @@ for (let index = 0; index < animeIds.length; index += 200) {
     <a class="back-link" href={localizedPath(lang, "/profile/")}>← {isEnglish ? "Back to profile" : "Volver al perfil"}</a>
     <header class="page-heading">
       <h1>{isEnglish ? <>Favourite <em>anime</em></> : <>Animes <em>favoritos</em></>}</h1>
-      <span id="favorite-anime-total">{animeIds.length}</span>
+      <span id="favorite-anime-total" hidden>{animeIds.length}</span>
     </header>
     {error ? <p class="empty-state">{isEnglish ? "Your favourites could not be loaded." : "No se han podido cargar tus favoritos."}</p> :
       <div id="favorite-anime-grid" class="anime-grid" data-ids={JSON.stringify(animeIds)} data-likes={JSON.stringify(likeTotals)}></div>}
@@ -136,7 +136,8 @@ for (let index = 0; index < animeIds.length; index += 200) {
   .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
   .page-heading h1{margin:0;color:#0a0a0c;font:400 clamp(38px,11vw,88px)/.95 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase}
   .page-heading h1 em{display:block;font-style:normal;color:#fff}
-  .page-heading>span{flex:none;min-width:48px;padding:9px 18px;border-radius:999px;background:#0a0a0c;color:#fff;font-size:1rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;transform:rotate(-4deg)}
+  .page-heading{display:block}
+  [hidden]{display:none!important}
   .load-more{display:block;min-height:52px;margin:44px auto 0;padding:0 36px;border:0;border-radius:999px;background:#0a0a0c;color:#fff;font:800 .95rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.25)}
   .load-more:hover{background:#fff;color:#0a0a0c}
   .load-more:disabled{opacity:.6;cursor:wait}
