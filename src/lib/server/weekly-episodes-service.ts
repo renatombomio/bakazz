@@ -44,7 +44,7 @@ async function loadAiringSchedules(from: number, to: number): Promise<{ schedule
     const pageStartedAt = Date.now();
     let payload: unknown;
     try {
-      payload = await requestAniList<unknown>(AIRING_QUERY, { page, from: from - 1, to }, { timeoutMs: 12000 });
+      payload = await requestAniList<unknown>(AIRING_QUERY, { page, from: from - 1, to }, { timeoutMs: 12000, maxPaceWaitMs: 60000 });
     } catch (error) {
       console.error("[weekly-popular-episodes] Airing page request failed:", {
         page, durationMs: Date.now() - pageStartedAt,
@@ -70,7 +70,7 @@ async function loadMediaTrends(mediaIds: number[], from: number, to: number): Pr
     const pageStartedAt = Date.now();
     let payload: unknown;
     try {
-      payload = await requestAniList<unknown>(TREND_QUERY, { page, mediaIds, from: from - 1, to }, { timeoutMs: 12000 });
+      payload = await requestAniList<unknown>(TREND_QUERY, { page, mediaIds, from: from - 1, to }, { timeoutMs: 12000, maxPaceWaitMs: 60000 });
     } catch (error) {
       console.error("[weekly-popular-episodes] Trend page request failed:", {
         page, durationMs: Date.now() - pageStartedAt, candidateIds: mediaIds.length,
