@@ -6,11 +6,10 @@
 .ps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ps section { margin-top: 56px; }
 .ps-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; min-height: 34px; }
-.ps-h { align-items: flex-end; }
-.ps-h h2 { margin: 0; color: #fff; font: 400 clamp(36px, 10.5vw, 58px)/.95 "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .005em; text-transform: uppercase; }
-.ps-h h2 span, .ps-h h2 em { display: block; }
-.ps-h h2 em { font-style: normal; color: var(--color-brand, #f94b24); }
-.ps-h p { margin: 10px 0 0; font-size: 14px; font-weight: 500; color: #a5a5ad; }
+.ps-h { align-items: center; }
+.ps-h h2 { margin: 0; color: #fff; font: 700 20px/1.15 Inter, system-ui, sans-serif; letter-spacing: -.01em; text-transform: none; }
+.ps-h h2 span, .ps-h h2 em { display: inline; font: inherit; font-style: normal; color: inherit; }
+.ps-h p { margin: 4px 0 0; font-size: 14px; font-weight: 500; color: #a5a5ad; }
 .ps-h-big h2 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
 .ps-h-big { margin-bottom: 18px; }
 
@@ -71,6 +70,5 @@
   .ps { padding-top: 56px; }
   .ps section:first-child { margin-top: 0; }
   .ps section { margin-top: 0; margin-bottom: 56px; }
-  .ps-h h2 span, .ps-h h2 em { display: inline; }
-  .ps-h h2 { font-size: clamp(44px, 4.4vw, 64px); }
+  .ps-h h2 { font-size: 22px; }
 }
