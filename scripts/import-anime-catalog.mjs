@@ -24,7 +24,7 @@ const SEASONS = new Set(["SPRING", "SUMMER", "FALL", "WINTER"]);
 
 const idFrom = (sources, host) => {
   for (const url of sources ?? []) {
-    const m = new RegExp("^https?://(?:www\\.)?" + host.replace(/\\./g, "\\\\.") + "/anime/(\\d+)").exec(String(url));
+    const m = new RegExp("^https?://(?:www\\.)?" + host.replace(/\./g, "\\.") + "/anime/(\\d+)").exec(String(url));
     if (m) {
       const n = Number(m[1]);
       if (Number.isSafeInteger(n) && n > 0 && n < 2147483647) return n;
@@ -121,7 +121,7 @@ async function main() {
   console.log(`entries: ${json.data?.length ?? 0} | importable: ${rows.length} (anilist: ${withAniList.length}, mal only: ${malOnly.length}) | release: ${release}`);
   if (dry) {
     const audit = auditDataset(json);
-    const report = { generatedAt: new Date().toISOString(), file: { name: file.split(/[\\\\/]/).pop(), bytes: raw.length, sha256: createHash("sha256").update(raw).digest("hex") }, datasetLastUpdate: json.lastUpdate ?? null, datasetLicense: json.license ?? null, audit, importable: { total: rows.length, anilist: withAniList.length, malOnly: malOnly.length } };
+    const report = { generatedAt: new Date().toISOString(), file: { name: file.split(/[\\/]/).pop(), bytes: raw.length, sha256: createHash("sha256").update(raw).digest("hex") }, datasetLastUpdate: json.lastUpdate ?? null, datasetLicense: json.license ?? null, audit, importable: { total: rows.length, anilist: withAniList.length, malOnly: malOnly.length } };
     const out = `catalog-audit-${String(release).replace(/[^\\w.-]/g, "_")}.json`;
     await writeFile(out, JSON.stringify(report, null, 2));
     const pct = (n) => `${n} (${audit.total ? Math.round((n / audit.total) * 1000) / 10 : 0}%)`;
