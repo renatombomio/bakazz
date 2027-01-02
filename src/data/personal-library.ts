@@ -18,12 +18,12 @@ const resolvedAnimeIds = new Map<string, Promise<string>>();
  */
 export async function resolvePersonalLibraryAnimeId(animeId: string): Promise<string> {
   const value = String(animeId).trim();
-  if (/^\\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0) return value;
+  if (/^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0) return value;
 
   const curatedId = (await import("../lib/api/ren-anime-identities")).getRenAniListId(value);
   if (curatedId && Number.isSafeInteger(curatedId) && curatedId > 0) return String(curatedId);
 
-  const malMatch = /^mal-(\\d+)$/i.exec(value);
+  const malMatch = /^mal-(\d+)$/i.exec(value);
   if (!malMatch) throw new Error("Anime ID cannot be saved to the personal library");
 
   const cached = resolvedAnimeIds.get(value);
